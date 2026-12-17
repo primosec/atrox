@@ -16,6 +16,7 @@ from atrox.presentation.gui.presenters.formatting import (
 )
 from atrox.presentation.gui.presenters.key_value import KeyValue
 from atrox.presentation.gui.presenters.labels import LANGUAGE_LABELS, yes_no
+from atrox.presentation.gui.presenters.tool_page import approved_profile_text
 from atrox.presentation.gui.theme import Level
 from atrox.presentation.gui.widgets.key_value_view import KeyValueView
 from atrox.presentation.gui.widgets.list_card import ListCard
@@ -39,7 +40,7 @@ def detail_rows(details: ToolDetails) -> list[KeyValue]:
             "Configurada" if configured else "Revisão pendente",
             level=Level.SUCCESS if configured else Level.WARNING,
         ),
-        KeyValue("Perfil", f"{details.profile.name} ({details.profile.slug})" if details.profile else "Nenhum"),
+        KeyValue("Perfil", approved_profile_text(details.profile, details.tool.profile_approved_at)),
         suggested_profile_row(details),
         KeyValue("Parâmetros", describe_parameters(tool.parameters)),
         KeyValue("Identificador", str(tool.manifest_id) if tool.manifest_id else NOT_INFORMED, monospace=True),

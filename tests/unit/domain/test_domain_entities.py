@@ -105,12 +105,10 @@ def test_tool_with_helpers_return_new_instances() -> None:
     tool = _tool()
 
     favorite = tool.with_favorite(True)
-    profiled = tool.with_profile(7)
     tagged = tool.with_tags(["Web App", "recon"])
 
     assert not tool.favorite
     assert favorite.favorite
-    assert profiled.execution_profile_id == 7
     assert tagged.tags == frozenset({"web-app", "recon"})
     assert tool.tags == frozenset()
 

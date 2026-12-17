@@ -197,6 +197,7 @@ def test_rescan_with_same_hash_keeps_profile(app: ServiceGraph, watched: Path) -
     app.scanner.scan(PausableCancellationSource())
 
     assert _only_tool(app).execution_profile_id == app.profile("host-safe").id
+    assert _only_tool(app).profile_approved_at is not None
 
 
 def test_rescan_with_changed_hash_revokes_profile_and_audits(app: ServiceGraph, watched: Path) -> None:
@@ -212,6 +213,7 @@ def test_rescan_with_changed_hash_revokes_profile_and_audits(app: ServiceGraph, 
     changed = [event for event in app.audit.recent(50) if event.event_type is AuditEventType.TOOL_CONTENT_CHANGED]
     assert report.content_changed == 1
     assert updated.execution_profile_id is None
+    assert updated.profile_approved_at is None
     assert updated.content_hash == content_hash("v2")
     assert changed[0].details == {"tool_id": str(tool.id), "profile_revoked": "true"}
 

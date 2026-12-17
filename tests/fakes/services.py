@@ -16,6 +16,7 @@ from atrox.application.services import (
     ReportService,
     ScanService,
     SettingsService,
+    ToolOverviewService,
 )
 from atrox.application.session import Session
 from atrox.application.settings import AppSettings
@@ -80,6 +81,7 @@ class ServiceGraph:
     audit: AuditService
     auth: AuthService
     catalog: CatalogService
+    tool_overview: ToolOverviewService
     scanner: ScanService
     executions: ExecutionService
     dashboard: DashboardService
@@ -191,18 +193,28 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
         audit=audit,
         app_version=APP_VERSION,
     )
+    catalog = CatalogService(
+        session=session,
+        scanner=infra.file_scanner,
+        hasher=infra.file_hasher,
+        settings=settings_store,
+        clock=infra.clock,
+        audit=audit,
+    )
     return ServiceGraph(
         infra=infra,
         session=session,
         audit=audit,
         auth=auth,
-        catalog=CatalogService(
-            session=session,
-            scanner=infra.file_scanner,
+        catalog=catalog,
+        tool_overview=ToolOverviewService(
+            catalog=catalog,
             hasher=infra.file_hasher,
+            paths=infra.path_inspector,
+            logs=infra.execution_logs,
+            redactor=redactor,
             settings=settings_store,
-            clock=infra.clock,
-            audit=audit,
+            app_version=APP_VERSION,
         ),
         scanner=ScanService(
             session=session,

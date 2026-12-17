@@ -151,6 +151,17 @@ def test_update_with_new_entrypoint_revokes_profile_and_hash(app: ServiceGraph, 
     assert app.audit.recent(1)[0].details["entrypoint_changed"] == "true"
 
 
+def test_update_with_new_entrypoint_clears_approval_time(app: ServiceGraph, tools_root: Path) -> None:
+    tool = app.add_tool(make_tool(tools_root))
+    app.infra.file_hasher.set(tools_root / "main.py", content_hash("v1"))
+    approved = app.catalog.assign_profile(tool.id or 0, app.profile("host-safe").id)
+
+    updated = app.catalog.update(approved.id or 0, _update(approved, entrypoint=PurePath("other.py")))
+
+    assert approved.profile_approved_at == DEFAULT_NOW
+    assert (updated.execution_profile_id, updated.profile_approved_at) == (None, None)
+
+
 def test_update_with_same_entrypoint_keeps_profile_and_hash(app: ServiceGraph, configured_tool: Tool) -> None:
     app.infra.clock.advance(minutes=1)
 

@@ -16,6 +16,7 @@ from atrox.application.services import (
     ReportService,
     ScanService,
     SettingsService,
+    ToolOverviewService,
 )
 from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
@@ -54,6 +55,7 @@ class Container:
     audit: AuditService
     auth: AuthService
     catalog: CatalogService
+    tool_overview: ToolOverviewService
     scanner: ScanService
     executions: ExecutionService
     dashboard: DashboardService
@@ -97,6 +99,8 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         lockout_policy=current_lockout_policy,
         kdf_parameters=KdfParameters(),
     )
+    path_inspector = LocalPathInspector()
+    execution_logs = FileExecutionLogStore(resolved_paths.execution_logs_dir, clock)
     executions = ExecutionService(
         session=session,
         settings=settings_store,
@@ -105,12 +109,20 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         environment=MinimalEnvironmentProvider(),
         privileges=SystemPrivilegeInspector(),
         hasher=file_hasher,
-        paths=LocalPathInspector(),
-        logs=FileExecutionLogStore(resolved_paths.execution_logs_dir, clock),
+        paths=path_inspector,
+        logs=execution_logs,
         redactor=redactor,
         clock=clock,
         audit=audit,
         app_version=APP_VERSION,
+    )
+    catalog = CatalogService(
+        session=session,
+        scanner=file_scanner,
+        hasher=file_hasher,
+        settings=settings_store,
+        clock=clock,
+        audit=audit,
     )
     return Container(
         paths=resolved_paths,
@@ -118,13 +130,15 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         settings_store=settings_store,
         audit=audit,
         auth=auth,
-        catalog=CatalogService(
-            session=session,
-            scanner=file_scanner,
+        catalog=catalog,
+        tool_overview=ToolOverviewService(
+            catalog=catalog,
             hasher=file_hasher,
+            paths=path_inspector,
+            logs=execution_logs,
+            redactor=redactor,
             settings=settings_store,
-            clock=clock,
-            audit=audit,
+            app_version=APP_VERSION,
         ),
         scanner=ScanService(
             session=session,

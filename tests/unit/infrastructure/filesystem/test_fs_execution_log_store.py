@@ -114,3 +114,47 @@ def test_concurrent_writes_keep_lines_intact(store: FileExecutionLogStore) -> No
     lines = writer.path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 400
     assert all(line == f"[{line[1:7]}] {line[1:7]}-{line.rsplit('-', 1)[1]}" for line in lines)
+
+
+def test_read_tail_returns_whole_small_log(store: FileExecutionLogStore) -> None:
+    writer = store.create("tool")
+    writer.write(OutputStream.STDOUT, "primeira\nsegunda\n")
+    writer.close()
+
+    assert store.read_tail(writer.path, 1_024) == "[stdout] primeira\n[stdout] segunda\n"
+
+
+def test_read_tail_drops_partial_first_line(store: FileExecutionLogStore) -> None:
+    writer = store.create("tool")
+    writer.write(OutputStream.STDOUT, "".join(f"linha {index}\n" for index in range(100)))
+    writer.close()
+
+    tail = store.read_tail(writer.path, 64)
+
+    assert tail is not None
+    assert tail.endswith("[stdout] linha 99\n")
+    assert tail.startswith("[stdout] ")
+    assert len(tail.encode("utf-8")) <= 64
+
+
+def test_read_tail_refuses_files_outside_log_directory(store: FileExecutionLogStore, tmp_path: Path) -> None:
+    outside = tmp_path / "segredo.txt"
+    outside.write_text("conteudo", encoding="utf-8")
+
+    assert store.read_tail(outside, 1_024) is None
+
+
+def test_read_tail_of_missing_file_is_none(store: FileExecutionLogStore, tmp_path: Path) -> None:
+    assert store.read_tail(tmp_path / "executions" / "inexistente.log", 1_024) is None
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requer links simbólicos POSIX")
+def test_read_tail_does_not_follow_symbolic_links(store: FileExecutionLogStore, tmp_path: Path) -> None:
+    writer = store.create("tool")
+    writer.close()
+    target = writer.path.parent / "alvo.log"
+    target.write_text("dados\n", encoding="utf-8")
+    link = writer.path.parent / "link.log"
+    link.symlink_to(target)
+
+    assert store.read_tail(link, 1_024) is None

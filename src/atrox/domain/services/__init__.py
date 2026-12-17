@@ -15,6 +15,7 @@ from atrox.domain.services.password_policy import PasswordPolicy
 from atrox.domain.services.path_guard import ensure_within
 from atrox.domain.services.risk_assessor import RiskAssessor
 from atrox.domain.services.secret_redactor import REDACTED, SecretRedactor
+from atrox.domain.services.tool_status import assess_integrity, derive_state
 
 __all__ = [
     "CATEGORY_ALIASES",
@@ -29,8 +30,10 @@ __all__ = [
     "PathArgument",
     "RiskAssessor",
     "SecretRedactor",
+    "assess_integrity",
     "bind_arguments",
     "canonical_category_slug",
+    "derive_state",
     "ensure_within",
     "normalize_category_name",
 ]

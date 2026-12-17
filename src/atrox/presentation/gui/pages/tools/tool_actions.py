@@ -10,6 +10,7 @@ from atrox.presentation.gui.context import GuiContext
 from atrox.presentation.gui.dialogs.confirm import ask_confirmation
 from atrox.presentation.gui.dialogs.execution_review import ExecutionReviewDialog
 from atrox.presentation.gui.dialogs.manual_tool import ManualToolDialog
+from atrox.presentation.gui.dialogs.parameter_form import ParameterValues
 from atrox.presentation.gui.dialogs.profile_picker import ProfilePickerDialog
 from atrox.presentation.gui.dialogs.tool_editor import ToolEditorDialog
 
@@ -74,8 +75,8 @@ class ToolActions(QObject):
         registration = dialog.registration()
         self._mutate(lambda: self._context.container.catalog.register(registration))
 
-    def run(self, tool: Tool) -> None:
-        dialog = ExecutionReviewDialog(self._context, tool, self._owner)
+    def run(self, tool: Tool, initial_values: ParameterValues = ()) -> None:
+        dialog = ExecutionReviewDialog(self._context, tool, self._owner, initial_values=initial_values)
         dialog.request_plan()
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return

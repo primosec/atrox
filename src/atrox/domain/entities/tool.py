@@ -54,6 +54,7 @@ class Tool:
     suggested_profile: str = ""
     minimum_atrox_version: SemanticVersion | None = None
     parameters: tuple[ToolParameter, ...] = ()
+    profile_approved_at: datetime | None = None
     id: int | None = None
 
     def __post_init__(self) -> None:
@@ -68,6 +69,8 @@ class Tool:
         if len(self.suggested_profile) > MAX_PROFILE_SLUG_LENGTH:
             raise DomainValidationError("Perfil sugerido excede o limite permitido")
         ensure_parameter_set(self.parameters)
+        if self.profile_approved_at is not None and self.execution_profile_id is None:
+            raise DomainValidationError("Data de aprovação exige um perfil de execução associado")
 
     @property
     def entrypoint_path(self) -> Path | None:
@@ -88,5 +91,13 @@ class Tool:
     def with_tags(self, tags: Iterable[str]) -> Tool:
         return replace(self, tags=normalize_tags(tags))
 
-    def with_profile(self, profile_id: int | None) -> Tool:
-        return replace(self, execution_profile_id=profile_id)
+    def approve_profile(self, profile_id: int, content_hash: ContentHash, approved_at: datetime) -> Tool:
+        return replace(
+            self,
+            execution_profile_id=profile_id,
+            content_hash=content_hash,
+            profile_approved_at=approved_at,
+        )
+
+    def revoke_profile(self) -> Tool:
+        return replace(self, execution_profile_id=None, profile_approved_at=None)

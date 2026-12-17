@@ -35,7 +35,14 @@ STALE_PLAN_MESSAGE = "Os parâmetros ou argumentos mudaram. Clique em Revisar pl
 
 
 class ExecutionReviewDialog(QDialog):
-    def __init__(self, context: GuiContext, tool: Tool, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        context: GuiContext,
+        tool: Tool,
+        parent: QWidget | None = None,
+        *,
+        initial_values: ParameterValues = (),
+    ) -> None:
         super().__init__(parent)
         self._context = context
         self._tool = tool
@@ -49,6 +56,7 @@ class ExecutionReviewDialog(QDialog):
         self._arguments.textChanged.connect(self._update_state)
         self._arguments.returnPressed.connect(self.request_plan)
         self._parameters = ParameterForm(tool.parameters)
+        self._parameters.set_values(initial_values)
         self._parameters.changed.connect(self._update_state)
         self._status = QLabel()
         self._status.setWordWrap(True)

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from atrox.domain.entities import ParameterKind, ToolParameter
-from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.entities import ExecutionRecord, ParameterKind, ToolParameter
+from atrox.domain.value_objects import ExecutionStatus, RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.presentation.cli.errors import ExitCode
-from tests.fakes import content_hash, make_tool
+from tests.fakes import DEFAULT_NOW, content_hash, make_tool
 from tests.unit.presentation.cli.cli_support import CliHarness
 
 
@@ -163,6 +163,7 @@ def test_tools_approve_applies_suggested_profile_after_confirmation(
 
     shown = authenticated_harness.invoke(["tools", "show", str(tool.id)])
     assert "host-safe (aprovado)" in shown.output
+    assert "host-safe (aprovado em " in shown.output
 
 
 def test_tools_approve_without_suggestion_is_invalid_input(authenticated_harness: CliHarness, tmp_path: Path) -> None:
@@ -190,3 +191,79 @@ def test_tools_show_lists_manifest_parameters(authenticated_harness: CliHarness,
     assert "caminho absoluto existente" in result.output
     assert "1..5" in result.output
     assert "posicional" in result.output
+
+
+def _approve(harness: CliHarness, tool_id: int, entry: Path) -> None:
+    graph = harness.graph
+    graph.infra.path_inspector.files.add(entry)
+    graph.infra.file_hasher.set(entry, content_hash("reviewed"))
+    graph.catalog.assign_profile(tool_id, graph.profile("host-safe").id)
+
+
+def test_tools_show_renders_tool_page_for_reviewed_tool(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    parameters = (ToolParameter("file", ParameterKind.FILE, flag="--file", required=True),)
+    tool = graph.add_tool(make_tool(tmp_path / "hash", name="Hash Identifier", parameters=parameters))
+    _approve(authenticated_harness, tool.id or 0, tmp_path / "hash" / "main.py")
+    log = Path("/fake/data/logs/executions/hash.log")
+    with graph.session.unit_of_work() as uow:
+        uow.executions.add(
+            ExecutionRecord(
+                tool_id=tool.id or 0,
+                profile_id=graph.profile("host-safe").id or 0,
+                status=ExecutionStatus.SUCCEEDED,
+                started_at=DEFAULT_NOW,
+                finished_at=DEFAULT_NOW,
+                exit_code=0,
+                log_path=log,
+            )
+        )
+        uow.commit()
+    graph.infra.execution_logs.contents[log] = "[stdout] sha256 e3b0c442\n[stdout] api_key=XYZ987\n"
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert "ATROX / Ferramentas / Hash Identifier" in result.output
+    assert "Revisada" in result.output
+    assert "Hash revisado confere" in result.output
+    assert "host-safe (aprovado em " in result.output
+    assert "Última execução" in result.output
+    assert "[stdout] sha256 e3b0c442" in result.output
+    assert "XYZ987" not in result.output
+    assert f"atrox run {tool.id} --param file=/caminho/absoluto/arquivo" in result.output
+
+
+def test_tools_show_points_pending_tool_to_approval(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    tool = graph.add_tool(make_tool(tmp_path / "hash", suggested_profile="host-safe"))
+    graph.infra.path_inspector.files.add(tmp_path / "hash" / "main.py")
+    graph.infra.file_hasher.set(tmp_path / "hash" / "main.py", content_hash("v1"))
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert "Revisão pendente" in result.output
+    assert "Hash ainda não revisado" in result.output
+    assert f"atrox tools approve {tool.id}" in result.output
+
+
+def test_tools_show_reports_changed_entrypoint(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    tool = graph.add_tool(make_tool(tmp_path / "hash"))
+    _approve(authenticated_harness, tool.id or 0, tmp_path / "hash" / "main.py")
+    graph.infra.file_hasher.set(tmp_path / "hash" / "main.py", content_hash("tampered"))
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert "Alterada desde a revisão" in result.output
+    assert "Arquivo de entrada alterado desde a revisão" in result.output
+    assert "rode atrox scan e aprove o perfil novamente" in result.output
+
+
+def test_tools_show_reports_missing_entrypoint(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    tool = authenticated_harness.graph.add_tool(make_tool(tmp_path / "hash"))
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert "Indisponível" in result.output
+    assert "Arquivo de entrada não encontrado" in result.output

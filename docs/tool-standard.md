@@ -210,7 +210,8 @@ O manifesto é conteúdo não confiável: qualquer pasta copiada para o diretór
 baixado, pode declarar o que quiser. Por isso:
 
 - `execution.profile` é apenas uma **sugestão**. O ATROX nunca associa o perfil automaticamente. Nos detalhes
-  (`atrox tools show <id>` ou painel da ferramenta) ele aparece como "sugestão do manifesto, não aprovada".
+  (`atrox tools show <id>`, painel ou página da ferramenta) ele aparece como "sugestão do manifesto, não
+  aprovada".
 - `requires_confirmation = false` nunca dispensa a confirmação.
 - A autorização acontece somente na revisão: ao aprovar a sugestão (`atrox tools approve <id>` ou botão
   **Revisar e aprovar**) ou ao associar qualquer perfil (`atrox tools profile <id> host-safe`), o ATROX pede
@@ -281,7 +282,6 @@ format = "json"
 | Extensão | Finalidade | Regra de segurança prevista |
 | --- | --- | --- |
 | `[output]` | Resultado estruturado, exibido como campos (por exemplo `SHA-256` e `Integridade`) | O ATROX passa um caminho de arquivo privado e temporário. A ferramenta grava JSON de até 64 KiB, exibido somente como texto. |
-| Página de detalhes | Tela dedicada por ferramenta com parâmetros, estado e último resultado. Identificador, versão mínima e perfil sugerido com "Revisar e aprovar" já estão no painel de detalhes | Estados: pendente de revisão, revisada, bloqueada, desativada. |
 | `atrox new-tool <categoria> <nome>` | Gerar a estrutura desta seção já no padrão | Gera somente arquivos locais. Nada é executado. |
 | Ambiente por ferramenta | Criar um venv isolado a partir do `requirements.txt` | Somente por ação explícita do usuário, com aviso de que a instalação executa código de terceiros. |
 

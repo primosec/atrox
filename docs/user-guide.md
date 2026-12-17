@@ -89,6 +89,34 @@ Cada ferramenta mostra nome, descrição, categoria, linguagem, caminho, arquivo
 verificação, risco estimado, perfil associado, tags, favorito e observações. Remover uma ferramenta do catálogo
 nunca apaga arquivos do disco.
 
+### Página da ferramenta
+
+No aplicativo, um duplo clique na ferramenta (ou o botão **Abrir página**) abre a página dedicada; **Voltar ao
+catálogo** retorna à lista. Na CLI, `atrox tools show <id>` mostra o mesmo conteúdo. A página reúne:
+
+- identificador do manifesto, estado e risco;
+- integridade, verificada na hora: o SHA-256 atual do arquivo de entrada é comparado com o hash fixado na
+  aprovação;
+- perfil com a data de aprovação, ou o perfil sugerido com **Revisar e aprovar**;
+- parâmetros: no aplicativo, os valores preenchidos seguem para a revisão do plano por **Revisar plano e
+  executar**; na CLI, o próximo passo já traz o comando `atrox run` com os parâmetros obrigatórios;
+- última execução (status, código de saída, duração, log) e as últimas 20 linhas da saída registrada, com
+  sequências de terminal removidas e segredos mascarados;
+- o próximo passo recomendado para o estado atual.
+
+| Estado | Significado | Próximo passo |
+| --- | --- | --- |
+| Revisada | Perfil aprovado e hash do arquivo de entrada confere | Revisar o plano e executar |
+| Revisão pendente | Nenhum perfil aprovado | Revisar o código e aprovar o perfil |
+| Alterada desde a revisão | O arquivo de entrada mudou depois da aprovação | Revisar as mudanças, reindexar e aprovar de novo |
+| Indisponível | Arquivo de entrada ausente, não definido ou ilegível | Corrigir o arquivo de entrada e reindexar |
+| Requer ATROX mais recente | `minimum_atrox_version` acima da versão instalada | Atualizar o ATROX |
+| Desativada | Ferramenta desativada no catálogo | Ativar em Editar metadados |
+
+O estado é um resumo: o plano de execução continua sendo a verificação definitiva e pode trazer outros bloqueios
+(por exemplo, risco crítico no host). A data de aprovação é apagada sempre que o perfil é revogado: arquivo de
+entrada trocado, conteúdo alterado detectado na varredura ou perfil removido.
+
 ### Manifesto opcional `atrox-tool.toml`
 
 Coloque o arquivo na raiz da ferramenta para descrever seus metadados:

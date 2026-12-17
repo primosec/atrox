@@ -77,12 +77,12 @@ _INSERT_TOOL = """
     INSERT INTO tools (
         name, description, category_id, root_path, source_path, entrypoint, language, version, content_hash,
         risk_level, execution_profile_id, enabled, favorite, notes, created_at, updated_at, last_scanned_at,
-        manifest_id, suggested_profile, minimum_atrox_version, parameters
+        manifest_id, suggested_profile, minimum_atrox_version, parameters, profile_approved_at
     ) VALUES (
         :name, :description, :category_id, :root_path, :source_path, :entrypoint, :language, :version,
         :content_hash, :risk_level, :execution_profile_id, :enabled, :favorite, :notes, :created_at,
         :updated_at, :last_scanned_at, :manifest_id, :suggested_profile, :minimum_atrox_version,
-        :parameters
+        :parameters, :profile_approved_at
     )
 """
 
@@ -94,7 +94,7 @@ _UPDATE_TOOL = """
         enabled = :enabled, favorite = :favorite, notes = :notes, created_at = :created_at,
         updated_at = :updated_at, last_scanned_at = :last_scanned_at, manifest_id = :manifest_id,
         suggested_profile = :suggested_profile, minimum_atrox_version = :minimum_atrox_version,
-        parameters = :parameters
+        parameters = :parameters, profile_approved_at = :profile_approved_at
     WHERE id = :id
 """
 
@@ -230,6 +230,7 @@ def _tool_parameters(tool: Tool) -> dict[str, object]:
         "suggested_profile": tool.suggested_profile,
         "minimum_atrox_version": str(tool.minimum_atrox_version) if tool.minimum_atrox_version else "",
         "parameters": encode_parameters(tool.parameters),
+        "profile_approved_at": encode_optional_datetime(tool.profile_approved_at),
     }
 
 
@@ -260,4 +261,7 @@ def _tool_from_row(row: Row) -> Tool:
             SemanticVersion.parse(row["minimum_atrox_version"]) if row["minimum_atrox_version"] else None
         ),
         parameters=decode_parameters(row["parameters"]),
+        profile_approved_at=(
+            decode_optional_datetime(row["profile_approved_at"]) if row["execution_profile_id"] is not None else None
+        ),
     )

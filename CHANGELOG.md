@@ -25,6 +25,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   domínio, checagem de existência de arquivo e diretório no plano, argumentos `--flag=valor` sem shell,
   `atrox run --param nome=valor`, formulário na revisão de execução, tabela em `atrox tools show` e migração de
   esquema 3.
+- Página da ferramenta no aplicativo e `atrox tools show` remodelado: estado derivado no domínio, integridade
+  verificada na hora contra o hash fixado, data de aprovação do perfil (migração de esquema 4), parâmetros
+  preenchidos levados à revisão do plano, última execução com o fim da saída sanitizado e mascarado, e próximo
+  passo recomendado.
 - Perfis de execução, plano de execução revisável, execução controlada com ambiente mínimo, timeout, limite de
   saída e verificação de hash.
 - Histórico de execuções, logs por execução e trilha de auditoria com redação de segredos.

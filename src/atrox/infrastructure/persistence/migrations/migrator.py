@@ -4,7 +4,12 @@ from dataclasses import dataclass
 
 from atrox.domain.errors import DatabaseError
 from atrox.infrastructure.persistence.connection import DRIVER_ERRORS, Connection, query_scalar
-from atrox.infrastructure.persistence.migrations import m0001_initial, m0002_tool_manifest, m0003_tool_parameters
+from atrox.infrastructure.persistence.migrations import (
+    m0001_initial,
+    m0002_tool_manifest,
+    m0003_tool_parameters,
+    m0004_profile_approval,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,6 +22,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     Migration(m0001_initial.VERSION, m0001_initial.STATEMENTS),
     Migration(m0002_tool_manifest.VERSION, m0002_tool_manifest.STATEMENTS),
     Migration(m0003_tool_parameters.VERSION, m0003_tool_parameters.STATEMENTS),
+    Migration(m0004_profile_approval.VERSION, m0004_profile_approval.STATEMENTS),
 )
 LATEST_SCHEMA_VERSION = max(migration.version for migration in MIGRATIONS)
 

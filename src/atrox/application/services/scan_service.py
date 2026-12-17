@@ -223,12 +223,11 @@ class ScanService:
         )
         refreshed_hash = discovered.content_hash if same_entrypoint else None
         updated = replace(
-            existing,
+            existing.revoke_profile() if content_changed else existing,
             language=discovered.language if existing.language is Language.UNKNOWN else existing.language,
             entrypoint=existing.entrypoint or discovered.entrypoint,
             content_hash=refreshed_hash or existing.content_hash,
             risk_level=effective_risk,
-            execution_profile_id=None if content_changed else existing.execution_profile_id,
             manifest_id=identifier,
             suggested_profile=resolution.suggested_profile,
             minimum_atrox_version=resolution.minimum_atrox_version,

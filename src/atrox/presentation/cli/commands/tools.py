@@ -20,7 +20,8 @@ from atrox.presentation.cli.commands.lookups import (
 from atrox.presentation.cli.console import console, print_muted, print_success, print_warning
 from atrox.presentation.cli.context import authenticated
 from atrox.presentation.cli.errors import CANCELLED, ExitCode, report
-from atrox.presentation.cli.formatters.tools import tool_details_view, tools_table
+from atrox.presentation.cli.formatters.tool_page import tool_page_view
+from atrox.presentation.cli.formatters.tools import tools_table
 from atrox.presentation.cli.prompts import confirm
 
 if TYPE_CHECKING:
@@ -66,9 +67,12 @@ def list_tools(
     print_muted(f"{len(tools)} ferramenta(s) listada(s).")
 
 
-@group.command("show", help="Exibe detalhes, hash, perfil e execuções recentes de uma ferramenta.")
+@group.command(
+    "show",
+    help="Página da ferramenta: estado, integridade verificada agora, parâmetros, perfil e última execução.",
+)
 def show_tool(ctx: typer.Context, tool_id: Annotated[int, typer.Argument(help="ID da ferramenta.")]) -> None:
-    console.print(tool_details_view(authenticated(ctx).catalog.details(tool_id)))
+    console.print(tool_page_view(authenticated(ctx).tool_overview.overview(tool_id)))
 
 
 @group.command("edit", help="Edita metadados. Alterar o arquivo de entrada revoga o perfil de execução.")

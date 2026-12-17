@@ -5,6 +5,7 @@ from atrox.domain.value_objects.language import Language
 from atrox.domain.value_objects.libvirt_uri import validate_connection_uri
 from atrox.domain.value_objects.risk import RiskLevel
 from atrox.domain.value_objects.tool_identifier import ToolIdentifier
+from atrox.domain.value_objects.tool_status import IntegrityStatus, ToolState
 from atrox.domain.value_objects.version import SemanticVersion
 from atrox.domain.value_objects.virtualization import (
     DatabaseEncryption,
@@ -20,6 +21,7 @@ __all__ = [
     "DatabaseEncryption",
     "ExecutionStatus",
     "FindingSeverity",
+    "IntegrityStatus",
     "IsolationLevel",
     "LabPurpose",
     "Language",
@@ -29,5 +31,6 @@ __all__ = [
     "RiskLevel",
     "SemanticVersion",
     "ToolIdentifier",
+    "ToolState",
     "validate_connection_uri",
 ]

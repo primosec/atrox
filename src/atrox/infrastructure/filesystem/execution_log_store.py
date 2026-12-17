@@ -2,13 +2,16 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 import threading
 from collections.abc import Iterator
 from datetime import UTC
 from pathlib import Path
 from typing import TextIO
 
+from atrox.domain.errors import PathOutsideRootError
 from atrox.domain.ports import Clock
+from atrox.domain.services import ensure_within
 from atrox.domain.value_objects import OutputStream
 from atrox.infrastructure.platform.files import create_private_file, ensure_private_directory
 
@@ -18,6 +21,7 @@ DEFAULT_LOG_NAME = "execution"
 _UNSAFE_NAME_CHARACTERS = re.compile(r"[^A-Za-z0-9._-]+")
 _LINE_FRAGMENTS = re.compile(r"[^\n]*\n|[^\n]+")
 _APPEND_FLAGS = os.O_WRONLY | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+_READ_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
 
 
 class FileLogWriter:
@@ -73,6 +77,23 @@ class FileExecutionLogStore:
                 continue
             return FileLogWriter(path)
         raise FileExistsError(f"Não foi possível criar um arquivo de log exclusivo para {name}")
+
+    def read_tail(self, path: Path, max_bytes: int) -> str | None:
+        try:
+            ensure_within(path, self._directory)
+            descriptor = os.open(path, _READ_FLAGS)
+        except (OSError, PathOutsideRootError):
+            return None
+        with os.fdopen(descriptor, "rb") as handle:
+            size = os.fstat(handle.fileno())
+            if not stat.S_ISREG(size.st_mode):
+                return None
+            offset = max(0, size.st_size - max(0, max_bytes))
+            handle.seek(offset)
+            text = handle.read(max(0, max_bytes)).decode("utf-8", errors="replace")
+        if offset > 0:
+            _, _, text = text.partition("\n")
+        return text
 
 
 def sanitize_log_name(name: str) -> str:

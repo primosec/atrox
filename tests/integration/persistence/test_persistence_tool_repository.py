@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,9 @@ from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.errors import DomainValidationError, DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery, UnitOfWork
 from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
-from tests.integration.persistence.persistence_support import make_category, make_tool
+from atrox.infrastructure.persistence.connection import open_connection
+from atrox.infrastructure.persistence.gateway import SqliteDatabaseGateway
+from tests.integration.persistence.persistence_support import make_category, make_profile, make_tool
 
 pytestmark = pytest.mark.integration
 
@@ -269,3 +272,35 @@ def test_parameters_round_trip_in_declaration_order(uow: UnitOfWork) -> None:
 
     assert loaded is not None
     assert loaded.parameters == parameters
+
+
+def test_profile_approval_time_round_trips(uow: UnitOfWork) -> None:
+    profile = uow.profiles.add(make_profile())
+    approved_at = datetime(2026, 12, 17, 10, 30, tzinfo=UTC)
+    stored = uow.tools.add(make_tool(execution_profile_id=profile.id, profile_approved_at=approved_at))
+
+    loaded = uow.tools.get(stored.id or 0)
+
+    assert loaded is not None
+    assert loaded.profile_approved_at == approved_at
+
+
+def test_approval_time_is_ignored_when_profile_was_removed(database_path: Path) -> None:
+    approved_at = datetime(2026, 12, 17, 10, 30, tzinfo=UTC)
+    database = SqliteDatabaseGateway(database_path).create(None)
+    with database.unit_of_work() as uow:
+        profile = uow.profiles.add(make_profile())
+        stored = uow.tools.add(make_tool(execution_profile_id=profile.id, profile_approved_at=approved_at))
+        uow.commit()
+    database.close()
+    with closing(open_connection(database_path, None)) as connection:
+        connection.execute("DELETE FROM execution_profiles WHERE id = ?", (profile.id,))
+        connection.commit()
+
+    reopened = SqliteDatabaseGateway(database_path).open(None)
+    with reopened.unit_of_work() as uow:
+        loaded = uow.tools.get(stored.id or 0)
+    reopened.close()
+
+    assert loaded is not None
+    assert (loaded.execution_profile_id, loaded.profile_approved_at) == (None, None)

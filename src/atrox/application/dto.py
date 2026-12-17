@@ -15,7 +15,7 @@ from atrox.domain.entities import (
     Tool,
 )
 from atrox.domain.ports import CommandSpec, DatabaseInfo
-from atrox.domain.value_objects import Language, RiskLevel
+from atrox.domain.value_objects import ContentHash, IntegrityStatus, Language, RiskLevel, ToolState
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +50,25 @@ class ToolDetails:
     profile: ExecutionProfile | None
     recent_executions: tuple[ExecutionRecord, ...]
     suggested_profile: ExecutionProfile | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ToolOverview:
+    details: ToolDetails
+    state: ToolState
+    integrity: IntegrityStatus
+    current_hash: ContentHash | None
+    last_execution: ExecutionRecord | None
+    last_output: tuple[str, ...] = ()
+
+    @property
+    def tool(self) -> Tool:
+        return self.details.tool
+
+    @property
+    def awaits_approval(self) -> bool:
+        suggested = self.details.suggested_profile
+        return suggested is not None and suggested.id != self.tool.execution_profile_id
 
 
 @dataclass(frozen=True, slots=True)

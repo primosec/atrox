@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from rich.console import Group, RenderableType
 from rich.table import Table
 from rich.text import Text
 
@@ -12,16 +11,11 @@ from atrox.domain.value_objects import IsolationLevel
 from atrox.presentation.cli.formatters.common import (
     build_table,
     format_bytes,
-    format_datetime,
     joined,
-    key_value_table,
-    path_text,
     plain,
     risk_text,
-    titled_panel,
     yes_no,
 )
-from atrox.presentation.cli.formatters.executions import executions_table
 
 NO_PROFILE = "nenhum"
 
@@ -46,45 +40,6 @@ def tools_table(
             joined(tool.tags),
         )
     return table
-
-
-def tool_details_view(details: ToolDetails) -> RenderableType:
-    tool = details.tool
-    summary = key_value_table(
-        [
-            ("ID", Text(str(tool.id))),
-            ("Nome", plain(tool.name, style="bold")),
-            ("Descrição", plain(tool.description)),
-            ("Categoria", plain(details.category.name if details.category else None)),
-            ("Linguagem", Text(tool.language.value)),
-            ("Versão", plain(tool.version)),
-            ("Risco estimado", risk_text(tool.risk_level)),
-            ("Perfil de execução", plain(details.profile.slug if details.profile else NO_PROFILE)),
-            ("Perfil sugerido", suggested_profile_text(details)),
-            ("Identificador", plain(str(tool.manifest_id) if tool.manifest_id else None)),
-            ("ATROX mínimo", plain(str(tool.minimum_atrox_version) if tool.minimum_atrox_version else None)),
-            ("Diretório raiz", path_text(tool.root_path)),
-            ("Origem catalogada", path_text(tool.source_path)),
-            ("Arquivo de entrada", path_text(tool.entrypoint_path)),
-            ("Hash do arquivo", plain(str(tool.content_hash) if tool.content_hash else None)),
-            ("Ativa", yes_no(tool.enabled)),
-            ("Favorita", yes_no(tool.favorite)),
-            ("Tags", joined(tool.tags)),
-            ("Notas", plain(tool.notes)),
-            ("Cadastrada em", Text(format_datetime(tool.created_at))),
-            ("Atualizada em", Text(format_datetime(tool.updated_at))),
-            ("Última varredura", Text(format_datetime(tool.last_scanned_at))),
-        ]
-    )
-    sections: list[RenderableType] = [titled_panel(summary, f"Ferramenta {tool.id}")]
-    if tool.parameters:
-        sections.append(parameters_table(tool.parameters))
-    if not details.recent_executions:
-        sections.append(Text("Nenhuma execução registrada para esta ferramenta.", style="muted"))
-        return Group(*sections)
-    profiles = {details.profile.id: details.profile} if details.profile and details.profile.id else {}
-    sections.append(executions_table(details.recent_executions, {tool.id or 0: tool.name}, profiles))
-    return Group(*sections)
 
 
 def parameters_table(parameters: Sequence[ToolParameter]) -> Table:

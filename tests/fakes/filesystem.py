@@ -81,11 +81,16 @@ class FakeExecutionLogStore:
     def __init__(self, directory: Path = FAKE_LOGS_DIR) -> None:
         self._directory = directory
         self.writers: list[FakeLogWriter] = []
+        self.contents: dict[Path, str] = {}
 
     def create(self, name: str) -> FakeLogWriter:
         writer = FakeLogWriter(self._directory / f"{name}-{len(self.writers) + 1}.log")
         self.writers.append(writer)
         return writer
+
+    def read_tail(self, path: Path, max_bytes: int) -> str | None:
+        content = self.contents.get(path)
+        return None if content is None else content[-max_bytes:]
 
 
 class FakeReportStore:

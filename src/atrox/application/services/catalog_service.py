@@ -102,7 +102,7 @@ class CatalogService:
                 ensure_within(tool.root_path / update.entrypoint, tool.root_path)
             entrypoint_changed = update.entrypoint != tool.entrypoint
             updated = replace(
-                tool,
+                tool.revoke_profile() if entrypoint_changed else tool,
                 name=update.name.strip(),
                 description=update.description.strip(),
                 category_id=update.category_id,
@@ -113,7 +113,6 @@ class CatalogService:
                 notes=update.notes,
                 tags=normalize_tags(update.tags),
                 enabled=update.enabled,
-                execution_profile_id=None if entrypoint_changed else tool.execution_profile_id,
                 content_hash=None if entrypoint_changed else tool.content_hash,
                 updated_at=self._clock.now(),
             )
@@ -143,12 +142,13 @@ class CatalogService:
                 if profile is None:
                     raise EntityNotFoundError("Perfil de execução", profile_id)
                 profile_slug = profile.slug
-            reviewed = replace(
-                tool.with_profile(profile_id),
-                content_hash=self._pin_hash(tool) if profile_id is not None else tool.content_hash,
-                updated_at=self._clock.now(),
+            now = self._clock.now()
+            reviewed = (
+                tool.revoke_profile()
+                if profile_id is None
+                else tool.approve_profile(profile_id, self._pin_hash(tool), now)
             )
-            stored = uow.tools.update(reviewed)
+            stored = uow.tools.update(replace(reviewed, updated_at=now))
             self._audit.record(
                 AuditEventType.PROFILE_CHANGED,
                 f"Perfil de execução alterado: {stored.name}",
