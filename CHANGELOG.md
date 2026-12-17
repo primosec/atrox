@@ -3,13 +3,18 @@
 Todas as mudanças relevantes do ATROX são registradas neste arquivo.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota
-[Versionamento Semântico](https://semver.org/lang/pt-BR/).
+[Versionamento Semântico](https://semver.org/lang/pt-BR/). As tags do ATROX têm o formato `vX.Y.Z`; cada
+ferramenta em `CyberSec/` tem versão e CHANGELOG próprios, com tags `pasta-da-ferramenta/vX.Y.Z`. O processo de
+lançamento está em [docs/releases.md](docs/releases.md).
 
 ## [Não lançado]
 
+## [0.1.0] - 2026-12-17
+
+Primeira versão alfa.
+
 ### Adicionado
 
-- Versão 0.1.0 em preparação, primeira versão alfa.
 - Arquitetura em camadas (domain, application, infrastructure, presentation, bootstrap) com composition root.
 - Primeiro acesso com política de senha, login, bloqueio de sessão e bloqueio progressivo por falhas.
 - Cofre `vault.json` com hash Argon2id e parâmetros de KDF versionados.
@@ -40,6 +45,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   desktop e CLI, código-fonte ou binário, estado em `.atrox/install.toml`, atalho opcional e remoção assistida.
 - Build de binários standalone com PyInstaller para Linux e Windows.
 - Documentação: arquitetura, modelo de ameaças, guia do usuário, instalação e desenvolvimento.
+- Integração contínua no GitHub Actions: ruff, mypy e pytest do núcleo em Python 3.11 e 3.14, verificação de
+  cada ferramenta em `CyberSec/`, bloqueio de arquivos proibidos (segredos, bancos, logs, capturas, amostras e
+  binários) e conferência de versões, CHANGELOG e tags. Release criada a partir da tag somente com o CI verde.
+- Regras de proteção prontas para importar no GitHub (`.github/rulesets/`): merge na `main` só por pull request
+  com o CI verde e tags de versão imutáveis.
+- Primeira ferramenta oficial: ATROX Recon 0.1.0 em `CyberSec/Recon/atrox-recon`, com CHANGELOG próprio.
 
 ### Em desenvolvimento
 
@@ -47,3 +58,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Terminal interativo completo.
 - Catálogo de amostras do Malware Lab.
 - Exportação de relatórios em PDF.
+
+[Não lançado]: https://github.com/primosec/atrox/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/primosec/atrox/releases/tag/v0.1.0

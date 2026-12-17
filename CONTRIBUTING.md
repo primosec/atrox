@@ -32,13 +32,21 @@ python3 -m venv .venv
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/mypy
-.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py
+.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py packaging/release_check.py \
+    packaging/repository_check.py
+.venv/bin/python packaging/release_check.py versions
 .venv/bin/pytest
 ```
 
 - Testes cobrindo o comportamento novo, inclusive os casos de falha e de segurança.
 - Documentação atualizada (`README.md`, `docs/`, `CHANGELOG.md`).
 - Descrição do impacto em segurança, mesmo que seja "nenhum".
+
+## Integração contínua e versões
+
+Todo pull request passa pelo CI (`.github/workflows/ci.yml`). O merge na `main` exige o check "CI aprovado"
+verde quando a regra de proteção está ativa. Mudanças entram em `## [Não lançado]` no `CHANGELOG.md` do ATROX
+ou da ferramenta alterada. Versionamento, tags e lançamento: [docs/releases.md](docs/releases.md).
 
 ## Commits
 
