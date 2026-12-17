@@ -23,6 +23,7 @@ from atrox.infrastructure.persistence.columns import (
     encode_optional_path,
 )
 from atrox.infrastructure.persistence.connection import Connection
+from atrox.infrastructure.persistence.parameter_codec import decode_parameters, encode_parameters
 from atrox.infrastructure.persistence.sql import Row, SqlExecutor
 
 ENTITY_NAME = "Ferramenta"
@@ -76,11 +77,12 @@ _INSERT_TOOL = """
     INSERT INTO tools (
         name, description, category_id, root_path, source_path, entrypoint, language, version, content_hash,
         risk_level, execution_profile_id, enabled, favorite, notes, created_at, updated_at, last_scanned_at,
-        manifest_id, suggested_profile, minimum_atrox_version
+        manifest_id, suggested_profile, minimum_atrox_version, parameters
     ) VALUES (
         :name, :description, :category_id, :root_path, :source_path, :entrypoint, :language, :version,
         :content_hash, :risk_level, :execution_profile_id, :enabled, :favorite, :notes, :created_at,
-        :updated_at, :last_scanned_at, :manifest_id, :suggested_profile, :minimum_atrox_version
+        :updated_at, :last_scanned_at, :manifest_id, :suggested_profile, :minimum_atrox_version,
+        :parameters
     )
 """
 
@@ -91,7 +93,8 @@ _UPDATE_TOOL = """
         content_hash = :content_hash, risk_level = :risk_level, execution_profile_id = :execution_profile_id,
         enabled = :enabled, favorite = :favorite, notes = :notes, created_at = :created_at,
         updated_at = :updated_at, last_scanned_at = :last_scanned_at, manifest_id = :manifest_id,
-        suggested_profile = :suggested_profile, minimum_atrox_version = :minimum_atrox_version
+        suggested_profile = :suggested_profile, minimum_atrox_version = :minimum_atrox_version,
+        parameters = :parameters
     WHERE id = :id
 """
 
@@ -226,6 +229,7 @@ def _tool_parameters(tool: Tool) -> dict[str, object]:
         "manifest_id": tool.manifest_id.value if tool.manifest_id else None,
         "suggested_profile": tool.suggested_profile,
         "minimum_atrox_version": str(tool.minimum_atrox_version) if tool.minimum_atrox_version else "",
+        "parameters": encode_parameters(tool.parameters),
     }
 
 
@@ -255,4 +259,5 @@ def _tool_from_row(row: Row) -> Tool:
         minimum_atrox_version=(
             SemanticVersion.parse(row["minimum_atrox_version"]) if row["minimum_atrox_version"] else None
         ),
+        parameters=decode_parameters(row["parameters"]),
     )

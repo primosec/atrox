@@ -13,6 +13,7 @@ from tests.fakes.filesystem import (
     FakeFileHasher,
     FakeFileScanner,
     FakeLogWriter,
+    FakePathInspector,
     FakeReportStore,
 )
 from tests.fakes.process import (
@@ -45,6 +46,7 @@ __all__ = [
     "FakeLaunchResolver",
     "FakeLogWriter",
     "FakePasswordHasher",
+    "FakePathInspector",
     "FakePrivilegeInspector",
     "FakeProcessRunner",
     "FakeReportStore",

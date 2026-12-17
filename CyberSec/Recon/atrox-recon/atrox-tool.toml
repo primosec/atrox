@@ -1,0 +1,109 @@
+[tool]
+id = "recon.atrox_recon"
+name = "ATROX Recon"
+version = "1.0.0"
+description = "Reconhecimento técnico autorizado de domínios e IPs: DNS, RDAP, IP e ASN, subdomínios, TLS e cabeçalhos HTTP, com relatórios JSON, TXT e HTML. Tráfego de rede: por padrão somente consultas passivas ao resolvedor DNS configurado, ao bootstrap RDAP da IANA, aos servidores RDAP dos registros e ao serviço IP-to-ASN da Team Cymru via DNS. Com opção explícita: crt.sh (--passive-sources) e contato direto com o alvo (--tls e --http). Não faz varredura de portas, força bruta, exploração nem autenticação."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "dns", "rdap", "whois", "asn", "tls", "http", "subdominios", "osint"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[[parameters]]
+name = "target"
+label = "Alvo (domínio, IP ou URL http/https)"
+type = "text"
+required = true
+description = "Domínio, endereço IPv4 ou IPv6, ou URL http(s) nas portas padrão."
+
+[[parameters]]
+name = "plan"
+label = "Somente listar as consultas (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "subdomains"
+label = "Subdomínios conhecidos (separados por vírgula)"
+type = "text"
+flag = "--subdomains"
+
+[[parameters]]
+name = "passive_sources"
+label = "Buscar subdomínios no crt.sh (terceiro)"
+type = "flag"
+flag = "--passive-sources"
+
+[[parameters]]
+name = "tls"
+label = "ATIVO: inspecionar TLS do alvo (porta 443)"
+type = "flag"
+flag = "--tls"
+
+[[parameters]]
+name = "tls_inspect_invalid"
+label = "ATIVO: ler certificado inválido sem validação"
+type = "flag"
+flag = "--tls-inspect-invalid"
+description = "Exige a inspeção TLS. Só faz o segundo handshake se a validação falhar."
+
+[[parameters]]
+name = "http"
+label = "ATIVO: ler cabeçalhos HTTP e HTTPS do alvo"
+type = "flag"
+flag = "--http"
+
+[[parameters]]
+name = "skip"
+label = "Desativar um módulo passivo"
+type = "choice"
+choices = ["dns", "rdap", "ip"]
+flag = "--skip"
+
+[[parameters]]
+name = "resolver"
+label = "Resolvedor DNS (IP)"
+type = "text"
+flag = "--resolver"
+
+[[parameters]]
+name = "timeout"
+label = "Tempo máximo por consulta (segundos)"
+type = "integer"
+flag = "--timeout"
+minimum = 1
+maximum = 60
+
+[[parameters]]
+name = "budget"
+label = "Tempo máximo total (segundos)"
+type = "integer"
+flag = "--budget"
+minimum = 10
+maximum = 280
+description = "Mantenha abaixo do timeout do perfil de execução (300 s no host-safe)."
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"
+
+[[parameters]]
+name = "output_dir"
+label = "Diretório dos relatórios"
+type = "directory"
+flag = "--output-dir"
+
+[[parameters]]
+name = "no_report"
+label = "Não gravar arquivos de relatório"
+type = "flag"
+flag = "--no-report"

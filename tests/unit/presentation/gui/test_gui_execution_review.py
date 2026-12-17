@@ -4,12 +4,15 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QLineEdit
 
 from atrox.application.dto import ExecutionPlan, ExecutionRequest
+from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.ports import CommandSpec
 from atrox.domain.services import DEFAULT_EXECUTION_PROFILES
+from atrox.domain.value_objects import RiskLevel
 from atrox.presentation.gui.dialogs.execution_review import ExecutionReviewDialog
-from tests.fakes import make_tool
+from tests.fakes import content_hash, make_tool
 from tests.unit.presentation.gui.gui_support import GuiHarness
 
 pytestmark = pytest.mark.gui
@@ -87,3 +90,48 @@ def test_plan_requested_from_service_reports_missing_profile(harness: GuiHarness
     assert harness.errors.errors == []
     assert not dialog.execute_button.isEnabled()
     assert dialog.approved_plan is None
+
+
+def test_editing_parameters_invalidates_the_reviewed_plan(harness: GuiHarness, tmp_path: Path) -> None:
+    parameter = ToolParameter("target", ParameterKind.TEXT, flag="--target")
+    dialog = ExecutionReviewDialog(harness.context, make_tool(tmp_path, id=7, parameters=(parameter,)))
+    dialog.show_plan(_plan(tmp_path))
+    dialog.confirmation.setChecked(True)
+    assert dialog.execute_button.isEnabled()
+
+    target = dialog.parameter_form.input_for("target")
+    assert isinstance(target, QLineEdit)
+    target.setText("10.0.0.5")
+
+    assert not dialog.execute_button.isEnabled()
+    assert dialog.approved_plan is None
+
+
+def test_plan_request_sends_parameter_values(harness: GuiHarness, tmp_path: Path) -> None:
+    sample = tmp_path / "amostra.bin"
+    harness.graph.infra.path_inspector.files.add(sample)
+    parameter = ToolParameter("file", ParameterKind.FILE, label="Arquivo", flag="--file", required=True)
+    pinned = content_hash("revisado")
+    harness.graph.infra.file_hasher.set(tmp_path / "hash" / "main.py", pinned)
+    tool = harness.graph.add_tool(
+        make_tool(
+            tmp_path / "hash",
+            parameters=(parameter,),
+            content_hash=pinned,
+            risk_level=RiskLevel.LOW,
+            execution_profile_id=harness.graph.profile("host-safe").id,
+        )
+    )
+    dialog = ExecutionReviewDialog(harness.context, tool)
+    file_input = dialog.parameter_form.input_for("file")
+    assert isinstance(file_input, QLineEdit)
+    file_input.setText(str(sample))
+
+    dialog.request_plan()
+    harness.settle()
+    dialog.confirmation.setChecked(True)
+
+    plan = dialog.approved_plan
+    assert plan is not None
+    assert plan.request.parameter_values == (("file", str(sample)),)
+    assert plan.display_arguments == (f"--file={sample}",)

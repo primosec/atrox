@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import content_hash, make_tool
@@ -171,3 +172,21 @@ def test_tools_approve_without_suggestion_is_invalid_input(authenticated_harness
 
     assert result.exit_code == ExitCode.INVALID_INPUT
     assert "não sugere um perfil válido" in result.output
+
+
+def test_tools_show_lists_manifest_parameters(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    parameters = (
+        ToolParameter("file", ParameterKind.FILE, label="Arquivo para analisar", flag="--file", required=True),
+        ToolParameter("count", ParameterKind.INTEGER, flag="--count", minimum=1, maximum=5, default="2"),
+        ToolParameter("target", ParameterKind.TEXT),
+    )
+    tool = authenticated_harness.graph.add_tool(make_tool(tmp_path / "hash", parameters=parameters))
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert "Parâmetros do manifesto" in result.output
+    assert "Arquivo para analisar" in result.output
+    assert "caminho absoluto existente" in result.output
+    assert "1..5" in result.output
+    assert "posicional" in result.output

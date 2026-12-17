@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path, PurePath
 
+from atrox.domain.entities.parameter import ToolParameter, ensure_parameter_set
 from atrox.domain.errors import DomainValidationError
 from atrox.domain.value_objects import ContentHash, Language, RiskLevel, SemanticVersion, ToolIdentifier
 
@@ -52,6 +53,7 @@ class Tool:
     manifest_id: ToolIdentifier | None = None
     suggested_profile: str = ""
     minimum_atrox_version: SemanticVersion | None = None
+    parameters: tuple[ToolParameter, ...] = ()
     id: int | None = None
 
     def __post_init__(self) -> None:
@@ -65,6 +67,7 @@ class Tool:
             raise DomainValidationError("O arquivo de entrada deve ser relativo à raiz da ferramenta")
         if len(self.suggested_profile) > MAX_PROFILE_SLUG_LENGTH:
             raise DomainValidationError("Perfil sugerido excede o limite permitido")
+        ensure_parameter_set(self.parameters)
 
     @property
     def entrypoint_path(self) -> Path | None:

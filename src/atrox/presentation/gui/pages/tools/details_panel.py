@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from atrox.application.dto import ToolDetails
+from atrox.domain.entities import ToolParameter
 from atrox.presentation.gui.pages.dashboard.sections import execution_entries
 from atrox.presentation.gui.presenters.formatting import (
     NOT_INFORMED,
@@ -38,6 +41,7 @@ def detail_rows(details: ToolDetails) -> list[KeyValue]:
         ),
         KeyValue("Perfil", f"{details.profile.name} ({details.profile.slug})" if details.profile else "Nenhum"),
         suggested_profile_row(details),
+        KeyValue("Parâmetros", describe_parameters(tool.parameters)),
         KeyValue("Identificador", str(tool.manifest_id) if tool.manifest_id else NOT_INFORMED, monospace=True),
         KeyValue(
             "ATROX mínimo",
@@ -48,6 +52,15 @@ def detail_rows(details: ToolDetails) -> list[KeyValue]:
         KeyValue("Ativa", yes_no(tool.enabled)),
         KeyValue("Observações", text_or(tool.notes, "Sem observações")),
     ]
+
+
+def describe_parameters(parameters: Sequence[ToolParameter]) -> str:
+    if not parameters:
+        return "Somente argumentos livres"
+    return "; ".join(
+        f"{parameter.display_label} ({parameter.kind.label}{', obrigatório' if parameter.required else ''})"
+        for parameter in parameters
+    )
 
 
 def suggested_profile_row(details: ToolDetails) -> KeyValue:

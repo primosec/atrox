@@ -5,6 +5,7 @@ from atrox.domain.ports.filesystem import (
     FileHasher,
     FileScanner,
     LogWriter,
+    PathInspector,
     ReportStore,
 )
 from atrox.domain.ports.process import (
@@ -60,6 +61,7 @@ __all__ = [
     "LogWriter",
     "OutputSink",
     "PasswordHasher",
+    "PathInspector",
     "PrivilegeInspector",
     "ProcessOutcome",
     "ProcessRunner",

@@ -9,7 +9,7 @@ from atrox.application.dto import ExecutionPlan, ExecutionRequest
 from atrox.application.services.audit_service import AuditService
 from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
-from atrox.domain.entities import ExecutionProfile, ExecutionRecord, Tool
+from atrox.domain.entities import ExecutionProfile, ExecutionRecord, ParameterKind, Tool
 from atrox.domain.errors import (
     ConfirmationRequiredError,
     EntityNotFoundError,
@@ -25,11 +25,12 @@ from atrox.domain.ports import (
     FileHasher,
     LaunchResolver,
     OutputSink,
+    PathInspector,
     PrivilegeInspector,
     ProcessRunner,
     UnitOfWork,
 )
-from atrox.domain.services import SecretRedactor, ensure_within
+from atrox.domain.services import PathArgument, SecretRedactor, bind_arguments, ensure_within
 from atrox.domain.value_objects import AuditEventType, ExecutionStatus, OutputStream, RiskLevel, SemanticVersion
 
 MAX_ARGUMENTS = 128
@@ -47,6 +48,7 @@ class ExecutionService:
         environment: EnvironmentProvider,
         privileges: PrivilegeInspector,
         hasher: FileHasher,
+        paths: PathInspector,
         logs: ExecutionLogStore,
         redactor: SecretRedactor,
         clock: Clock,
@@ -60,6 +62,7 @@ class ExecutionService:
         self._environment = environment
         self._privileges = privileges
         self._hasher = hasher
+        self._paths = paths
         self._logs = logs
         self._redactor = redactor
         self._clock = clock
@@ -74,12 +77,13 @@ class ExecutionService:
             profile = self._resolve_profile(uow, tool)
         blockers: list[str] = []
         warnings: list[str] = []
-        blockers.extend(self._argument_blockers(request.arguments))
+        arguments = self._bound_arguments(tool, request, blockers)
+        blockers.extend(self._argument_blockers(arguments))
         blockers.extend(self._profile_request_blockers(tool, request.profile_id))
         blockers.extend(self._policy_blockers(tool, profile))
         command = None
         if not blockers and profile is not None:
-            command = self._build_command(tool, profile, request.arguments, blockers)
+            command = self._build_command(tool, profile, arguments, blockers)
         if profile is not None and profile.runs_on_host:
             warnings.append("A execução ocorrerá diretamente no host, sem isolamento de sistema de arquivos ou rede")
         if tool.risk_level.weight >= RiskLevel.HIGH.weight:
@@ -93,7 +97,7 @@ class ExecutionService:
             warnings=tuple(warnings),
             network_policy=self._network_policy(profile),
             mounted_paths=(tool.root_path,) if profile is not None and profile.runs_on_host else (),
-            display_arguments=self._redactor.redact_arguments(request.arguments),
+            display_arguments=self._redactor.redact_arguments(arguments),
         )
 
     def execute(
@@ -198,6 +202,26 @@ class ExecutionService:
         if profile is None:
             raise EntityNotFoundError("Perfil de execução", tool.execution_profile_id)
         return profile
+
+    def _bound_arguments(self, tool: Tool, request: ExecutionRequest, blockers: list[str]) -> tuple[str, ...]:
+        names = [name for name, _ in request.parameter_values]
+        if len(set(names)) != len(names):
+            blockers.append("Parâmetro informado mais de uma vez")
+            return request.arguments
+        bound = bind_arguments(tool.parameters, dict(request.parameter_values))
+        blockers.extend(bound.errors)
+        blockers.extend(self._path_blocker(argument) for argument in bound.paths if not self._path_exists(argument))
+        return (*bound.arguments, *request.arguments)
+
+    def _path_exists(self, argument: PathArgument) -> bool:
+        if argument.parameter.kind is ParameterKind.DIRECTORY:
+            return self._paths.is_directory(argument.path)
+        return self._paths.is_file(argument.path)
+
+    @staticmethod
+    def _path_blocker(argument: PathArgument) -> str:
+        expected = argument.parameter.kind.label
+        return f"{argument.parameter.display_label}: {expected} não encontrado em {argument.path}"
 
     @staticmethod
     def _profile_request_blockers(tool: Tool, requested_profile_id: int | None) -> list[str]:

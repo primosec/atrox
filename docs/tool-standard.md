@@ -124,8 +124,8 @@ Regras do arquivo:
 - Codificação UTF-8, no máximo 64 KiB, TOML válido.
 - Manifesto inválido (tipo errado, texto acima do limite, entrypoint fora da pasta) é descartado inteiro, e a
   ferramenta é catalogada só pelos dados detectados.
-- Seções conhecidas: `[tool]`, `[execution]` e `[compatibility]`. As seções planejadas `[[parameters]]` e
-  `[output]` são aceitas sem aviso e ainda não têm efeito.
+- Seções conhecidas: `[tool]`, `[execution]`, `[compatibility]` e `[[parameters]]` (seção 4.1). A seção
+  planejada `[output]` é aceita sem aviso e ainda não tem efeito.
 - Seções e campos desconhecidos são ignorados **com aviso na varredura**, por exemplo "Seção [atrox]
   desconhecida no manifesto" ou "Campo execution.execution_profile desconhecido". Cada manifesto gera no máximo 20
   avisos de estrutura.
@@ -134,6 +134,75 @@ Regras do arquivo:
 - Se `entrypoint` não for declarado, o ATROX procura, nesta ordem: `main.py`, `__main__.py`, `app.py`, `run.py`,
   `cli.py`, `run.sh`, `main.sh`, `start.sh`, `index.js`, `main.js`, `cli.js`, `main.rb`, `main.ps1`, `run.ps1`,
   `main.go`, `src/main.py`, `src/main.rs`. Declare sempre o entrypoint para não depender dessa heurística.
+
+### 4.1 Parâmetros tipados `[[parameters]]`
+
+Cada bloco `[[parameters]]` declara uma entrada da ferramenta. O ATROX monta um formulário na revisão de execução
+do aplicativo e aceita `--param nome=valor` na CLI, no lugar de argumentos digitados à mão.
+
+```toml
+[[parameters]]
+name = "file"
+label = "Arquivo para analisar"
+type = "file"
+flag = "--file"
+required = true
+
+[[parameters]]
+name = "algorithm"
+label = "Algoritmo"
+type = "choice"
+choices = ["sha256", "sha1", "md5"]
+default = "sha256"
+flag = "--algorithm"
+
+[[parameters]]
+name = "uppercase"
+label = "Hash em maiúsculas"
+type = "flag"
+flag = "--uppercase"
+```
+
+| Campo | Regra |
+| --- | --- |
+| `name` | Obrigatório. Minúsculas, dígitos e `_`, até 32 caracteres, único na ferramenta. É o nome usado em `--param`. |
+| `type` | Obrigatório: `file`, `directory`, `text`, `integer`, `choice` ou `flag`. |
+| `label` | Texto exibido no formulário, até 80 caracteres. Sem ele, usa `name`. |
+| `flag` | Forma longa (`--arquivo`), única na ferramenta. Sem `flag`, o parâmetro é posicional. Obrigatório para `type = "flag"`. |
+| `required` | `true` ou `false` (padrão). Um `flag` nunca é obrigatório. |
+| `default` | Valor usado quando nada é informado. Precisa ser válido para o tipo. |
+| `choices` | Somente para `choice`: de 1 a 32 opções distintas, até 64 caracteres cada. |
+| `minimum`, `maximum` | Somente para `integer`. |
+| `description` | Ajuda exibida no formulário, até 200 caracteres. |
+
+Como os valores são validados e passados:
+
+| Tipo | Validação | Argumento gerado |
+| --- | --- | --- |
+| `file` | Caminho absoluto de um arquivo que existe no momento do plano | `--file=/caminho/amostra.bin` |
+| `directory` | Caminho absoluto de um diretório que existe no momento do plano | `--dir=/caminho/pasta` |
+| `text` | Até 4096 caracteres, sem byte nulo | `--alvo=10.0.0.5` |
+| `integer` | Inteiro, dentro de `minimum` e `maximum` | `--count=3` |
+| `choice` | Uma das `choices`, exatamente | `--algorithm=md5` |
+| `flag` | `true` ou `false` (aceita também `sim`, `nao`, `1`, `0`, `on`, `off`) | `--uppercase` quando verdadeiro, nada quando falso |
+
+Regras de segurança:
+
+- Cada valor vira **um único argumento** do processo, sem shell. Com `flag`, o formato é sempre `--flag=valor`;
+  por isso um valor como `--exec=id` nunca é interpretado como outra opção. A ferramenta precisa aceitar a forma
+  `--flag=valor`, o que `argparse`, `click` e `getopt_long` fazem por padrão.
+- Valor de parâmetro posicional não pode começar com `-`.
+- Um posicional opcional sem `default` só pode ser o último posicional, para que nenhum valor mude de posição.
+- Os argumentos são montados na ordem de declaração. Argumentos livres, se houver, vêm depois.
+- Parâmetro obrigatório ausente, valor inválido, parâmetro desconhecido ou informado duas vezes, e arquivo ou
+  diretório inexistente **bloqueiam o plano** com a mensagem do problema.
+- Os valores aparecem no plano de execução com segredos ocultos (por exemplo `--password=[REDACTED]`), mas o
+  processo recebe o valor real. Prefira receber o caminho de um arquivo com o segredo.
+- Um bloco inválido (tipo desconhecido, nome repetido, `choices` vazio, `default` incompatível) **descarta todos
+  os parâmetros** da ferramenta com aviso na varredura, porque um conjunto parcial geraria um comando diferente do
+  declarado. A ferramenta continua catalogada e executável com argumentos livres.
+- Os parâmetros são atualizados a cada varredura. Eles só moldam os argumentos que você vê e confirma no plano;
+  não autorizam execução e não mudam o hash revisado.
 
 ## 5. O manifesto nunca autoriza execução
 
@@ -174,7 +243,8 @@ O executor roda a ferramenta com restrições. Escreva o script assumindo que:
 
 Boas práticas:
 
-- Use `argparse` com `--help` claro e valide os argumentos.
+- Use `argparse` com `--help` claro e valide os argumentos. Aceite a forma `--flag=valor`, que é a usada pelos
+  parâmetros tipados.
 - Resultado em `stdout`, diagnóstico em `stderr`. Código de saída 0 para sucesso e diferente de 0 para falha.
 - Nunca receba segredos como argumento: o ATROX oculta padrões conhecidos nos logs, mas o processo ainda os vê.
   Prefira um caminho para um arquivo com permissão 0600.
@@ -187,8 +257,10 @@ Boas práticas:
 - [ ] Pasta própria dentro da categoria correta (seção 2), escolhida pela ação da ferramenta.
 - [ ] `atrox-tool.toml` com `id`, `name`, `version`, `description`, `category` e `entrypoint`.
 - [ ] `id` no formato `categoria.nome`, com o prefixo igual à categoria.
-- [ ] Somente as seções `[tool]`, `[execution]` e `[compatibility]` (mais as planejadas `[[parameters]]` e
+- [ ] Somente as seções `[tool]`, `[execution]`, `[compatibility]` e `[[parameters]]` (mais a planejada
   `[output]`), com nomes de campos exatos.
+- [ ] Cada entrada do script declarada em `[[parameters]]`, com o tipo mais restrito possível (`choice` e
+  `integer` em vez de `text` sempre que der).
 - [ ] `atrox scan` sem avisos do manifesto para esta ferramenta.
 - [ ] Script sem entrada interativa, com `argparse` e códigos de saída corretos.
 - [ ] Sem segredos em argumentos ou no código.
@@ -198,32 +270,16 @@ Boas práticas:
 
 ## 9. Extensões planejadas (ainda não lidas pelo ATROX)
 
-As extensões abaixo fazem parte do padrão alvo. `[[parameters]]` e `[output]` podem ser escritas no manifesto
-desde já, sem aviso, mas só terão efeito quando implementadas.
+As extensões abaixo fazem parte do padrão alvo. `[output]` pode ser escrita no manifesto desde já, sem aviso,
+mas só terá efeito quando implementada.
 
 ```toml
-[[parameters]]
-name = "file"
-label = "Arquivo para analisar"
-type = "file"
-flag = "--file"
-required = true
-
-[[parameters]]
-name = "algorithm"
-label = "Algoritmo"
-type = "choice"
-choices = ["sha256", "sha1", "md5"]
-default = "sha256"
-flag = "--algorithm"
-
 [output]
 format = "json"
 ```
 
 | Extensão | Finalidade | Regra de segurança prevista |
 | --- | --- | --- |
-| `[[parameters]]` | Formulário de parâmetros na página da ferramenta, no lugar de argumentos livres | Tipos `file`, `directory`, `text`, `integer`, `choice`, `flag`. Cada valor é validado e passado como argumento separado, nunca por shell. |
 | `[output]` | Resultado estruturado, exibido como campos (por exemplo `SHA-256` e `Integridade`) | O ATROX passa um caminho de arquivo privado e temporário. A ferramenta grava JSON de até 64 KiB, exibido somente como texto. |
 | Página de detalhes | Tela dedicada por ferramenta com parâmetros, estado e último resultado. Identificador, versão mínima e perfil sugerido com "Revisar e aprovar" já estão no painel de detalhes | Estados: pendente de revisão, revisada, bloqueada, desativada. |
 | `atrox new-tool <categoria> <nome>` | Gerar a estrutura desta seção já no padrão | Gera somente arquivos locais. Nada é executado. |

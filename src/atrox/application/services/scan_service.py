@@ -232,6 +232,7 @@ class ScanService:
             manifest_id=identifier,
             suggested_profile=resolution.suggested_profile,
             minimum_atrox_version=resolution.minimum_atrox_version,
+            parameters=resolution.parameters,
             last_scanned_at=scanned_at,
             updated_at=scanned_at,
         )
@@ -292,6 +293,7 @@ class ScanService:
             manifest_id=resolution.identifier,
             suggested_profile=resolution.suggested_profile,
             minimum_atrox_version=resolution.minimum_atrox_version,
+            parameters=resolution.parameters,
         )
 
     @staticmethod

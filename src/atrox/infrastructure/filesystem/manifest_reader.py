@@ -8,6 +8,7 @@ from typing import Any
 from atrox.domain.entities import ToolManifest
 from atrox.domain.errors import PathOutsideRootError
 from atrox.domain.services import ensure_within
+from atrox.infrastructure.filesystem.manifest_parameters import parse_parameters, printable_label
 from atrox.infrastructure.filesystem.safe_file import read_regular_file
 
 MAX_MANIFEST_BYTES = 64 * 1_024
@@ -16,12 +17,12 @@ MAX_DESCRIPTION_LENGTH = 4_000
 MAX_TAGS = 32
 MAX_TAG_LENGTH = 40
 MAX_WARNINGS = 20
-MAX_LABEL_LENGTH = 40
 
 TOOL_SECTION = "tool"
 EXECUTION_SECTION = "execution"
 COMPATIBILITY_SECTION = "compatibility"
-PLANNED_SECTIONS = frozenset({"parameters", "output"})
+PARAMETERS_SECTION = "parameters"
+PLANNED_SECTIONS = frozenset({"output"})
 KNOWN_KEYS: Mapping[str, frozenset[str]] = {
     TOOL_SECTION: frozenset({"id", "name", "version", "description", "category", "language", "entrypoint", "tags"}),
     EXECUTION_SECTION: frozenset({"profile", "requires_confirmation"}),
@@ -81,6 +82,8 @@ class ManifestReader:
         tool = tables[TOOL_SECTION]
         execution = tables[EXECUTION_SECTION]
         requires_confirmation = execution.flag("requires_confirmation", default=True)
+        parameters, parameter_warnings = parse_parameters(document.get(PARAMETERS_SECTION))
+        warnings = [*_structure_warnings(document, tables, requires_confirmation), *parameter_warnings]
         return ToolManifest(
             tool_id=tool.text("id"),
             name=tool.text("name"),
@@ -93,7 +96,8 @@ class ManifestReader:
             profile=execution.text("profile"),
             requires_confirmation=requires_confirmation,
             minimum_atrox_version=tables[COMPATIBILITY_SECTION].text("minimum_atrox_version"),
-            warnings=_structure_warnings(document, tables, requires_confirmation),
+            parameters=parameters,
+            warnings=tuple(warnings[:MAX_WARNINGS]),
         )
 
     @staticmethod
@@ -108,27 +112,20 @@ class ManifestReader:
 
 def _structure_warnings(
     document: Mapping[str, Any], tables: Mapping[str, _Table], requires_confirmation: bool
-) -> tuple[str, ...]:
+) -> list[str]:
     warnings = [
-        f"Seção [{_label(section)}] desconhecida no manifesto; ignorada"
+        f"Seção [{printable_label(section)}] desconhecida no manifesto; ignorada"
         for section in sorted(document)
-        if section not in KNOWN_KEYS and section not in PLANNED_SECTIONS
+        if section not in KNOWN_KEYS and section != PARAMETERS_SECTION and section not in PLANNED_SECTIONS
     ]
     for section, table in tables.items():
         warnings.extend(
-            f"Campo {section}.{_label(key)} desconhecido no manifesto; ignorado"
+            f"Campo {section}.{printable_label(key)} desconhecido no manifesto; ignorado"
             for key in sorted(table.keys - KNOWN_KEYS[section])
         )
     if not requires_confirmation:
         warnings.append("execution.requires_confirmation = false é ignorado; a confirmação é sempre obrigatória")
-    return tuple(warnings[:MAX_WARNINGS])
-
-
-def _label(raw: str) -> str:
-    printable = "".join(character if character.isprintable() else "?" for character in raw)
-    if len(printable) > MAX_LABEL_LENGTH:
-        return printable[: MAX_LABEL_LENGTH - 3] + "..."
-    return printable
+    return warnings
 
 
 def is_safe_relative_path(value: str) -> bool:

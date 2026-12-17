@@ -72,6 +72,7 @@ class ExecutionRequest:
     tool_id: int
     profile_id: int | None = None
     arguments: tuple[str, ...] = ()
+    parameter_values: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,3 +1,4 @@
+from atrox.domain.services.argument_binder import BoundArguments, PathArgument, bind_arguments
 from atrox.domain.services.category_aliases import (
     CATEGORY_ALIASES,
     canonical_category_slug,
@@ -21,11 +22,14 @@ __all__ = [
     "DEFAULT_EXECUTION_PROFILES",
     "REDACTED",
     "UNCATEGORIZED_SLUG",
+    "BoundArguments",
     "IsolationPolicy",
     "LockoutPolicy",
     "PasswordPolicy",
+    "PathArgument",
     "RiskAssessor",
     "SecretRedactor",
+    "bind_arguments",
     "canonical_category_slug",
     "ensure_within",
     "normalize_category_name",

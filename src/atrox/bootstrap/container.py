@@ -26,6 +26,7 @@ from atrox.infrastructure.config.toml_settings_store import TomlSettingsStore
 from atrox.infrastructure.filesystem.execution_log_store import FileExecutionLogStore
 from atrox.infrastructure.filesystem.export_store import FileExportStore
 from atrox.infrastructure.filesystem.hasher import Sha256FileHasher
+from atrox.infrastructure.filesystem.path_inspector import LocalPathInspector
 from atrox.infrastructure.filesystem.report_store import MarkdownReportStore
 from atrox.infrastructure.filesystem.scanner import FilesystemScanner
 from atrox.infrastructure.logging.setup import configure_logging
@@ -104,6 +105,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         environment=MinimalEnvironmentProvider(),
         privileges=SystemPrivilegeInspector(),
         hasher=file_hasher,
+        paths=LocalPathInspector(),
         logs=FileExecutionLogStore(resolved_paths.execution_logs_dir, clock),
         redactor=redactor,
         clock=clock,

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.errors import DomainValidationError, DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery, UnitOfWork
 from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
@@ -253,3 +254,18 @@ def test_search_matches_manifest_identifier(uow: UnitOfWork) -> None:
     found = uow.tools.search(ToolQuery(text="recon.port"))
 
     assert [tool.name for tool in found] == ["port-scanner"]
+
+
+def test_parameters_round_trip_in_declaration_order(uow: UnitOfWork) -> None:
+    parameters = (
+        ToolParameter("file", ParameterKind.FILE, label="Arquivo", flag="--file", required=True, description="Alvo"),
+        ToolParameter("mode", ParameterKind.CHOICE, flag="--mode", choices=("rápido", "completo"), default="rápido"),
+        ToolParameter("count", ParameterKind.INTEGER, flag="--count", minimum=-5, maximum=5, default="-1"),
+        ToolParameter("verbose", ParameterKind.FLAG, flag="--verbose", default="false"),
+    )
+    stored = uow.tools.add(make_tool(parameters=parameters))
+
+    loaded = uow.tools.get(stored.id or 0)
+
+    assert loaded is not None
+    assert loaded.parameters == parameters

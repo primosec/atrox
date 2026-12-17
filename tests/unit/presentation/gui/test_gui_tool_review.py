@@ -4,13 +4,16 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from PySide6.QtGui import QValidator
+from PySide6.QtWidgets import QCheckBox, QLineEdit
 
 from atrox.application.dto import ToolDetails
-from atrox.domain.entities import ExecutionProfile
+from atrox.domain.entities import ExecutionProfile, ParameterKind, ToolParameter
 from atrox.domain.services import DEFAULT_EXECUTION_PROFILES
 from atrox.domain.value_objects import SemanticVersion, ToolIdentifier
+from atrox.presentation.gui.dialogs.parameter_form import ParameterForm
 from atrox.presentation.gui.dialogs.profile_picker import ProfilePickerDialog
-from atrox.presentation.gui.pages.tools.details_panel import detail_rows, suggested_profile_row
+from atrox.presentation.gui.pages.tools.details_panel import describe_parameters, detail_rows, suggested_profile_row
 from atrox.presentation.gui.pages.tools.tool_actions import awaits_approval, suggested_profile
 from atrox.presentation.gui.theme import Level
 from tests.fakes import make_tool
@@ -91,3 +94,39 @@ def test_picker_preselects_suggestion_but_still_requires_review(
     assert dialog.selected_profile_id() == host_safe.id
     assert not dialog.accept_button.isEnabled()
     dialog.deleteLater()
+
+
+FORM_PARAMETERS = (
+    ToolParameter("file", ParameterKind.FILE, label="Arquivo", flag="--file", required=True),
+    ToolParameter("mode", ParameterKind.CHOICE, flag="--mode", choices=("rapido", "completo"), default="rapido"),
+    ToolParameter("level", ParameterKind.CHOICE, flag="--level", choices=("1", "2")),
+    ToolParameter("count", ParameterKind.INTEGER, flag="--count", default="3"),
+    ToolParameter("verbose", ParameterKind.FLAG, flag="--verbose"),
+)
+
+
+def test_parameter_form_collects_only_informed_values() -> None:
+    form = ParameterForm(FORM_PARAMETERS)
+    file_row = form.input_for("file")
+    count = form.input_for("count")
+    verbose = form.input_for("verbose")
+    assert isinstance(file_row, QLineEdit)
+    assert isinstance(count, QLineEdit)
+    assert isinstance(verbose, QCheckBox)
+
+    assert form.values() == (("mode", "rapido"), ("verbose", "false"))
+
+    file_row.setText("/evidencias/a.bin")
+    count.setText("7")
+    verbose.setChecked(True)
+    validator = count.validator()
+
+    assert form.values() == (("file", "/evidencias/a.bin"), ("mode", "rapido"), ("count", "7"), ("verbose", "true"))
+    assert validator is not None
+    assert validator.validate("abc", 0)[0] is QValidator.State.Invalid
+    form.deleteLater()
+
+
+def test_details_describe_parameters(tmp_path: Path) -> None:
+    assert describe_parameters(()) == "Somente argumentos livres"
+    assert describe_parameters(FORM_PARAMETERS[:2]) == "Arquivo (arquivo, obrigatório); mode (opção)"

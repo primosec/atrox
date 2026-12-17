@@ -10,6 +10,7 @@ from atrox.application.common import PausableCancellationSource
 from atrox.application.dto import ExecutionRequest, ToolUpdate
 from atrox.domain.entities import (
     DiscoveredTool,
+    ParameterKind,
     PathSkipped,
     ScanEvent,
     ScanFailed,
@@ -19,6 +20,7 @@ from atrox.domain.entities import (
     Tool,
     ToolDiscovered,
     ToolManifest,
+    ToolParameter,
 )
 from atrox.domain.errors import DuplicateEntityError, EntityNotFoundError
 from atrox.domain.value_objects import AuditEventType, Language, RiskLevel, SemanticVersion, ToolIdentifier
@@ -460,3 +462,16 @@ def test_rescan_clears_manifest_fields_when_manifest_disappears(app: ServiceGrap
 
     tool = _only_tool(app)
     assert (tool.manifest_id, tool.suggested_profile) == (None, "")
+
+
+def test_scan_persists_and_refreshes_manifest_parameters(app: ServiceGraph, watched: Path) -> None:
+    source = watched / "x"
+    parameter = ToolParameter("file", ParameterKind.FILE, flag="--file", required=True)
+    _script(app, watched, _found(make_discovered(source, manifest=ToolManifest(parameters=(parameter,)))))
+    app.scanner.scan(PausableCancellationSource())
+    assert _only_tool(app).parameters == (parameter,)
+    app.infra.file_scanner.events[watched] = [_found(make_discovered(source, manifest=ToolManifest()))]
+
+    app.scanner.scan(PausableCancellationSource())
+
+    assert _only_tool(app).parameters == ()

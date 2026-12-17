@@ -8,7 +8,7 @@ import pytest
 
 from atrox.application.common import CancellationSource
 from atrox.application.dto import ExecutionRequest
-from atrox.domain.entities import ExecutionProfile, Tool
+from atrox.domain.entities import ExecutionProfile, ParameterKind, Tool, ToolParameter
 from atrox.domain.errors import ConfirmationRequiredError, EntityNotFoundError, ExecutionBlockedError
 from atrox.domain.ports import CommandSpec, LaunchTarget
 from atrox.domain.services import REDACTED
@@ -452,3 +452,72 @@ def test_plan_accepts_tool_whose_minimum_version_is_installed(app: ServiceGraph,
     compatible = _replace_tool(app, tool, minimum_atrox_version=SemanticVersion(0, 1, 0))
 
     assert app.executions.plan(_request(compatible)).can_execute
+
+
+SAMPLE = Path("/evidencias/amostra.bin")
+FILE_PARAMETER = ToolParameter("file", ParameterKind.FILE, label="Arquivo", flag="--file", required=True)
+MODE_PARAMETER = ToolParameter(
+    "mode", ParameterKind.CHOICE, flag="--mode", choices=("rapido", "completo"), default="rapido"
+)
+
+
+@pytest.fixture
+def parameterized(app: ServiceGraph, tool: Tool) -> Tool:
+    app.infra.path_inspector.files.add(SAMPLE)
+    return _replace_tool(app, tool, parameters=(FILE_PARAMETER, MODE_PARAMETER))
+
+
+def _parameter_request(tool: Tool, *values: tuple[str, str], arguments: tuple[str, ...] = ()) -> ExecutionRequest:
+    return ExecutionRequest(tool_id=tool.id or 0, arguments=arguments, parameter_values=values)
+
+
+def test_plan_binds_parameters_before_free_arguments(app: ServiceGraph, parameterized: Tool, tools_root: Path) -> None:
+    plan = app.executions.plan(_parameter_request(parameterized, ("file", str(SAMPLE)), arguments=("-v",)))
+
+    assert plan.can_execute, plan.blockers
+    assert plan.command is not None
+    assert plan.command.arguments == ("-I", str(tools_root / "main.py"), f"--file={SAMPLE}", "--mode=rapido", "-v")
+    assert plan.display_arguments == (f"--file={SAMPLE}", "--mode=rapido", "-v")
+
+
+def test_plan_blocks_missing_required_parameter(app: ServiceGraph, parameterized: Tool) -> None:
+    plan = app.executions.plan(_parameter_request(parameterized))
+
+    assert plan.command is None
+    assert "Parâmetro obrigatório não informado: Arquivo" in plan.blockers
+
+
+def test_plan_blocks_path_that_does_not_exist(app: ServiceGraph, parameterized: Tool) -> None:
+    plan = app.executions.plan(_parameter_request(parameterized, ("file", "/evidencias/sumiu.bin")))
+
+    assert "Arquivo: arquivo não encontrado em /evidencias/sumiu.bin" in plan.blockers
+
+
+def test_plan_blocks_directory_given_for_file_parameter(app: ServiceGraph, parameterized: Tool) -> None:
+    app.infra.path_inspector.directories.add(Path("/evidencias"))
+
+    plan = app.executions.plan(_parameter_request(parameterized, ("file", "/evidencias")))
+
+    assert not plan.can_execute
+
+
+def test_plan_blocks_invalid_unknown_and_repeated_parameters(app: ServiceGraph, parameterized: Tool) -> None:
+    invalid = app.executions.plan(
+        _parameter_request(parameterized, ("file", str(SAMPLE)), ("mode", "total"), ("shell", "sh"))
+    )
+    repeated = app.executions.plan(_parameter_request(parameterized, ("file", str(SAMPLE)), ("file", "/etc/passwd")))
+
+    assert "Parâmetro desconhecido: 'shell'" in invalid.blockers
+    assert any("mode aceita somente" in blocker for blocker in invalid.blockers)
+    assert repeated.blockers == ("Parâmetro informado mais de uma vez",)
+
+
+def test_plan_redacts_secret_parameters_for_display(app: ServiceGraph, tool: Tool) -> None:
+    secret = ToolParameter("password", ParameterKind.TEXT, flag="--password", required=True)
+    stored = _replace_tool(app, tool, parameters=(secret,))
+
+    plan = app.executions.plan(_parameter_request(stored, ("password", "s3gredo")))
+
+    assert plan.command is not None
+    assert plan.command.arguments[-1] == "--password=s3gredo"
+    assert plan.display_arguments == (f"--password={REDACTED}",)

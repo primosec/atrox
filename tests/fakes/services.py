@@ -30,6 +30,7 @@ from tests.fakes.filesystem import (
     FakeExportStore,
     FakeFileHasher,
     FakeFileScanner,
+    FakePathInspector,
     FakeReportStore,
 )
 from tests.fakes.process import (
@@ -57,6 +58,7 @@ class FakeInfrastructure:
     settings_store: InMemorySettingsStore
     file_scanner: FakeFileScanner
     file_hasher: FakeFileHasher
+    path_inspector: FakePathInspector
     runner: FakeProcessRunner
     resolver: FakeLaunchResolver
     environment: FakeEnvironmentProvider
@@ -143,6 +145,7 @@ def build_fake_infrastructure(
         settings_store=InMemorySettingsStore(settings),
         file_scanner=FakeFileScanner(),
         file_hasher=FakeFileHasher(),
+        path_inspector=FakePathInspector(),
         runner=FakeProcessRunner(effective_clock),
         resolver=FakeLaunchResolver(),
         environment=FakeEnvironmentProvider(),
@@ -181,6 +184,7 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
         environment=infra.environment,
         privileges=infra.privileges,
         hasher=infra.file_hasher,
+        paths=infra.path_inspector,
         logs=infra.execution_logs,
         redactor=redactor,
         clock=infra.clock,

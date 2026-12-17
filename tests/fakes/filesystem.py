@@ -35,6 +35,18 @@ class FakeFileScanner:
             yield event
 
 
+class FakePathInspector:
+    def __init__(self) -> None:
+        self.files: set[Path] = set()
+        self.directories: set[Path] = set()
+
+    def is_file(self, path: Path) -> bool:
+        return path in self.files
+
+    def is_directory(self, path: Path) -> bool:
+        return path in self.directories
+
+
 class FakeFileHasher:
     def __init__(self) -> None:
         self.hashes: dict[Path, ContentHash] = {}

@@ -222,3 +222,83 @@ def test_warnings_are_capped(tmp_path: Path) -> None:
 )
 def test_rejects_manifest_with_invalid_v1_types(tmp_path: Path, content: str) -> None:
     assert ManifestReader().read(_write_manifest(tmp_path, content)) is None
+
+
+PARAMETERS_MANIFEST = """
+[[parameters]]
+name = "file"
+label = "Arquivo para analisar"
+type = "file"
+flag = "--file"
+required = true
+
+[[parameters]]
+name = "algorithm"
+type = "choice"
+choices = ["sha256", "md5"]
+default = "sha256"
+flag = "--algorithm"
+
+[[parameters]]
+name = "verbose"
+type = "flag"
+flag = "--verbose"
+default = true
+
+[[parameters]]
+name = "count"
+type = "integer"
+flag = "--count"
+minimum = 1
+maximum = 5
+default = 2
+"""
+
+
+def test_reads_typed_parameters(tmp_path: Path) -> None:
+    manifest = ManifestReader().read(_write_manifest(tmp_path, PARAMETERS_MANIFEST))
+
+    assert manifest is not None
+    assert manifest.warnings == ()
+    assert [(item.name, item.kind.value, item.flag, item.default) for item in manifest.parameters] == [
+        ("file", "file", "--file", None),
+        ("algorithm", "choice", "--algorithm", "sha256"),
+        ("verbose", "flag", "--verbose", "true"),
+        ("count", "integer", "--count", "2"),
+    ]
+    assert manifest.parameters[0].required
+    assert manifest.parameters[3].maximum == 5
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        ("[parameters]\nname = 'x'\n", "declare cada parâmetro com [[parameters]]"),
+        ("[[parameters]]\nname = 'x'\ntype = 'shell'\n", "tipo 'shell' desconhecido no parâmetro 1"),
+        ("[[parameters]]\nname = 'X'\ntype = 'text'\n", "Nome de parâmetro inválido"),
+        ("[[parameters]]\nname = 'x'\ntype = 'text'\nrequired = 'sim'\n", "required precisa ser true ou false"),
+        ("[[parameters]]\nname = 'x'\ntype = 'text'\ndefault = 1.5\n", "default precisa ser texto"),
+        ("[[parameters]]\nname = 'x'\ntype = 'integer'\nminimum = true\n", "minimum precisa ser inteiro"),
+        ("[[parameters]]\nname = 'x'\ntype = 'choice'\nchoices = [1]\n", "choices precisa ser uma lista"),
+        ("[[parameters]]\nname = 'x'\ntype = 'text'\n[[parameters]]\nname = 'x'\ntype = 'text'\n", "repetidos"),
+        ("".join(f"[[parameters]]\nname = 'p{i}'\ntype = 'text'\nflag = '--p{i}'\n" for i in range(33)), "limite"),
+    ],
+)
+def test_invalid_parameters_are_dropped_with_warning(tmp_path: Path, content: str, reason: str) -> None:
+    manifest = ManifestReader().read(_write_manifest(tmp_path, "[tool]\nname = 'ok'\n" + content))
+
+    assert manifest is not None
+    assert manifest.name == "ok"
+    assert manifest.parameters == ()
+    assert manifest.warnings[-1].startswith("Parâmetros do manifesto ignorados")
+    assert reason in manifest.warnings[-1]
+
+
+def test_unknown_parameter_field_warns_but_keeps_parameters(tmp_path: Path) -> None:
+    content = "[[parameters]]\nname = 'target'\ntype = 'text'\nrequired = true\nplaceholder = 'ip'\n"
+
+    manifest = ManifestReader().read(_write_manifest(tmp_path, content))
+
+    assert manifest is not None
+    assert [item.name for item in manifest.parameters] == ["target"]
+    assert manifest.warnings == ("Campo parameters.placeholder desconhecido no parâmetro 1; ignorado",)

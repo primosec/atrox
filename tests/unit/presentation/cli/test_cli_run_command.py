@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.value_objects import ExecutionStatus, OutputStream, RiskLevel
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import make_tool
@@ -95,3 +96,42 @@ def test_run_plan_redacts_secret_arguments(authenticated_harness: CliHarness, tm
 
     assert "segredo-super-123" not in result.output
     assert "[REDACTED]" in result.output
+
+
+def test_run_binds_manifest_parameters_from_param_options(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    sample = tmp_path / "amostra.bin"
+    graph.infra.path_inspector.files.add(sample)
+    parameters = (
+        ToolParameter("file", ParameterKind.FILE, flag="--file", required=True),
+        ToolParameter("mode", ParameterKind.CHOICE, flag="--mode", choices=("rapido", "completo"), default="rapido"),
+    )
+    tool = host_ready_tool(graph, tmp_path / "hash", parameters=parameters)
+
+    result = authenticated_harness.invoke(
+        ["run", str(tool.id), "--param", f"file={sample}", "--param", "mode=completo", "--", "-v"], input_text="s\n"
+    )
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert graph.infra.runner.specs[0].arguments[-3:] == (f"--file={sample}", "--mode=completo", "-v")
+
+
+def test_run_blocks_when_required_parameter_is_missing(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    parameter = ToolParameter("file", ParameterKind.FILE, label="Arquivo", flag="--file", required=True)
+    tool = host_ready_tool(graph, tmp_path / "hash", parameters=(parameter,))
+
+    result = authenticated_harness.invoke(["run", str(tool.id)])
+
+    assert result.exit_code == ExitCode.BLOCKED
+    assert "Parâmetro obrigatório não informado: Arquivo" in result.output
+    assert graph.infra.runner.specs == []
+
+
+def test_run_rejects_malformed_param_option(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    tool = host_ready_tool(authenticated_harness.graph, tmp_path / "hash")
+
+    result = authenticated_harness.invoke(["run", str(tool.id), "--param", "semigual"])
+
+    assert result.exit_code == ExitCode.INVALID_INPUT
+    assert "Use --param nome=valor" in result.output

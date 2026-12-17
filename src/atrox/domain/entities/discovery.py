@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path, PurePath
 
+from atrox.domain.entities.parameter import ToolParameter
 from atrox.domain.value_objects import ContentHash, Language
 
 MANIFEST_FILE_NAME = "atrox-tool.toml"
@@ -33,6 +34,7 @@ class ToolManifest:
     profile: str = ""
     requires_confirmation: bool = True
     minimum_atrox_version: str = ""
+    parameters: tuple[ToolParameter, ...] = ()
     warnings: tuple[str, ...] = ()
 
 

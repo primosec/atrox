@@ -25,6 +25,7 @@ from atrox.domain.entities.lab import (
     VirtualMachine,
     VirtualNetwork,
 )
+from atrox.domain.entities.parameter import ParameterKind, ToolParameter, ensure_parameter_set
 from atrox.domain.entities.report import ReportReference
 from atrox.domain.entities.tool import Tool, normalize_tag, normalize_tags
 from atrox.domain.entities.vault import KdfParameters, LockoutState, VaultHeader
@@ -43,6 +44,7 @@ __all__ = [
     "LockoutState",
     "MachineConfiguration",
     "NetworkAttachment",
+    "ParameterKind",
     "PathSkipped",
     "ReportReference",
     "ScanEvent",
@@ -55,10 +57,12 @@ __all__ = [
     "Tool",
     "ToolDiscovered",
     "ToolManifest",
+    "ToolParameter",
     "VaultHeader",
     "VirtualMachine",
     "VirtualNetwork",
     "WatchedDirectory",
+    "ensure_parameter_set",
     "normalize_tag",
     "normalize_tags",
 ]

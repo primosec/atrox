@@ -7,7 +7,7 @@ from rich.table import Table
 from rich.text import Text
 
 from atrox.application.dto import ToolDetails
-from atrox.domain.entities import Category, ExecutionProfile, Tool
+from atrox.domain.entities import Category, ExecutionProfile, ParameterKind, Tool, ToolParameter
 from atrox.domain.value_objects import IsolationLevel
 from atrox.presentation.cli.formatters.common import (
     build_table,
@@ -76,11 +76,44 @@ def tool_details_view(details: ToolDetails) -> RenderableType:
             ("Última varredura", Text(format_datetime(tool.last_scanned_at))),
         ]
     )
-    panel = titled_panel(summary, f"Ferramenta {tool.id}")
+    sections: list[RenderableType] = [titled_panel(summary, f"Ferramenta {tool.id}")]
+    if tool.parameters:
+        sections.append(parameters_table(tool.parameters))
     if not details.recent_executions:
-        return Group(panel, Text("Nenhuma execução registrada para esta ferramenta.", style="muted"))
+        sections.append(Text("Nenhuma execução registrada para esta ferramenta.", style="muted"))
+        return Group(*sections)
     profiles = {details.profile.id: details.profile} if details.profile and details.profile.id else {}
-    return Group(panel, executions_table(details.recent_executions, {tool.id or 0: tool.name}, profiles))
+    sections.append(executions_table(details.recent_executions, {tool.id or 0: tool.name}, profiles))
+    return Group(*sections)
+
+
+def parameters_table(parameters: Sequence[ToolParameter]) -> Table:
+    table = build_table(
+        "Nome", "Rótulo", "Tipo", "Forma", "Obrigatório", "Padrão", "Restrições", title="Parâmetros do manifesto"
+    )
+    for parameter in parameters:
+        table.add_row(
+            plain(parameter.name, style="bold"),
+            plain(parameter.label),
+            parameter.kind.label,
+            plain(parameter.flag or "posicional"),
+            yes_no(parameter.required),
+            plain(parameter.default),
+            plain(parameter_constraints(parameter)),
+        )
+    return table
+
+
+def parameter_constraints(parameter: ToolParameter) -> str:
+    if parameter.kind is ParameterKind.CHOICE:
+        return ", ".join(parameter.choices)
+    if parameter.kind is ParameterKind.INTEGER and (parameter.minimum is not None or parameter.maximum is not None):
+        lower = "" if parameter.minimum is None else str(parameter.minimum)
+        upper = "" if parameter.maximum is None else str(parameter.maximum)
+        return f"{lower}..{upper}"
+    if parameter.kind.is_path:
+        return "caminho absoluto existente"
+    return ""
 
 
 def suggested_profile_text(details: ToolDetails) -> Text:

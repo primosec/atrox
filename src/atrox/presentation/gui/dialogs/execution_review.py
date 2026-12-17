@@ -18,6 +18,7 @@ from atrox.application.dto import ExecutionPlan, ExecutionRequest
 from atrox.domain.entities import Tool
 from atrox.presentation.gui.context import GuiContext
 from atrox.presentation.gui.dialogs.forms import dialog_buttons
+from atrox.presentation.gui.dialogs.parameter_form import ParameterForm, ParameterValues
 from atrox.presentation.gui.feedback import describe_error
 from atrox.presentation.gui.presenters.arguments import ArgumentSyntaxError, split_arguments
 from atrox.presentation.gui.presenters.execution_plan import describe_plan
@@ -30,7 +31,7 @@ HOST_WARNING = (
     "Execução no host: o processo terá as permissões do seu usuário, sem isolamento de sistema de arquivos "
     "ou de rede. Execute apenas ferramentas revisadas e em alvos autorizados."
 )
-STALE_PLAN_MESSAGE = "Os argumentos mudaram. Clique em Revisar plano para recalcular antes de executar."
+STALE_PLAN_MESSAGE = "Os parâmetros ou argumentos mudaram. Clique em Revisar plano para recalcular antes de executar."
 
 
 class ExecutionReviewDialog(QDialog):
@@ -39,7 +40,7 @@ class ExecutionReviewDialog(QDialog):
         self._context = context
         self._tool = tool
         self._plan: ExecutionPlan | None = None
-        self._planned_text: str | None = None
+        self._planned_input: tuple[ParameterValues, str] | None = None
         self.setWindowTitle(f"Revisão de execução: {tool.name}")
         self.setMinimumSize(780, 720)
         self._arguments = QLineEdit()
@@ -47,6 +48,8 @@ class ExecutionReviewDialog(QDialog):
         self._arguments.setPlaceholderText("Argumentos da ferramenta, por exemplo --alvo 10.0.0.5 --modo passivo")
         self._arguments.textChanged.connect(self._update_state)
         self._arguments.returnPressed.connect(self.request_plan)
+        self._parameters = ParameterForm(tool.parameters)
+        self._parameters.changed.connect(self._update_state)
         self._status = QLabel()
         self._status.setWordWrap(True)
         self._details = KeyValueView()
@@ -75,6 +78,10 @@ class ExecutionReviewDialog(QDialog):
         return self._arguments
 
     @property
+    def parameter_form(self) -> ParameterForm:
+        return self._parameters
+
+    @property
     def approved_plan(self) -> ExecutionPlan | None:
         return self._plan if self._can_execute() else None
 
@@ -84,18 +91,18 @@ class ExecutionReviewDialog(QDialog):
         except ArgumentSyntaxError as error:
             self._show_status(str(error), Level.CRITICAL)
             return
-        request = ExecutionRequest(tool_id=self._tool.id or 0, arguments=arguments)
-        text = self._arguments.text()
+        planned_input = self._current_input()
+        request = ExecutionRequest(tool_id=self._tool.id or 0, arguments=arguments, parameter_values=planned_input[0])
         self._show_status("Calculando plano de execução", Level.NEUTRAL)
         self._context.tasks.run(
             lambda: self._context.container.executions.plan(request),
-            on_success=lambda plan: self.show_plan(plan, text),
+            on_success=lambda plan: self.show_plan(plan, planned_input),
             on_error=self._on_plan_error,
         )
 
-    def show_plan(self, plan: ExecutionPlan, arguments_text: str | None = None) -> None:
+    def show_plan(self, plan: ExecutionPlan, planned_input: tuple[ParameterValues, str] | None = None) -> None:
         self._plan = plan
-        self._planned_text = self._arguments.text() if arguments_text is None else arguments_text
+        self._planned_input = self._current_input() if planned_input is None else planned_input
         self._details.set_rows(describe_plan(plan))
         self._host_banner.setVisible(plan.profile is not None and plan.profile.runs_on_host)
         self._fill(self._warnings, plan.warnings, Level.WARNING, "Nenhum aviso.")
@@ -113,7 +120,10 @@ class ExecutionReviewDialog(QDialog):
         arguments_row.addWidget(make_button("Revisar plano", self.request_plan))
         layout = QVBoxLayout(self)
         layout.setSpacing(10)
-        layout.addWidget(QLabel("Argumentos"))
+        if self._tool.parameters:
+            layout.addWidget(QLabel("Parâmetros da ferramenta (* obrigatório)"))
+            layout.addWidget(self._parameters)
+        layout.addWidget(QLabel("Argumentos adicionais" if self._tool.parameters else "Argumentos"))
         layout.addLayout(arguments_row)
         layout.addWidget(self._status)
         layout.addWidget(scrollable(self._details), 1)
@@ -129,8 +139,11 @@ class ExecutionReviewDialog(QDialog):
         if self._can_execute():
             self.accept()
 
+    def _current_input(self) -> tuple[ParameterValues, str]:
+        return self._parameters.values(), self._arguments.text()
+
     def _plan_is_current(self) -> bool:
-        return self._plan is not None and self._planned_text == self._arguments.text()
+        return self._plan is not None and self._planned_input == self._current_input()
 
     def _can_execute(self) -> bool:
         return (

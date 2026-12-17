@@ -161,13 +161,27 @@ Antes de qualquer execução o ATROX monta e exibe o plano:
 - risco estimado, avisos e bloqueios.
 
 Se houver qualquer bloqueio (sem perfil, hash alterado, interpretador não permitido, processo elevado, perfil
-isolado ainda não disponível, risco crítico no host, argumentos inválidos), o botão de executar fica desabilitado
+isolado ainda não disponível, risco crítico no host, argumentos ou parâmetros inválidos, versão mínima do ATROX
+acima da instalada), o botão de executar fica desabilitado
 e a CLI recusa. Com o plano limpo, a execução exige confirmação explícita, e o plano é recalculado no momento de
 iniciar.
 
 ```bash
 atrox run 12 -- --target 10.0.0.5 --ports 1-1024
+atrox run 15 --param file=/home/user/lab/amostra.bin --param algorithm=md5
 ```
+
+### Parâmetros tipados
+
+Quando o manifesto declara `[[parameters]]`, a revisão de execução do aplicativo mostra um formulário: seletor
+de arquivo ou diretório, lista de opções, campo numérico, caixa de seleção para flags e campo de texto. Campos
+obrigatórios têm `*`. Na CLI, informe cada valor com `--param nome=valor` (os nomes estão em `atrox tools show`).
+
+O ATROX valida cada valor antes do plano: tipo, opções permitidas, limites numéricos e existência do arquivo ou
+diretório (caminho absoluto). Cada valor vira um único argumento `--flag=valor`, sem shell. Argumentos livres
+continuam disponíveis em "Argumentos adicionais" ou após `--`, e são passados depois dos parâmetros. Alterar
+qualquer parâmetro depois de revisar o plano exige revisar de novo. Regras completas em
+[tool-standard.md](tool-standard.md), seção 4.1.
 
 ### Console de processos
 

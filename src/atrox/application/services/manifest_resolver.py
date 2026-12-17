@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from atrox.domain.entities import Category, DiscoveredTool, ExecutionProfile, ToolManifest
+from atrox.domain.entities import Category, DiscoveredTool, ExecutionProfile, ToolManifest, ToolParameter
 from atrox.domain.errors import DomainValidationError
 from atrox.domain.services import UNCATEGORIZED_SLUG, canonical_category_slug, normalize_category_name
 from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
@@ -18,6 +18,7 @@ class ManifestResolution:
     identifier: ToolIdentifier | None = None
     suggested_profile: str = ""
     minimum_atrox_version: SemanticVersion | None = None
+    parameters: tuple[ToolParameter, ...] = ()
     warnings: tuple[str, ...] = ()
 
 
@@ -42,6 +43,7 @@ class ManifestResolver:
             identifier=self._identifier(manifest.tool_id, category, warnings),
             suggested_profile=self._suggested_profile(manifest.profile, warnings),
             minimum_atrox_version=self._minimum_version(manifest.minimum_atrox_version, warnings),
+            parameters=manifest.parameters,
             warnings=tuple(warnings),
         )
 
