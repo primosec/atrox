@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class AuditEventType(StrEnum):
+    VAULT_INITIALIZED = "vault_initialized"
+    LOGIN_SUCCEEDED = "login_succeeded"
+    LOGIN_FAILED = "login_failed"
+    ACCOUNT_LOCKED = "account_locked"
+    SESSION_LOCKED = "session_locked"
+    SESSION_UNLOCKED = "session_unlocked"
+    LOGOUT = "logout"
+    PASSWORD_CHANGED = "password_changed"
+    CONFIG_CHANGED = "config_changed"
+    DIRECTORY_ADDED = "directory_added"
+    DIRECTORY_REMOVED = "directory_removed"
+    SCAN_COMPLETED = "scan_completed"
+    TOOL_REGISTERED = "tool_registered"
+    TOOL_UPDATED = "tool_updated"
+    TOOL_CONTENT_CHANGED = "tool_content_changed"
+    PROFILE_CHANGED = "profile_changed"
+    EXECUTION_REJECTED = "execution_rejected"
+    EXECUTION_STARTED = "execution_started"
+    EXECUTION_FINISHED = "execution_finished"
+    PROCESS_INTERRUPTED = "process_interrupted"
+    LAB_REGISTERED = "lab_registered"
+    LAB_REMOVED = "lab_removed"
+    VM_STARTED = "vm_started"
+    VM_STOPPED = "vm_stopped"
+    SNAPSHOT_REVERTED = "snapshot_reverted"
+    BACKUP_CREATED = "backup_created"
+    BACKUP_RESTORED = "backup_restored"
+    REPORT_CREATED = "report_created"
+    REPORT_EXPORTED = "report_exported"
+    CATALOG_EXPORTED = "catalog_exported"

@@ -1,0 +1,263 @@
+# Guia do usuário
+
+Este guia cobre o uso diário do ATROX pelo aplicativo desktop e pela CLI. Para instalar, consulte
+[installation.md](installation.md). Os nomes de comandos da CLI refletem a versão 0.1 e podem mudar; use
+`atrox --help` para a referência exata da sua versão.
+
+## 1. Primeiro acesso
+
+Na primeira abertura o ATROX pede a criação da senha de acesso.
+
+- Mínimo de 12 caracteres e pelo menos três tipos (minúsculas, maiúsculas, dígitos, símbolos), ou uma frase-senha
+  com 20 caracteres ou mais. Senhas comuns e com pouca variedade são recusadas.
+- A senha é confirmada duas vezes. Não existe senha padrão.
+- O ATROX cria os diretórios de dados com permissões restritas, o cofre `vault.json` e o banco criptografado.
+- **Não há recuperação de senha.** Sem ela, o banco e os backups criptografados não podem ser lidos. Guarde a senha
+  em um gerenciador de senhas.
+
+CLI:
+
+```bash
+atrox init
+atrox doctor
+```
+
+`atrox doctor` confirma se o banco está criptografado com SQLCipher, se as permissões estão corretas e quais
+módulos opcionais (virtualização, interface gráfica) estão disponíveis.
+
+## 2. Login e bloqueio
+
+- Mensagens de erro de login são genéricas de propósito.
+- Após 5 tentativas erradas, novas tentativas ficam bloqueadas por 30 segundos; o tempo dobra a cada falha até
+  15 minutos. O bloqueio nunca é permanente.
+- Bloqueio manual: botão de bloqueio na barra superior do aplicativo. O banco é fechado e a chave é apagada da
+  memória; a tela bloqueada não mostra dados.
+- Bloqueio por inatividade: configurável em Configurações, Segurança (padrão de 10 minutos; 0 desativa).
+- Na CLI interativa (`atrox` sem argumentos) a autenticação vale para a sessão do processo. No modo comando, cada
+  invocação autentica de novo.
+
+## 3. Diretórios e varredura
+
+Escolha uma pasta raiz de ferramentas separada do código do ATROX, por exemplo:
+
+```text
+~/CyberSec/
+├── Exploitation/
+├── Malware/
+├── Pentest/
+├── Recon/
+├── Forensics/
+└── Scripts/
+```
+
+O primeiro nível abaixo da raiz é usado como sugestão de categoria.
+
+```bash
+atrox dirs add ~/CyberSec
+atrox dirs list
+atrox scan
+```
+
+O que o scanner faz:
+
+- Lê a árvore recursivamente, sem seguir links simbólicos (configurável) e detectando ciclos.
+- Ignora `.git`, `node_modules`, `.venv`, `venv`, `__pycache__`, caches, `target`, `dist`, `build` e outros nomes
+  configuráveis.
+- Reconhece projetos (diretório com `atrox-tool.toml`, `pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod`,
+  `Makefile` ou um ponto de entrada conhecido) como uma única ferramenta.
+- Estima a linguagem pela extensão e pelo cabeçalho. A estimativa não prova a linguagem nem a segurança.
+- Calcula o SHA-256 do arquivo de entrada, até o limite configurado.
+- Estima o risco pela categoria e pelo tipo (binários são no mínimo risco alto).
+- Atualiza o catálogo sem duplicar. Se o hash mudou, o perfil de execução é revogado.
+
+O que o scanner nunca faz: executar, importar, alterar, instalar dependências ou baixar conteúdo.
+
+No aplicativo a varredura mostra progresso, arquivos ignorados e erros, e pode ser pausada ou cancelada.
+
+## 4. Catálogo
+
+```bash
+atrox tools list --category recon --language python
+atrox tools show 12
+atrox tools edit 12 --description "Enumeração de subdomínios do laboratório"
+atrox tools fav 12
+```
+
+Cada ferramenta mostra nome, descrição, categoria, linguagem, caminho, arquivo de entrada, hash, última
+verificação, risco estimado, perfil associado, tags, favorito e observações. Remover uma ferramenta do catálogo
+nunca apaga arquivos do disco.
+
+### Manifesto opcional `atrox-tool.toml`
+
+Coloque o arquivo na raiz da ferramenta para descrever seus metadados:
+
+```toml
+[tool]
+name = "Exemplo de ferramenta"
+description = "Ferramenta de laboratório para testes autorizados"
+version = "1.0.0"
+category = "pentest"
+language = "python"
+entrypoint = "main.py"
+tags = ["web", "lab", "auditoria"]
+
+[execution]
+profile = "vm-lab"
+requires_confirmation = true
+```
+
+O manifesto é apenas declarativo. Ele nunca autoriza execução nem associa perfil automaticamente: o perfil
+sugerido aparece como informação e a associação continua sendo uma decisão revisada por você.
+
+## 5. Perfis de execução
+
+| Perfil | Isolamento | Situação |
+| --- | --- | --- |
+| `inspect-only` | Nenhum, somente metadados | Sem execução |
+| `host-safe` | Host com ambiente mínimo, timeout de 300 s e limite de saída de 1 MiB | Disponível |
+| `lab-container` | Container com restrições | Em desenvolvimento, bloqueado |
+| `vm-lab` | Execução dentro de VM de laboratório | Em desenvolvimento, bloqueado |
+| `malware-analysis-vm` | VM descartável, rede desativada | Em desenvolvimento, bloqueado |
+
+O perfil `host-safe` permite apenas interpretadores conhecidos (`python3`, `bash`, `sh`, `pwsh`, `node`, `ruby`,
+`java` e equivalentes). Binários nativos exigem um perfil que os permita explicitamente. Ferramentas de risco
+crítico nunca rodam no host.
+
+```bash
+atrox profiles list
+atrox tools profile 12 host-safe
+atrox tools profile 12 none
+```
+
+## 6. Revisão e execução
+
+Antes de qualquer execução o ATROX monta e exibe o plano:
+
+- ferramenta, executável resolvido e argumentos (segredos aparentes são mascarados na exibição);
+- diretório de trabalho e pastas acessíveis;
+- perfil, isolamento e política de rede;
+- timeout e limite de saída;
+- risco estimado, avisos e bloqueios.
+
+Se houver qualquer bloqueio (sem perfil, hash alterado, interpretador não permitido, processo elevado, perfil
+isolado ainda não disponível, risco crítico no host, argumentos inválidos), o botão de executar fica desabilitado
+e a CLI recusa. Com o plano limpo, a execução exige confirmação explícita, e o plano é recalculado no momento de
+iniciar.
+
+```bash
+atrox run 12 -- --target 10.0.0.5 --ports 1-1024
+```
+
+### Console de processos
+
+O console mostra stdout e stderr separados, em tempo real, com indicação persistente do ambiente (Host). Ele
+permite interromper o processo (a árvore de processos inteira é encerrada), limpar a tela, copiar e exportar a
+saída. **O console não é um terminal isolado:** comandos de perfis `host-safe` rodam no host com os privilégios
+do seu usuário. Um terminal interativo completo (PTY) está em desenvolvimento.
+
+### Histórico e auditoria
+
+```bash
+atrox history
+atrox audit
+```
+
+O histórico guarda início, fim, status, código de saída, perfil e caminho do log da execução. A saída completa
+fica no arquivo de log, nunca no banco. A auditoria registra login, falhas, bloqueios, configurações, diretórios,
+perfis, execuções, VMs, snapshots, backups e relatórios.
+
+## 7. Laboratórios e avaliação de isolamento
+
+Disponível no Linux com QEMU/KVM e libvirt (`virsh` no `PATH`). O ATROX administra VMs existentes; ele não cria
+nem modifica a configuração de VMs.
+
+```bash
+atrox labs status
+atrox labs machines
+atrox labs networks
+atrox labs add
+atrox labs list
+atrox labs assess <laboratório>
+atrox labs snapshots <laboratório>
+atrox labs start <laboratório>
+atrox labs revert <laboratório> <snapshot>
+```
+
+A avaliação de isolamento verifica a configuração declarada da VM:
+
+| Achado | Laboratório comum | Laboratório de malware |
+| --- | --- | --- |
+| Interface em bridge ou direct | Crítico | Crítico |
+| NAT ou rede de usuário com saída externa | Aviso | Crítico |
+| Pastas compartilhadas, clipboard, USB | Aviso | Crítico |
+| Rede isolada presente | Nenhum | Informativo (recomenda desativar) |
+
+Uma VM de análise de malware com achado crítico não é iniciada pelo ATROX. Iniciar, desligar e reverter snapshot
+exigem confirmação. A avaliação não garante isolamento absoluto: ela não detecta vulnerabilidades do hipervisor.
+
+Boas práticas: VM dedicada e descartável, snapshot limpo antes de cada análise, reversão ao final, rede
+desativada, sem compartilhamentos e imagens separadas das amostras.
+
+## 8. Relatórios
+
+```bash
+atrox reports list
+atrox reports show 3
+atrox reports export 3 ~/Relatorios/relatorio-3.md
+```
+
+Relatórios são arquivos Markdown no diretório de dados, associáveis a ferramentas e execuções, com data, ambiente
+e escopo. O banco guarda apenas a referência e o hash. Exportação em PDF está em desenvolvimento.
+
+## 9. Backup e restauração
+
+```bash
+atrox backup create
+atrox backup verify ~/.local/share/atrox/backups/atrox-20261217-153000.db
+atrox backup restore ~/.local/share/atrox/backups/atrox-20261217-153000.db
+atrox backup export-catalog
+```
+
+- O backup usa a API de backup do SQLite e é criptografado com a mesma chave do banco quando há SQLCipher.
+- Todo backup é verificado após a criação.
+- A restauração verifica o arquivo, pede confirmação, guarda o banco atual como `*.pre-restore` e valida a
+  integridade depois de substituir.
+- Um backup criado com outra senha não é aceito. Após `atrox passwd`, backups antigos continuam cifrados com a
+  senha anterior: crie um backup novo logo depois de trocar a senha.
+- A exportação do catálogo gera um arquivo sem segredos, útil para inventário.
+
+Guarde backups com o mesmo cuidado do banco e, de preferência, fora da máquina.
+
+## 10. Configurações
+
+| Aba | Itens |
+| --- | --- |
+| Geral | Tema, idioma, comportamento ao fechar |
+| Diretórios | Diretórios monitorados, nomes ignorados, profundidade, limite de hash, links simbólicos, intervalo de reindexação |
+| Segurança | Alterar senha, bloqueio por inatividade, tentativas livres, tempos de bloqueio, histórico do console, estado da criptografia |
+| Execução | Perfil padrão, timeout padrão, limite de saída |
+| Virtualização | URI de conexão libvirt (`qemu:///system` por padrão), laboratório padrão |
+| Logs | Nível, tamanho máximo e quantidade de arquivos rotacionados |
+| Backup | Backup automático e quantidade de backups mantidos |
+
+As configurações não secretas ficam em `config.toml` no diretório de configuração. Alterações são auditadas.
+
+```bash
+atrox config show
+atrox config set
+```
+
+## 11. Política de bloqueio, em resumo
+
+| Tentativas erradas consecutivas | Espera antes da próxima tentativa |
+| --- | --- |
+| 1 a 4 | Nenhuma |
+| 5 | 30 s |
+| 6 | 60 s |
+| 7 | 120 s |
+| 8 | 240 s |
+| 9 | 480 s |
+| 10 ou mais | 900 s (teto) |
+
+Os valores podem ser ajustados em Configurações, Segurança, dentro de limites seguros (teto máximo de 24 horas).
+Um login correto zera o contador.
