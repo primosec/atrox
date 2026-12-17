@@ -16,6 +16,8 @@ própria pasta dentro da categoria.
 │       ├── atrox-tool.toml      manifesto (obrigatório pelo padrão)
 │       ├── main.py              arquivo de entrada
 │       ├── README.md            documentação de uso
+│       ├── CHANGELOG.md         histórico de versões da ferramenta
+│       ├── pyproject.toml       configuração de ruff, mypy e pytest usada pelo CI
 │       ├── requirements.txt     dependências (o ATROX não instala, ver seção 7)
 │       └── tests/
 │           └── test_main.py     testes da ferramenta (o ATROX nunca executa)
@@ -266,7 +268,12 @@ Boas práticas:
 - [ ] Script sem entrada interativa, com `argparse` e códigos de saída corretos.
 - [ ] Sem segredos em argumentos ou no código.
 - [ ] `README.md` com propósito, uso, exemplos e escopo autorizado.
-- [ ] `tests/` com testes da própria ferramenta.
+- [ ] `tests/` com testes da própria ferramenta, sem acesso à rede.
+- [ ] `pyproject.toml` com a configuração de `ruff`, `mypy` e `pytest`: o CI roda os três na pasta de cada
+  ferramenta e reprova ferramenta sem esse arquivo.
+- [ ] `CHANGELOG.md` próprio com `## [Não lançado]` e a seção da versão do manifesto; tags no formato
+  `pasta-da-ferramenta/vX.Y.Z` (veja [releases.md](releases.md)).
+- [ ] Nome de pasta único entre todas as categorias, porque ele forma a tag da ferramenta.
 - [ ] Revisão do código e `atrox tools approve <id>` (ou associação de perfil) antes da primeira execução.
 
 ## 9. Extensões planejadas (ainda não lidas pelo ATROX)

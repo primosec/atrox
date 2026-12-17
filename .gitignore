@@ -98,6 +98,27 @@ credentials*.json
 /quarantine/
 /malware/
 
+/CyberSec/**/samples/
+/CyberSec/**/quarantine/
+/CyberSec/**/evidence/
+/CyberSec/**/*.exe
+/CyberSec/**/*.dll
+/CyberSec/**/*.sys
+/CyberSec/**/*.scr
+/CyberSec/**/*.cpl
+/CyberSec/**/*.ocx
+/CyberSec/**/*.elf
+/CyberSec/**/*.bin
+/CyberSec/**/*.apk
+/CyberSec/**/*.msi
+/CyberSec/**/*.jar
+/CyberSec/**/*.vir
+/CyberSec/**/*.malware
+/CyberSec/**/*.infected
+/CyberSec/**/*.zip
+/CyberSec/**/*.7z
+/CyberSec/**/*.rar
+
 .idea/
 .vscode/
 *.code-workspace

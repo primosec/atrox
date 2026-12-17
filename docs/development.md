@@ -22,13 +22,17 @@ Alternativa: `./run.sh --mode gui --format source --no-launch` prepara o mesmo `
 .venv/bin/ruff check .
 .venv/bin/ruff format .
 .venv/bin/mypy
-.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py
+.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py packaging/release_check.py \
+    packaging/repository_check.py
+.venv/bin/python packaging/release_check.py versions
 .venv/bin/pytest
 .venv/bin/pytest --cov --cov-report=term-missing
 .venv/bin/pytest -m "not gui"
 ```
 
-Todos precisam passar antes de qualquer entrega.
+Todos precisam passar antes de qualquer entrega. O CI do GitHub roda as mesmas verificações, mais as de cada
+ferramenta em `CyberSec/` e o bloqueio de arquivos proibidos; detalhes, versionamento e o processo de
+lançamento estão em [releases.md](releases.md).
 
 ## 3. Padrões de código
 

@@ -201,7 +201,9 @@ python3 -m venv .venv
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 .venv/bin/mypy
-.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py
+.venv/bin/mypy --strict --explicit-package-bases installer packaging/build.py packaging/release_check.py \
+    packaging/repository_check.py
+.venv/bin/python packaging/release_check.py versions
 ```
 
 No Windows troque `.venv/bin/` por `.venv\Scripts\`. Padrões de código, camadas e fluxo de contribuição em
@@ -221,8 +223,10 @@ No Windows troque `.venv/bin/` por `.venv\Scripts\`. Padrões de código, camada
 │   └── bootstrap/         composition root
 ├── tests/                 unit, integration, security
 ├── installer/             assistente de instalação e inicialização (stdlib pura)
-├── packaging/             build de binários com PyInstaller
+├── packaging/             build de binários com PyInstaller e verificações de versão e repositório
+├── CyberSec/              ferramentas oficiais por categoria (cada uma com versão e CHANGELOG próprios)
 ├── docs/                  arquitetura, modelo de ameaças, guias
+├── .github/               CI, release por tag, Dependabot e regras de proteção para importar
 ├── run.sh                 ponto de entrada no Linux
 ├── run.ps1, run.cmd       ponto de entrada no Windows
 └── pyproject.toml
@@ -249,6 +253,7 @@ projeto. Detalhes em [docs/installation.md](docs/installation.md#remoção).
 | [docs/architecture.md](docs/architecture.md) | Camadas, regra de dependência, fluxos e modelo de threads |
 | [docs/threat-model.md](docs/threat-model.md) | Ativos, atores, fronteiras de confiança, STRIDE e riscos residuais |
 | [docs/development.md](docs/development.md) | Padrões de código, testes, migrações e extensões |
+| [docs/releases.md](docs/releases.md) | Versionamento, CI, proteção da `main` e lançamento de versões |
 | [SECURITY.md](SECURITY.md) | Política de segurança e divulgação responsável |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
 
