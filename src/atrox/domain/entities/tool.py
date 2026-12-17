@@ -7,10 +7,11 @@ from datetime import datetime
 from pathlib import Path, PurePath
 
 from atrox.domain.errors import DomainValidationError
-from atrox.domain.value_objects import ContentHash, Language, RiskLevel
+from atrox.domain.value_objects import ContentHash, Language, RiskLevel, SemanticVersion, ToolIdentifier
 
 MAX_NAME_LENGTH = 200
 MAX_TAGS = 32
+MAX_PROFILE_SLUG_LENGTH = 64
 _TAG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,39}$")
 
 
@@ -48,6 +49,9 @@ class Tool:
     updated_at: datetime | None = None
     last_scanned_at: datetime | None = None
     source_path: Path | None = None
+    manifest_id: ToolIdentifier | None = None
+    suggested_profile: str = ""
+    minimum_atrox_version: SemanticVersion | None = None
     id: int | None = None
 
     def __post_init__(self) -> None:
@@ -59,6 +63,8 @@ class Tool:
             raise DomainValidationError("O caminho da ferramenta deve ser absoluto")
         if self.entrypoint is not None and (self.entrypoint.is_absolute() or ".." in self.entrypoint.parts):
             raise DomainValidationError("O arquivo de entrada deve ser relativo à raiz da ferramenta")
+        if len(self.suggested_profile) > MAX_PROFILE_SLUG_LENGTH:
+            raise DomainValidationError("Perfil sugerido excede o limite permitido")
 
     @property
     def entrypoint_path(self) -> Path | None:
@@ -69,6 +75,9 @@ class Tool:
     @property
     def is_configured(self) -> bool:
         return self.entrypoint is not None and self.execution_profile_id is not None
+
+    def requires_newer_atrox(self, current: SemanticVersion) -> bool:
+        return self.minimum_atrox_version is not None and self.minimum_atrox_version > current
 
     def with_favorite(self, favorite: bool) -> Tool:
         return replace(self, favorite=favorite)

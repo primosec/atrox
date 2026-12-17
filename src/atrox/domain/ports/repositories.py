@@ -17,7 +17,7 @@ from atrox.domain.entities import (
     Tool,
     WatchedDirectory,
 )
-from atrox.domain.value_objects import Language, RiskLevel
+from atrox.domain.value_objects import Language, RiskLevel, ToolIdentifier
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +37,8 @@ class ToolRepository(Protocol):
     def get(self, tool_id: int) -> Tool | None: ...
 
     def find_by_source(self, source_path: Path) -> Tool | None: ...
+
+    def find_by_manifest_id(self, manifest_id: ToolIdentifier) -> Tool | None: ...
 
     def search(self, query: ToolQuery) -> Sequence[Tool]: ...
 

@@ -128,3 +128,97 @@ def test_rejects_manifest_that_is_symlink(tmp_path: Path) -> None:
 )
 def test_safe_relative_path_rules(value: str, expected: bool) -> None:
     assert is_safe_relative_path(value) is expected
+
+
+MANIFEST_V1 = """
+[tool]
+id = "forensics.hash_identifier"
+name = "Hash Identifier"
+category = "forensics"
+entrypoint = "main.py"
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[[parameters]]
+name = "file"
+type = "file"
+
+[output]
+format = "json"
+"""
+
+
+def test_reads_identifier_and_compatibility_without_warnings_for_planned_sections(tmp_path: Path) -> None:
+    (tmp_path / "main.py").write_text("print(1)\n")
+
+    manifest = ManifestReader().read(_write_manifest(tmp_path, MANIFEST_V1))
+
+    assert manifest is not None
+    assert manifest.tool_id == "forensics.hash_identifier"
+    assert manifest.minimum_atrox_version == "0.1.0"
+    assert manifest.profile == "host-safe"
+    assert manifest.warnings == ()
+
+
+def test_warns_about_unknown_sections_and_fields(tmp_path: Path) -> None:
+    content = """
+[tool]
+name = "x"
+categoria = "forensics"
+
+[atrox]
+minimum_version = "1.0.0"
+execution_profile = "host-safe"
+
+[execution]
+execution_profile = "host-safe"
+requires_confirmation = false
+"""
+    manifest = ManifestReader().read(_write_manifest(tmp_path, content))
+
+    assert manifest is not None
+    assert manifest.profile == ""
+    assert manifest.warnings == (
+        "Seção [atrox] desconhecida no manifesto; ignorada",
+        "Campo tool.categoria desconhecido no manifesto; ignorado",
+        "Campo execution.execution_profile desconhecido no manifesto; ignorado",
+        "execution.requires_confirmation = false é ignorado; a confirmação é sempre obrigatória",
+    )
+
+
+def test_warning_labels_are_sanitized_and_truncated(tmp_path: Path) -> None:
+    long_key = "k" * 80
+    content = f'["sec\\u001b[31m"]\nx = 1\n\n[tool]\n{long_key} = "v"\n'
+
+    manifest = ManifestReader().read(_write_manifest(tmp_path, content))
+
+    assert manifest is not None
+    assert "\x1b" not in "".join(manifest.warnings)
+    assert manifest.warnings[0] == "Seção [sec?[31m] desconhecida no manifesto; ignorada"
+    assert manifest.warnings[1] == f"Campo tool.{'k' * 37}... desconhecido no manifesto; ignorado"
+
+
+def test_warnings_are_capped(tmp_path: Path) -> None:
+    content = "\n".join(f"[section{index}]\nx = 1" for index in range(50))
+
+    manifest = ManifestReader().read(_write_manifest(tmp_path, content))
+
+    assert manifest is not None
+    assert len(manifest.warnings) == 20
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "compatibility = '0.1.0'\n",
+        "[compatibility]\nminimum_atrox_version = 1\n",
+        "[tool]\nid = 42\n",
+        "[tool]\nid = '" + "x" * 500 + "'\n",
+    ],
+)
+def test_rejects_manifest_with_invalid_v1_types(tmp_path: Path, content: str) -> None:
+    assert ManifestReader().read(_write_manifest(tmp_path, content)) is None

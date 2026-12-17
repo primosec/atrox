@@ -22,7 +22,7 @@ from atrox.application.settings import AppSettings
 from atrox.domain.entities import Category, ExecutionProfile, KdfParameters, Tool
 from atrox.domain.errors import EntityNotFoundError
 from atrox.domain.services import IsolationPolicy, LockoutPolicy, PasswordPolicy, RiskAssessor, SecretRedactor
-from atrox.domain.value_objects import AuditEventType
+from atrox.domain.value_objects import AuditEventType, SemanticVersion
 from tests.fakes.clock import FixedClock
 from tests.fakes.database import InMemoryDatabase, InMemoryDatabaseGateway
 from tests.fakes.filesystem import (
@@ -41,6 +41,8 @@ from tests.fakes.process import (
 from tests.fakes.security import FakeKeyDeriver, FakePasswordHasher, FakeSecureRandom, InMemoryVaultStore
 from tests.fakes.settings import InMemorySettingsStore
 from tests.fakes.virtualization import FakeHypervisorGateway
+
+APP_VERSION = SemanticVersion(0, 1, 0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,6 +185,7 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
         redactor=redactor,
         clock=infra.clock,
         audit=audit,
+        app_version=APP_VERSION,
     )
     return ServiceGraph(
         infra=infra,
@@ -204,6 +207,7 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
             risk_assessor=RiskAssessor(),
             clock=infra.clock,
             audit=audit,
+            app_version=APP_VERSION,
         ),
         executions=executions,
         dashboard=DashboardService(session, infra.hypervisor, settings_store, infra.clock),

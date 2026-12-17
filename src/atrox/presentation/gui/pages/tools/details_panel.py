@@ -37,11 +37,30 @@ def detail_rows(details: ToolDetails) -> list[KeyValue]:
             level=Level.SUCCESS if configured else Level.WARNING,
         ),
         KeyValue("Perfil", f"{details.profile.name} ({details.profile.slug})" if details.profile else "Nenhum"),
+        suggested_profile_row(details),
+        KeyValue("Identificador", str(tool.manifest_id) if tool.manifest_id else NOT_INFORMED, monospace=True),
+        KeyValue(
+            "ATROX mínimo",
+            str(tool.minimum_atrox_version) if tool.minimum_atrox_version else NOT_INFORMED,
+        ),
         KeyValue("Tags", format_tags(tool.tags) or "Nenhuma"),
         KeyValue("Favorito", yes_no(tool.favorite)),
         KeyValue("Ativa", yes_no(tool.enabled)),
         KeyValue("Observações", text_or(tool.notes, "Sem observações")),
     ]
+
+
+def suggested_profile_row(details: ToolDetails) -> KeyValue:
+    suggested = details.suggested_profile
+    if suggested is None:
+        return KeyValue("Perfil sugerido", NOT_INFORMED)
+    if details.profile is not None and details.profile.id == suggested.id:
+        return KeyValue("Perfil sugerido", f"{suggested.slug} (aprovado)", level=Level.SUCCESS)
+    return KeyValue(
+        "Perfil sugerido",
+        f"{suggested.slug} (sugestão do manifesto; use Revisar e aprovar)",
+        level=Level.WARNING,
+    )
 
 
 class ToolDetailsPanel(QWidget):

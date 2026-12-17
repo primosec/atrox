@@ -18,7 +18,7 @@ from atrox.domain.entities import (
 )
 from atrox.domain.errors import DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery
-from atrox.domain.value_objects import ExecutionStatus
+from atrox.domain.value_objects import ExecutionStatus, ToolIdentifier
 from tests.fakes.tables import InMemoryTables
 
 
@@ -26,7 +26,8 @@ def _matches_text(tool: Tool, text: str) -> bool:
     needle = text.strip().lower()
     if not needle:
         return True
-    haystack = (tool.name.lower(), tool.description.lower(), *tool.tags)
+    manifest_id = tool.manifest_id.value if tool.manifest_id else ""
+    haystack = (tool.name.lower(), tool.description.lower(), manifest_id, *tool.tags)
     return any(needle in value for value in haystack)
 
 
@@ -53,6 +54,9 @@ class InMemoryToolRepository:
     def find_by_source(self, source_path: Path) -> Tool | None:
         return next((tool for tool in self._tables.tools.values() if tool.source_path == source_path), None)
 
+    def find_by_manifest_id(self, manifest_id: ToolIdentifier) -> Tool | None:
+        return next((tool for tool in self._tables.tools.values() if tool.manifest_id == manifest_id), None)
+
     def search(self, query: ToolQuery) -> Sequence[Tool]:
         matching = sorted(
             (tool for tool in self._tables.tools.values() if _matches_query(tool, query)),
@@ -73,6 +77,7 @@ class InMemoryToolRepository:
     def add(self, tool: Tool) -> Tool:
         if tool.source_path is not None and self.find_by_source(tool.source_path) is not None:
             raise DuplicateEntityError("Ferramenta", tool.source_path)
+        self._ensure_unique_manifest_id(tool)
         stored = replace(tool, id=self._tables.next_id("tools"))
         self._tables.tools[stored.id or 0] = stored
         return stored
@@ -80,8 +85,16 @@ class InMemoryToolRepository:
     def update(self, tool: Tool) -> Tool:
         if tool.id is None or tool.id not in self._tables.tools:
             raise EntityNotFoundError("Ferramenta", tool.id)
+        self._ensure_unique_manifest_id(tool)
         self._tables.tools[tool.id] = tool
         return tool
+
+    def _ensure_unique_manifest_id(self, tool: Tool) -> None:
+        if tool.manifest_id is None:
+            return
+        owner = self.find_by_manifest_id(tool.manifest_id)
+        if owner is not None and owner.id != tool.id:
+            raise DuplicateEntityError("Ferramenta", tool.manifest_id)
 
     def delete(self, tool_id: int) -> None:
         if self._tables.tools.pop(tool_id, None) is None:

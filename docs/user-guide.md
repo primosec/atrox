@@ -95,6 +95,7 @@ Coloque o arquivo na raiz da ferramenta para descrever seus metadados:
 
 ```toml
 [tool]
+id = "pentest.exemplo"
 name = "Exemplo de ferramenta"
 description = "Ferramenta de laboratório para testes autorizados"
 version = "1.0.0"
@@ -104,18 +105,27 @@ entrypoint = "main.py"
 tags = ["web", "lab", "auditoria"]
 
 [execution]
-profile = "vm-lab"
-requires_confirmation = true
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
 ```
 
-O manifesto é apenas declarativo. Ele nunca autoriza execução nem associa perfil automaticamente. Na versão 0.1.0
-o campo `execution.profile` é lido, mas ainda não é exibido; `requires_confirmation` é ignorado, porque a
-confirmação é sempre obrigatória. Associar o perfil é uma decisão revisada por você, e é nesse momento que o hash
-do arquivo de entrada é fixado.
+O manifesto é apenas declarativo. Ele nunca autoriza execução nem associa perfil automaticamente:
 
-Somente as seções `[tool]` e `[execution]` são lidas. Seções e campos com outros nomes são ignorados sem aviso.
-Campos, limites, categorias válidas, regras de risco e extensões planejadas estão em
-[tool-standard.md](tool-standard.md).
+- `execution.profile` aparece nos detalhes como **perfil sugerido, não aprovado**. Para aprová-lo, revise o código
+  e use `atrox tools approve <id>` ou o botão **Revisar e aprovar** na tela de ferramentas. A aprovação pede
+  confirmação e fixa o hash do arquivo de entrada, exatamente como `atrox tools profile`.
+- `tool.id` é a identidade estável da ferramenta. Se outro item do catálogo já usa o mesmo identificador, a
+  varredura avisa e não o reatribui.
+- `compatibility.minimum_atrox_version` acima da versão instalada bloqueia a execução com mensagem clara.
+- `requires_confirmation = false` é ignorado com aviso, porque a confirmação é sempre obrigatória.
+
+A varredura mostra **avisos do manifesto** (na CLI, ao final do relatório; no aplicativo, na aba "Avisos do
+manifesto"): seções e campos desconhecidos, como `[atrox]` ou `execution_profile`, categoria interpretada por
+sinônimo, identificador inválido ou duplicado, perfil inexistente, versão mínima inválida ou acima da instalada e
+perfil de host sugerido para ferramenta de risco crítico. Campos, limites, categorias, sinônimos, regras de risco e
+extensões planejadas estão em [tool-standard.md](tool-standard.md).
 
 ## 5. Perfis de execução
 
@@ -134,8 +144,11 @@ crítico nunca rodam no host.
 ```bash
 atrox profiles list
 atrox tools profile 12 host-safe
+atrox tools approve 12
 atrox tools profile 12 none
 ```
+
+`atrox tools approve` aplica o perfil sugerido pelo manifesto depois da sua confirmação.
 
 ## 6. Revisão e execução
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from atrox.domain.entities import Tool, normalize_tags
 from atrox.domain.errors import DomainValidationError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery
-from atrox.domain.value_objects import Language, RiskLevel
+from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.infrastructure.persistence.columns import (
     clamp_offset,
     clamp_page_size,
@@ -58,6 +58,7 @@ _SEARCH_FILTER = """
           :pattern IS NULL
           OR atrox_casefold(t.name) LIKE :pattern ESCAPE '\\'
           OR atrox_casefold(t.description) LIKE :pattern ESCAPE '\\'
+          OR atrox_casefold(coalesce(t.manifest_id, '')) LIKE :pattern ESCAPE '\\'
           OR EXISTS (
               SELECT 1 FROM tool_tag_map m JOIN tool_tags g ON g.id = m.tag_id
               WHERE m.tool_id = t.id AND g.name LIKE :pattern ESCAPE '\\'
@@ -68,16 +69,18 @@ _SEARCH_FILTER = """
 _SEARCH_TOOLS = _SELECT_TOOLS + _SEARCH_FILTER + _ORDERING + " LIMIT :limit OFFSET :offset"
 _GET_TOOL = _SELECT_TOOLS + " WHERE t.id = ?"
 _FIND_BY_SOURCE = _SELECT_TOOLS + " WHERE t.source_path = ?"
+_FIND_BY_MANIFEST_ID = _SELECT_TOOLS + " WHERE t.manifest_id = ?"
 _LIST_TOOLS = _SELECT_TOOLS + _ORDERING
 
 _INSERT_TOOL = """
     INSERT INTO tools (
         name, description, category_id, root_path, source_path, entrypoint, language, version, content_hash,
-        risk_level, execution_profile_id, enabled, favorite, notes, created_at, updated_at, last_scanned_at
+        risk_level, execution_profile_id, enabled, favorite, notes, created_at, updated_at, last_scanned_at,
+        manifest_id, suggested_profile, minimum_atrox_version
     ) VALUES (
         :name, :description, :category_id, :root_path, :source_path, :entrypoint, :language, :version,
         :content_hash, :risk_level, :execution_profile_id, :enabled, :favorite, :notes, :created_at,
-        :updated_at, :last_scanned_at
+        :updated_at, :last_scanned_at, :manifest_id, :suggested_profile, :minimum_atrox_version
     )
 """
 
@@ -87,7 +90,8 @@ _UPDATE_TOOL = """
         source_path = :source_path, entrypoint = :entrypoint, language = :language, version = :version,
         content_hash = :content_hash, risk_level = :risk_level, execution_profile_id = :execution_profile_id,
         enabled = :enabled, favorite = :favorite, notes = :notes, created_at = :created_at,
-        updated_at = :updated_at, last_scanned_at = :last_scanned_at
+        updated_at = :updated_at, last_scanned_at = :last_scanned_at, manifest_id = :manifest_id,
+        suggested_profile = :suggested_profile, minimum_atrox_version = :minimum_atrox_version
     WHERE id = :id
 """
 
@@ -116,6 +120,10 @@ class SqliteToolRepository:
 
     def find_by_source(self, source_path: Path) -> Tool | None:
         row = self._sql.fetch_one(_FIND_BY_SOURCE, (str(source_path),))
+        return None if row is None else _tool_from_row(row)
+
+    def find_by_manifest_id(self, manifest_id: ToolIdentifier) -> Tool | None:
+        row = self._sql.fetch_one(_FIND_BY_MANIFEST_ID, (manifest_id.value,))
         return None if row is None else _tool_from_row(row)
 
     def search(self, query: ToolQuery) -> Sequence[Tool]:
@@ -215,6 +223,9 @@ def _tool_parameters(tool: Tool) -> dict[str, object]:
         "created_at": encode_optional_datetime(tool.created_at),
         "updated_at": encode_optional_datetime(tool.updated_at),
         "last_scanned_at": encode_optional_datetime(tool.last_scanned_at),
+        "manifest_id": tool.manifest_id.value if tool.manifest_id else None,
+        "suggested_profile": tool.suggested_profile,
+        "minimum_atrox_version": str(tool.minimum_atrox_version) if tool.minimum_atrox_version else "",
     }
 
 
@@ -239,4 +250,9 @@ def _tool_from_row(row: Row) -> Tool:
         created_at=decode_optional_datetime(row["created_at"]),
         updated_at=decode_optional_datetime(row["updated_at"]),
         last_scanned_at=decode_optional_datetime(row["last_scanned_at"]),
+        manifest_id=ToolIdentifier(row["manifest_id"]) if row["manifest_id"] else None,
+        suggested_profile=str(row["suggested_profile"]),
+        minimum_atrox_version=(
+            SemanticVersion.parse(row["minimum_atrox_version"]) if row["minimum_atrox_version"] else None
+        ),
     )

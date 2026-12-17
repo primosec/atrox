@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QFormLayout, QHBoxLayout, QLabel, QListWidget, QPr
 
 from atrox.application.common import PausableCancellationSource
 from atrox.application.dto import ScanReport
-from atrox.domain.entities import PathSkipped, ScanFailed
+from atrox.domain.entities import PathSkipped, ScanFailed, ScanWarning
 from atrox.presentation.gui.context import GuiContext
 from atrox.presentation.gui.feedback import describe_error
 from atrox.presentation.gui.pages.tools.scan_counters import ScanCounters, is_scan_event
@@ -38,6 +38,7 @@ class ScanPanel(Card):
         self._counter_labels: dict[str, QLabel] = {}
         self._skipped = QListWidget()
         self._failures = QListWidget()
+        self._warnings = QListWidget()
         self._build_layout()
         self._update_buttons()
 
@@ -53,6 +54,7 @@ class ScanPanel(Card):
         self._counters = ScanCounters()
         self._skipped.clear()
         self._failures.clear()
+        self._warnings.clear()
         self._render_counters()
         self._progress.setRange(0, 0)
         self._status.setText("Varredura em andamento. Nenhum arquivo é executado.")
@@ -80,6 +82,7 @@ class ScanPanel(Card):
         lists = QTabWidget()
         lists.addTab(self._skipped, "Itens ignorados")
         lists.addTab(self._failures, "Falhas")
+        lists.addTab(self._warnings, "Avisos do manifesto")
         self.body.addLayout(buttons)
         self.add_widget(self._progress)
         self.add_widget(self._status)
@@ -96,6 +99,9 @@ class ScanPanel(Card):
         if isinstance(payload, ScanFailed) and self._failures.count() < MAX_LISTED_ITEMS:
             self._failures.addItem(f"{payload.path}: {payload.message}")
             self._failures.item(self._failures.count() - 1).setForeground(QColor(DARK_PALETTE.critical))
+        if isinstance(payload, ScanWarning) and self._warnings.count() < MAX_LISTED_ITEMS:
+            self._warnings.addItem(f"{payload.path}: {payload.message}")
+            self._warnings.item(self._warnings.count() - 1).setForeground(QColor(DARK_PALETTE.warning))
 
     def _render_counters(self) -> None:
         for label, value in self._counters.rows():
@@ -106,8 +112,8 @@ class ScanPanel(Card):
         state = "cancelada" if report.cancelled else "concluída"
         self._status.setText(
             f"Varredura {state}: {report.created} novas, {report.updated} atualizadas, "
-            f"{report.content_changed} com conteúdo alterado, {len(report.failures)} falhas "
-            f"em {report.directories} diretórios."
+            f"{report.content_changed} com conteúdo alterado, {len(report.failures)} falhas, "
+            f"{len(report.warnings)} avisos em {report.directories} diretórios."
         )
         self.finished.emit(report)
 

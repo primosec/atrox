@@ -8,7 +8,7 @@ import pytest
 
 from atrox.domain.errors import DomainValidationError, DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery, UnitOfWork
-from atrox.domain.value_objects import Language, RiskLevel
+from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
 from tests.integration.persistence.persistence_support import make_category, make_tool
 
 pytestmark = pytest.mark.integration
@@ -212,3 +212,44 @@ class TestSearch:
 
     def test_limit_and_offset_are_clamped(self, uow: UnitOfWork) -> None:
         assert len(self.names(uow, ToolQuery(limit=10_000_000, offset=-5))) == 3
+
+
+def test_manifest_fields_round_trip_and_lookup_by_identifier(uow: UnitOfWork) -> None:
+    identifier = ToolIdentifier("recon.port_scanner")
+    stored = uow.tools.add(
+        make_tool(manifest_id=identifier, suggested_profile="host-safe", minimum_atrox_version=SemanticVersion(0, 1, 0))
+    )
+
+    loaded = uow.tools.find_by_manifest_id(identifier)
+
+    assert loaded == stored
+    assert loaded is not None
+    assert loaded.suggested_profile == "host-safe"
+    assert loaded.minimum_atrox_version == SemanticVersion(0, 1, 0)
+    assert uow.tools.find_by_manifest_id(ToolIdentifier("recon.other")) is None
+
+
+def test_tool_without_manifest_fields_round_trips_empty_values(uow: UnitOfWork) -> None:
+    stored = uow.tools.add(make_tool())
+
+    loaded = uow.tools.get(stored.id or 0)
+
+    assert loaded is not None
+    assert (loaded.manifest_id, loaded.suggested_profile, loaded.minimum_atrox_version) == (None, "", None)
+
+
+def test_manifest_identifier_is_unique(uow: UnitOfWork) -> None:
+    identifier = ToolIdentifier("recon.port_scanner")
+    uow.tools.add(make_tool(manifest_id=identifier))
+
+    with pytest.raises(DuplicateEntityError):
+        uow.tools.add(make_tool(name="outra", manifest_id=identifier))
+
+
+def test_search_matches_manifest_identifier(uow: UnitOfWork) -> None:
+    uow.tools.add(make_tool(manifest_id=ToolIdentifier("recon.port_scanner")))
+    uow.tools.add(make_tool(name="outra"))
+
+    found = uow.tools.search(ToolQuery(text="recon.port"))
+
+    assert [tool.name for tool in found] == ["port-scanner"]

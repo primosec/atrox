@@ -14,13 +14,14 @@ from atrox.domain.entities import (
     ScanEvent,
     ScanFailed,
     ScanProgress,
+    ScanWarning,
     SkipReason,
     Tool,
     ToolDiscovered,
     ToolManifest,
 )
 from atrox.domain.errors import DuplicateEntityError, EntityNotFoundError
-from atrox.domain.value_objects import AuditEventType, Language, RiskLevel
+from atrox.domain.value_objects import AuditEventType, Language, RiskLevel, SemanticVersion, ToolIdentifier
 from tests.fakes import DEFAULT_NOW, ServiceGraph, content_hash, make_discovered
 
 
@@ -365,3 +366,97 @@ def test_scan_binary_tool_gets_high_risk(app: ServiceGraph, watched: Path) -> No
     app.scanner.scan(PausableCancellationSource())
 
     assert _only_tool(app).risk_level is RiskLevel.HIGH
+
+
+def test_scan_persists_manifest_v1_fields(app: ServiceGraph, watched: Path) -> None:
+    manifest = ToolManifest(
+        tool_id="forensics.hash_identifier",
+        category="forensics",
+        profile="host-safe",
+        minimum_atrox_version="0.1.0",
+    )
+    _script(app, watched, _found(make_discovered(watched / "Forensics" / "hash_identifier", manifest=manifest)))
+
+    report = app.scanner.scan(PausableCancellationSource())
+
+    tool = _only_tool(app)
+    assert tool.manifest_id == ToolIdentifier("forensics.hash_identifier")
+    assert tool.suggested_profile == "host-safe"
+    assert tool.minimum_atrox_version == SemanticVersion(0, 1, 0)
+    assert tool.execution_profile_id is None
+    assert report.warnings == ()
+
+
+def test_scan_reports_manifest_warnings_and_notifies_listener(app: ServiceGraph, watched: Path) -> None:
+    source = watched / "Scripts" / "malware" / "hash_identifier"
+    manifest = ToolManifest(
+        category="malware-research", warnings=("Seção [atrox] desconhecida no manifesto; ignorada",)
+    )
+    _script(app, watched, _found(make_discovered(source, category_hint="scripts", manifest=manifest)))
+    seen: list[ScanEvent] = []
+
+    report = app.scanner.scan(PausableCancellationSource(), seen.append)
+
+    assert [warning.message for warning in report.warnings] == [
+        "Seção [atrox] desconhecida no manifesto; ignorada",
+        "Categoria 'malware-research' do manifesto interpretada como malware",
+    ]
+    assert all(warning.path == source for warning in report.warnings)
+    assert [event for event in seen if isinstance(event, ScanWarning)] == list(report.warnings)
+    assert _only_tool(app).risk_level is RiskLevel.CRITICAL
+
+
+def test_scan_warns_when_suggested_host_profile_conflicts_with_critical_risk(app: ServiceGraph, watched: Path) -> None:
+    manifest = ToolManifest(category="malware", profile="host-safe")
+    _script(app, watched, _found(make_discovered(watched / "x", manifest=manifest)))
+
+    report = app.scanner.scan(PausableCancellationSource())
+
+    assert len(report.warnings) == 1
+    assert "incompatível com risco crítico" in report.warnings[0].message
+
+
+def test_scan_never_reassigns_identifier_owned_by_another_tool(app: ServiceGraph, watched: Path) -> None:
+    manifest = ToolManifest(tool_id="recon.scanner", category="recon")
+    _script(
+        app,
+        watched,
+        _found(make_discovered(watched / "first", manifest=manifest)),
+        _found(make_discovered(watched / "second", manifest=manifest)),
+    )
+
+    report = app.scanner.scan(PausableCancellationSource())
+
+    first, second = sorted(app.catalog.search(), key=lambda tool: tool.id or 0)
+    assert first.manifest_id == ToolIdentifier("recon.scanner")
+    assert second.manifest_id is None
+    assert [warning.path for warning in report.warnings] == [watched / "second"]
+    assert "já pertence à ferramenta first" in report.warnings[0].message
+
+
+def test_rescan_keeps_own_identifier_and_refreshes_manifest_fields(app: ServiceGraph, watched: Path) -> None:
+    source = watched / "x"
+    first = ToolManifest(tool_id="recon.x", category="recon", profile="host-safe", minimum_atrox_version="0.1.0")
+    _script(app, watched, _found(make_discovered(source, manifest=first)))
+    app.scanner.scan(PausableCancellationSource())
+    app.infra.file_scanner.events[watched] = [_found(make_discovered(source, manifest=ToolManifest(tool_id="recon.x")))]
+
+    report = app.scanner.scan(PausableCancellationSource())
+
+    tool = _only_tool(app)
+    assert tool.manifest_id == ToolIdentifier("recon.x")
+    assert tool.suggested_profile == ""
+    assert tool.minimum_atrox_version is None
+    assert report.warnings == ()
+
+
+def test_rescan_clears_manifest_fields_when_manifest_disappears(app: ServiceGraph, watched: Path) -> None:
+    source = watched / "x"
+    _script(app, watched, _found(make_discovered(source, manifest=ToolManifest(tool_id="recon.x", profile="vm-lab"))))
+    app.scanner.scan(PausableCancellationSource())
+    app.infra.file_scanner.events[watched] = [_found(make_discovered(source))]
+
+    app.scanner.scan(PausableCancellationSource())
+
+    tool = _only_tool(app)
+    assert (tool.manifest_id, tool.suggested_profile) == (None, "")

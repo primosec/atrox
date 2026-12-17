@@ -30,7 +30,7 @@ from atrox.domain.ports import (
     UnitOfWork,
 )
 from atrox.domain.services import SecretRedactor, ensure_within
-from atrox.domain.value_objects import AuditEventType, ExecutionStatus, OutputStream, RiskLevel
+from atrox.domain.value_objects import AuditEventType, ExecutionStatus, OutputStream, RiskLevel, SemanticVersion
 
 MAX_ARGUMENTS = 128
 MAX_ARGUMENT_LENGTH = 4_096
@@ -51,6 +51,7 @@ class ExecutionService:
         redactor: SecretRedactor,
         clock: Clock,
         audit: AuditService,
+        app_version: SemanticVersion,
     ) -> None:
         self._session = session
         self._settings = settings
@@ -63,6 +64,7 @@ class ExecutionService:
         self._redactor = redactor
         self._clock = clock
         self._audit = audit
+        self._app_version = app_version
 
     def plan(self, request: ExecutionRequest) -> ExecutionPlan:
         with self._session.unit_of_work() as uow:
@@ -209,6 +211,10 @@ class ExecutionService:
             blockers.append("O ATROX está executando com privilégios elevados; execuções são proibidas")
         if not tool.enabled:
             blockers.append("A ferramenta está desativada")
+        if tool.requires_newer_atrox(self._app_version):
+            blockers.append(
+                f"A ferramenta requer ATROX {tool.minimum_atrox_version} ou superior (instalado: {self._app_version})"
+            )
         if tool.entrypoint is None:
             blockers.append("Arquivo de entrada não definido")
         if profile is None:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from atrox import __version__
 from atrox.application.common import AppPaths
 from atrox.application.services import (
     AuditService,
@@ -20,6 +21,7 @@ from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
 from atrox.domain.entities import KdfParameters
 from atrox.domain.services import IsolationPolicy, LockoutPolicy, PasswordPolicy, RiskAssessor, SecretRedactor
+from atrox.domain.value_objects import SemanticVersion
 from atrox.infrastructure.config.toml_settings_store import TomlSettingsStore
 from atrox.infrastructure.filesystem.execution_log_store import FileExecutionLogStore
 from atrox.infrastructure.filesystem.export_store import FileExportStore
@@ -39,6 +41,8 @@ from atrox.infrastructure.security.argon2_key_deriver import Argon2KeyDeriver
 from atrox.infrastructure.security.secure_random import SystemSecureRandom
 from atrox.infrastructure.security.vault_store import JsonVaultStore
 from atrox.infrastructure.virtualization.factory import create_hypervisor_gateway
+
+APP_VERSION = SemanticVersion.parse(__version__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +108,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         redactor=redactor,
         clock=clock,
         audit=audit,
+        app_version=APP_VERSION,
     )
     return Container(
         paths=resolved_paths,
@@ -126,6 +131,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
             risk_assessor=RiskAssessor(),
             clock=clock,
             audit=audit,
+            app_version=APP_VERSION,
         ),
         executions=executions,
         dashboard=DashboardService(session, hypervisor, settings_store, clock),

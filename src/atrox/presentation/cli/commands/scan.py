@@ -4,7 +4,7 @@ import typer
 from rich.progress import Progress, SpinnerColumn, TaskID, TextColumn, TimeElapsedColumn
 
 from atrox.application.common import PausableCancellationSource
-from atrox.domain.entities import PathSkipped, ScanEvent, ScanFailed, ScanProgress, ToolDiscovered
+from atrox.domain.entities import PathSkipped, ScanEvent, ScanFailed, ScanProgress, ScanWarning, ToolDiscovered
 from atrox.presentation.cli.background import run_interruptible
 from atrox.presentation.cli.console import console, print_muted, print_warning
 from atrox.presentation.cli.context import authenticated
@@ -27,6 +27,7 @@ class ScanTracker:
         self.tools = 0
         self.skipped = 0
         self.failures = 0
+        self.warnings = 0
 
     def __call__(self, event: ScanEvent) -> None:
         match event:
@@ -36,6 +37,8 @@ class ScanTracker:
                 self.skipped += 1
             case ScanFailed():
                 self.failures += 1
+            case ScanWarning():
+                self.warnings += 1
             case ScanProgress(directories_visited=directories, files_seen=files):
                 self.directories = directories
                 self.files = files
@@ -44,7 +47,7 @@ class ScanTracker:
     def describe(self) -> str:
         return (
             f"Diretórios {self.directories}  Arquivos {self.files}  Ferramentas {self.tools}  "
-            f"Ignorados {self.skipped}  Falhas {self.failures}"
+            f"Ignorados {self.skipped}  Falhas {self.failures}  Avisos {self.warnings}"
         )
 
 

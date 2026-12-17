@@ -8,14 +8,15 @@ from typing import Protocol
 
 from atrox.application.dto import ScanReport
 from atrox.application.services.audit_service import AuditService
+from atrox.application.services.manifest_resolver import ManifestResolution, ManifestResolver
 from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
 from atrox.domain.entities import (
-    Category,
     DiscoveredTool,
     PathSkipped,
     ScanEvent,
     ScanFailed,
+    ScanWarning,
     Tool,
     ToolDiscovered,
     WatchedDirectory,
@@ -24,8 +25,8 @@ from atrox.domain.entities import (
 from atrox.domain.entities.tool import MAX_NAME_LENGTH
 from atrox.domain.errors import DomainValidationError, DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import Clock, FileScanner, UnitOfWork
-from atrox.domain.services import UNCATEGORIZED_SLUG, RiskAssessor
-from atrox.domain.value_objects import AuditEventType, Language, RiskLevel
+from atrox.domain.services import RiskAssessor
+from atrox.domain.value_objects import AuditEventType, Language, RiskLevel, SemanticVersion, ToolIdentifier
 
 ScanListener = Callable[[ScanEvent], None]
 
@@ -45,6 +46,7 @@ class _ScanCounters:
         self.content_changed = 0
         self.skipped = 0
         self.failures: list[ScanFailed] = []
+        self.warnings: list[ScanWarning] = []
 
 
 class ScanService:
@@ -57,6 +59,7 @@ class ScanService:
         risk_assessor: RiskAssessor,
         clock: Clock,
         audit: AuditService,
+        app_version: SemanticVersion,
     ) -> None:
         self._session = session
         self._scanner = scanner
@@ -64,6 +67,7 @@ class ScanService:
         self._risk = risk_assessor
         self._clock = clock
         self._audit = audit
+        self._app_version = app_version
 
     def directories(self) -> Sequence[WatchedDirectory]:
         with self._session.unit_of_work() as uow:
@@ -104,14 +108,16 @@ class ScanService:
             if control.cancelled:
                 break
             with self._session.unit_of_work() as uow:
-                categories = {category.slug: category for category in uow.categories.list()}
+                resolver = self._resolver(uow)
                 for event in self._scanner.scan(directory.path, options, control):
                     control.wait_if_paused()
                     if self._should_stop(control):
                         break
-                    self._handle_event(uow, event, categories, counters, started_at)
+                    warnings = self._handle_event(uow, event, resolver, counters, started_at)
                     if listener is not None:
                         listener(event)
+                        for warning in warnings:
+                            listener(warning)
                 uow.commit()
         report = ScanReport(
             directories=len(directories),
@@ -124,6 +130,7 @@ class ScanService:
             cancelled=control.cancelled,
             started_at=started_at,
             finished_at=self._clock.now(),
+            warnings=tuple(counters.warnings),
         )
         self._audit.record(
             AuditEventType.SCAN_COMPLETED,
@@ -135,6 +142,7 @@ class ScanService:
                 "updated": str(report.updated),
                 "content_changed": str(report.content_changed),
                 "failures": str(len(report.failures)),
+                "warnings": str(len(report.warnings)),
             },
         )
         return report
@@ -143,41 +151,61 @@ class ScanService:
     def _should_stop(control: ScanControl) -> bool:
         return control.cancelled
 
+    def _resolver(self, uow: UnitOfWork) -> ManifestResolver:
+        return ManifestResolver(
+            categories={category.slug: category for category in uow.categories.list()},
+            profiles={profile.slug: profile for profile in uow.profiles.list()},
+            app_version=self._app_version,
+        )
+
     def _handle_event(
         self,
         uow: UnitOfWork,
         event: ScanEvent,
-        categories: dict[str, Category],
+        resolver: ManifestResolver,
         counters: _ScanCounters,
         scanned_at: datetime,
-    ) -> None:
+    ) -> tuple[ScanWarning, ...]:
         match event:
             case ToolDiscovered(tool=discovered):
                 counters.discovered += 1
                 try:
-                    self._upsert(uow, discovered, categories, counters, scanned_at)
+                    messages = self._upsert(uow, discovered, resolver, counters, scanned_at)
                 except DomainValidationError as error:
                     counters.failures.append(ScanFailed(discovered.source_path, str(error)))
+                    return ()
+                warnings = tuple(ScanWarning(discovered.source_path, message) for message in messages)
+                counters.warnings.extend(warnings)
+                return warnings
             case PathSkipped():
                 counters.skipped += 1
             case ScanFailed():
                 counters.failures.append(event)
             case _:
                 pass
+        return ()
 
     def _upsert(
         self,
         uow: UnitOfWork,
         discovered: DiscoveredTool,
-        categories: dict[str, Category],
+        resolver: ManifestResolver,
         counters: _ScanCounters,
         scanned_at: datetime,
-    ) -> None:
-        category = self._resolve_category(discovered, categories)
+    ) -> tuple[str, ...]:
+        resolution = resolver.resolve(discovered)
+        category = resolution.category
         risk = self._risk.assess(discovered, category.slug if category else None)
         existing = uow.tools.find_by_source(discovered.source_path)
+        warnings = list(resolution.warnings)
+        identifier = self._unique_identifier(uow, resolution.identifier, existing, warnings)
+        resolution = replace(resolution, identifier=identifier)
+        effective_risk = risk if existing is None else existing.risk_level.at_least(risk)
+        conflict = resolver.profile_conflict(resolution.suggested_profile, effective_risk)
+        if conflict is not None:
+            warnings.append(conflict)
         if existing is None:
-            created = uow.tools.add(self._new_tool(discovered, category, risk, scanned_at))
+            created = uow.tools.add(self._new_tool(discovered, resolution, risk, scanned_at))
             counters.created += 1
             self._audit.record(
                 AuditEventType.TOOL_REGISTERED,
@@ -185,7 +213,7 @@ class ScanService:
                 {"tool_id": str(created.id), "path": str(created.source_path)},
                 uow=uow,
             )
-            return
+            return tuple(warnings)
         same_entrypoint = existing.entrypoint is None or existing.entrypoint == discovered.entrypoint
         content_changed = (
             same_entrypoint
@@ -199,8 +227,11 @@ class ScanService:
             language=discovered.language if existing.language is Language.UNKNOWN else existing.language,
             entrypoint=existing.entrypoint or discovered.entrypoint,
             content_hash=refreshed_hash or existing.content_hash,
-            risk_level=existing.risk_level.at_least(risk),
+            risk_level=effective_risk,
             execution_profile_id=None if content_changed else existing.execution_profile_id,
+            manifest_id=identifier,
+            suggested_profile=resolution.suggested_profile,
+            minimum_atrox_version=resolution.minimum_atrox_version,
             last_scanned_at=scanned_at,
             updated_at=scanned_at,
         )
@@ -217,15 +248,32 @@ class ScanService:
                 },
                 uow=uow,
             )
+        return tuple(warnings)
+
+    @staticmethod
+    def _unique_identifier(
+        uow: UnitOfWork,
+        identifier: ToolIdentifier | None,
+        existing: Tool | None,
+        warnings: list[str],
+    ) -> ToolIdentifier | None:
+        if identifier is None:
+            return None
+        owner = uow.tools.find_by_manifest_id(identifier)
+        if owner is None or (existing is not None and owner.id == existing.id):
+            return identifier
+        warnings.append(f"Identificador {identifier} já pertence à ferramenta {owner.name} (ID {owner.id}); ignorado")
+        return None
 
     def _new_tool(
         self,
         discovered: DiscoveredTool,
-        category: Category | None,
+        resolution: ManifestResolution,
         risk: RiskLevel,
         scanned_at: datetime,
     ) -> Tool:
         manifest = discovered.manifest
+        category = resolution.category
         return Tool(
             name=self._display_name(discovered)[:MAX_NAME_LENGTH],
             root_path=discovered.root_path,
@@ -241,24 +289,15 @@ class ScanService:
             updated_at=scanned_at,
             last_scanned_at=scanned_at,
             source_path=discovered.source_path,
+            manifest_id=resolution.identifier,
+            suggested_profile=resolution.suggested_profile,
+            minimum_atrox_version=resolution.minimum_atrox_version,
         )
 
     @staticmethod
     def _display_name(discovered: DiscoveredTool) -> str:
         manifest_name = discovered.manifest.name.strip() if discovered.manifest else ""
         return manifest_name or discovered.name.strip()
-
-    @staticmethod
-    def _resolve_category(discovered: DiscoveredTool, categories: dict[str, Category]) -> Category | None:
-        candidates = (
-            discovered.manifest.category if discovered.manifest else "",
-            discovered.category_hint or "",
-        )
-        for candidate in candidates:
-            slug = candidate.strip().lower()
-            if slug in categories:
-                return categories[slug]
-        return categories.get(UNCATEGORIZED_SLUG)
 
     @staticmethod
     def _safe_tags(raw_tags: tuple[str, ...]) -> frozenset[str]:

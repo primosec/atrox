@@ -47,7 +47,14 @@ class CatalogService:
             category = uow.categories.get(tool.category_id) if tool.category_id is not None else None
             profile = uow.profiles.get(tool.execution_profile_id) if tool.execution_profile_id is not None else None
             executions = tuple(uow.executions.for_tool(tool_id, RECENT_EXECUTIONS_LIMIT))
-            return ToolDetails(tool=tool, category=category, profile=profile, recent_executions=executions)
+            suggested = uow.profiles.get_by_slug(tool.suggested_profile) if tool.suggested_profile else None
+            return ToolDetails(
+                tool=tool,
+                category=category,
+                profile=profile,
+                recent_executions=executions,
+                suggested_profile=suggested,
+            )
 
     def categories(self) -> Sequence[Category]:
         with self._session.unit_of_work() as uow:

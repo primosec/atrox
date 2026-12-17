@@ -1,3 +1,8 @@
+from atrox.domain.services.category_aliases import (
+    CATEGORY_ALIASES,
+    canonical_category_slug,
+    normalize_category_name,
+)
 from atrox.domain.services.defaults import (
     DEFAULT_CATEGORIES,
     DEFAULT_EXECUTION_PROFILES,
@@ -11,6 +16,7 @@ from atrox.domain.services.risk_assessor import RiskAssessor
 from atrox.domain.services.secret_redactor import REDACTED, SecretRedactor
 
 __all__ = [
+    "CATEGORY_ALIASES",
     "DEFAULT_CATEGORIES",
     "DEFAULT_EXECUTION_PROFILES",
     "REDACTED",
@@ -20,5 +26,7 @@ __all__ = [
     "PasswordPolicy",
     "RiskAssessor",
     "SecretRedactor",
+    "canonical_category_slug",
     "ensure_within",
+    "normalize_category_name",
 ]

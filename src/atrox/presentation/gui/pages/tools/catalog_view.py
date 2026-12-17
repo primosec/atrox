@@ -12,7 +12,7 @@ from atrox.presentation.gui.models.tool_columns import TOOL_COLUMNS
 from atrox.presentation.gui.pages.tools.catalog_loader import load_catalog
 from atrox.presentation.gui.pages.tools.details_panel import ToolDetailsPanel
 from atrox.presentation.gui.pages.tools.filter_bar import ToolFilterBar
-from atrox.presentation.gui.pages.tools.tool_actions import ToolActions
+from atrox.presentation.gui.pages.tools.tool_actions import ToolActions, awaits_approval
 from atrox.presentation.gui.presenters.tool_rows import CatalogSnapshot, ToolRow
 from atrox.presentation.gui.widgets.record_table import RecordTable
 from atrox.presentation.gui.widgets.style import ButtonVariant, make_button, scrollable
@@ -48,6 +48,7 @@ class ToolCatalogView(QWidget):
         self._edit = make_button("Editar metadados", self._edit_selected)
         self._favorite = make_button("Favoritar", self._toggle_favorite)
         self._profile = make_button("Perfil de execução", self._assign_profile)
+        self._approve = make_button("Revisar e aprovar", self._approve_suggested)
         self._remove = make_button("Remover", self._remove_selected, variant=ButtonVariant.DANGER)
         self._filter_bar.changed.connect(self._apply_filter)
         self._table.selection_changed.connect(self._on_selection_changed)
@@ -97,7 +98,7 @@ class ToolCatalogView(QWidget):
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
         actions = QHBoxLayout()
-        for button in (self._run, self._edit, self._favorite, self._profile):
+        for button in (self._run, self._edit, self._favorite, self._profile, self._approve):
             actions.addWidget(button)
         actions.addStretch(1)
         actions.addWidget(self._remove)
@@ -120,6 +121,8 @@ class ToolCatalogView(QWidget):
         row = self._table.selected_record()
         for button in (self._run, self._edit, self._favorite, self._profile, self._remove):
             button.setEnabled(row is not None)
+        profiles = self._snapshot.profiles if self._snapshot else ()
+        self._approve.setVisible(row is not None and awaits_approval(row.tool, profiles))
         if row is None:
             self._details.show_empty()
             return
@@ -154,6 +157,11 @@ class ToolCatalogView(QWidget):
         row = self._table.selected_record()
         if row is not None and self._snapshot is not None:
             self._actions.assign_profile(row.tool, self._snapshot.profiles)
+
+    def _approve_suggested(self) -> None:
+        row = self._table.selected_record()
+        if row is not None and self._snapshot is not None:
+            self._actions.approve_suggested(row.tool, self._snapshot.profiles)
 
     def _remove_selected(self) -> None:
         row = self._table.selected_record()

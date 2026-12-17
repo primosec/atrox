@@ -22,6 +22,7 @@ class SkipReason(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class ToolManifest:
+    tool_id: str = ""
     name: str = ""
     description: str = ""
     version: str = ""
@@ -31,6 +32,8 @@ class ToolManifest:
     tags: tuple[str, ...] = ()
     profile: str = ""
     requires_confirmation: bool = True
+    minimum_atrox_version: str = ""
+    warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,4 +86,10 @@ class ScanFailed:
     message: str
 
 
-ScanEvent = ToolDiscovered | PathSkipped | ScanProgress | ScanFailed
+@dataclass(frozen=True, slots=True)
+class ScanWarning:
+    path: Path
+    message: str
+
+
+ScanEvent = ToolDiscovered | PathSkipped | ScanProgress | ScanFailed | ScanWarning

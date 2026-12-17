@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from atrox.domain.entities import PathSkipped, ScanFailed, ScanProgress, SkipReason, ToolDiscovered
+from atrox.domain.entities import PathSkipped, ScanFailed, ScanProgress, SkipReason, ToolDiscovered, ToolManifest
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import make_discovered
 from tests.unit.presentation.cli.cli_support import CliHarness
@@ -71,3 +71,18 @@ def test_reports_create_from_multiline_prompt(authenticated_harness: CliHarness)
     assert result.exit_code == ExitCode.SUCCESS
     assert "Relatório criado" in result.output
     assert authenticated_harness.graph.reports.recent()[0].scope == "lab"
+
+
+def test_scan_prints_manifest_warnings(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    root = tmp_path / "ferramentas"
+    authenticated_harness.graph.scanner.add_directory(root)
+    manifest = ToolManifest(category="malware-research")
+    authenticated_harness.graph.infra.file_scanner.script(
+        root, ToolDiscovered(make_discovered(root / "scripts" / "hash", category_hint="scripts", manifest=manifest))
+    )
+
+    result = authenticated_harness.invoke(["scan"])
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert "Avisos do manifesto" in result.output
+    assert "interpretada como malware" in result.output

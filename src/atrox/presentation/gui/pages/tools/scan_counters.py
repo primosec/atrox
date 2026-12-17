@@ -3,11 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TypeGuard
 
-from atrox.domain.entities import PathSkipped, ScanEvent, ScanFailed, ScanProgress, ToolDiscovered
+from atrox.domain.entities import PathSkipped, ScanEvent, ScanFailed, ScanProgress, ScanWarning, ToolDiscovered
 
 
 def is_scan_event(payload: object) -> TypeGuard[ScanEvent]:
-    return isinstance(payload, (ToolDiscovered, PathSkipped, ScanProgress, ScanFailed))
+    return isinstance(payload, (ToolDiscovered, PathSkipped, ScanProgress, ScanFailed, ScanWarning))
 
 
 @dataclass(slots=True)
@@ -17,6 +17,7 @@ class ScanCounters:
     discovered: int = 0
     skipped: int = 0
     failures: int = 0
+    warnings: int = 0
 
     def register(self, event: ScanEvent) -> None:
         match event:
@@ -29,6 +30,8 @@ class ScanCounters:
                 self.skipped += 1
             case ScanFailed():
                 self.failures += 1
+            case ScanWarning():
+                self.warnings += 1
 
     def rows(self) -> list[tuple[str, int]]:
         return [
@@ -37,4 +40,5 @@ class ScanCounters:
             ("Ferramentas encontradas", self.discovered),
             ("Itens ignorados", self.skipped),
             ("Falhas", self.failures),
+            ("Avisos", self.warnings),
         ]

@@ -60,6 +60,9 @@ def tool_details_view(details: ToolDetails) -> RenderableType:
             ("Versão", plain(tool.version)),
             ("Risco estimado", risk_text(tool.risk_level)),
             ("Perfil de execução", plain(details.profile.slug if details.profile else NO_PROFILE)),
+            ("Perfil sugerido", suggested_profile_text(details)),
+            ("Identificador", plain(str(tool.manifest_id) if tool.manifest_id else None)),
+            ("ATROX mínimo", plain(str(tool.minimum_atrox_version) if tool.minimum_atrox_version else None)),
             ("Diretório raiz", path_text(tool.root_path)),
             ("Origem catalogada", path_text(tool.source_path)),
             ("Arquivo de entrada", path_text(tool.entrypoint_path)),
@@ -78,6 +81,18 @@ def tool_details_view(details: ToolDetails) -> RenderableType:
         return Group(panel, Text("Nenhuma execução registrada para esta ferramenta.", style="muted"))
     profiles = {details.profile.id: details.profile} if details.profile and details.profile.id else {}
     return Group(panel, executions_table(details.recent_executions, {tool.id or 0: tool.name}, profiles))
+
+
+def suggested_profile_text(details: ToolDetails) -> Text:
+    suggested = details.suggested_profile
+    if suggested is None:
+        return plain(None)
+    if details.profile is not None and details.profile.id == suggested.id:
+        return Text(f"{suggested.slug} (aprovado)", style="success")
+    return Text(
+        f"{suggested.slug} (sugestão do manifesto, não aprovada: atrox tools approve {details.tool.id})",
+        style="warning",
+    )
 
 
 def profiles_table(profiles: Sequence[ExecutionProfile]) -> Table:

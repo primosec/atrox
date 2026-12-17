@@ -224,3 +224,18 @@ def test_remove_deletes_tool_and_audits(app: ServiceGraph, configured_tool: Tool
 def test_remove_unknown_tool_raises(app: ServiceGraph) -> None:
     with pytest.raises(EntityNotFoundError):
         app.catalog.remove(42)
+
+
+def test_details_resolve_suggested_profile_without_assigning_it(app: ServiceGraph, tools_root: Path) -> None:
+    tool = app.add_tool(make_tool(tools_root, suggested_profile="host-safe"))
+
+    details = app.catalog.details(tool.id or 0)
+
+    assert details.suggested_profile == app.profile("host-safe")
+    assert details.profile is None
+
+
+def test_details_ignore_suggested_profile_that_no_longer_exists(app: ServiceGraph, tools_root: Path) -> None:
+    tool = app.add_tool(make_tool(tools_root, suggested_profile="removido"))
+
+    assert app.catalog.details(tool.id or 0).suggested_profile is None

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from atrox.domain.value_objects import RiskLevel
+from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import content_hash, make_tool
 from tests.unit.presentation.cli.cli_support import CliHarness
@@ -120,3 +120,54 @@ def test_profiles_list_marks_isolated_profiles_in_development(authenticated_harn
     assert "host-safe" in result.output
     assert "Em desenvolvimento" in result.output
     assert "Sem execução" in result.output
+
+
+def test_tools_show_displays_manifest_suggestion_as_not_approved(
+    authenticated_harness: CliHarness, tmp_path: Path
+) -> None:
+    tool = authenticated_harness.graph.add_tool(
+        make_tool(
+            tmp_path / "hash",
+            manifest_id=ToolIdentifier("forensics.hash_identifier"),
+            suggested_profile="host-safe",
+            minimum_atrox_version=SemanticVersion(0, 1, 0),
+        )
+    )
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert "forensics.hash_identifier" in result.output
+    assert "0.1.0" in result.output
+    assert f"host-safe (sugestão do manifesto, não aprovada: atrox tools approve {tool.id})" in result.output
+
+
+def test_tools_approve_applies_suggested_profile_after_confirmation(
+    authenticated_harness: CliHarness, tmp_path: Path
+) -> None:
+    graph = authenticated_harness.graph
+    tool = graph.add_tool(make_tool(tmp_path / "hash", suggested_profile="host-safe"))
+    graph.infra.file_hasher.set(tmp_path / "hash" / "main.py", content_hash("reviewed"))
+
+    declined = authenticated_harness.invoke(["tools", "approve", str(tool.id)], input_text="n\n")
+    assert declined.exit_code == ExitCode.DECLINED
+    assert "O manifesto não é confiável" in declined.output
+    assert graph.stored_tool(tool.id or 0).execution_profile_id is None
+
+    accepted = authenticated_harness.invoke(["tools", "approve", str(tool.id)], input_text="s\n")
+    stored = graph.stored_tool(tool.id or 0)
+    assert accepted.exit_code == ExitCode.SUCCESS
+    assert stored.execution_profile_id == graph.profile("host-safe").id
+    assert stored.content_hash == content_hash("reviewed")
+
+    shown = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+    assert "host-safe (aprovado)" in shown.output
+
+
+def test_tools_approve_without_suggestion_is_invalid_input(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    tool = authenticated_harness.graph.add_tool(make_tool(tmp_path / "web"))
+
+    result = authenticated_harness.invoke(["tools", "approve", str(tool.id)])
+
+    assert result.exit_code == ExitCode.INVALID_INPUT
+    assert "não sugere um perfil válido" in result.output

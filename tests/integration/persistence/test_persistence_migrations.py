@@ -102,3 +102,26 @@ def test_foreign_keys_are_enforced_per_connection(database_path: Path) -> None:
 
     assert enabled == {"foreign_keys": 1}
     assert journal == {"journal_mode": "wal"}
+
+
+def test_upgrade_from_first_schema_keeps_tools_and_adds_manifest_columns(database_path: Path) -> None:
+    database_path.parent.mkdir(parents=True)
+    with closing(open_connection(database_path, None)) as connection:
+        for statement in MIGRATIONS[0].statements:
+            connection.execute(statement)
+        connection.execute("PRAGMA user_version = 1")
+        connection.execute(
+            "INSERT INTO tools (name, root_path, source_path, language, risk_level) "
+            "VALUES ('legado', '/opt/tools/legado', '/opt/tools/legado', 'python', 'low')"
+        )
+        connection.commit()
+
+    database = SqliteDatabaseGateway(database_path).open(None)
+    with database.unit_of_work() as uow:
+        legacy = uow.tools.list_all()
+    version = database.info().schema_version
+    database.close()
+
+    assert version == LATEST_SCHEMA_VERSION
+    assert [tool.name for tool in legacy] == ["legado"]
+    assert (legacy[0].manifest_id, legacy[0].suggested_profile, legacy[0].minimum_atrox_version) == (None, "", None)

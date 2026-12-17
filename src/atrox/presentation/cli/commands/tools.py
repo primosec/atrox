@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING, Annotated
 import typer
 
 from atrox.application.dto import ManualToolRegistration, ToolUpdate
-from atrox.domain.entities import Tool
+from atrox.domain.entities import ExecutionProfile, Tool
+from atrox.domain.errors import DomainValidationError
 from atrox.domain.ports import ToolQuery
 from atrox.domain.value_objects import Language, RiskLevel
 from atrox.presentation.cli.commands.lookups import (
@@ -140,10 +141,36 @@ def assign_profile(
     profile = profile_for(container, profile_slug)
     if profile.runs_on_host and not _confirm_host_profile(container, tool_id):
         raise typer.Exit(report(CANCELLED))
-    stored = container.catalog.assign_profile(tool_id, profile.id)
-    print_success(f"Perfil {profile.slug} associado a {stored.name}")
-    if profile.permits_execution and not profile.runs_on_host:
-        print_warning("Execução neste perfil isolado está em desenvolvimento e permanecerá bloqueada.")
+    _store_profile(container, tool_id, profile)
+
+
+@group.command(
+    "approve",
+    help="Revisa e aprova o perfil sugerido pelo manifesto. O hash do arquivo de entrada é fixado.",
+)
+def approve_suggested_profile(
+    ctx: typer.Context,
+    tool_id: Annotated[int, typer.Argument(help="ID da ferramenta.")],
+) -> None:
+    container = authenticated(ctx)
+    details = container.catalog.details(tool_id)
+    suggested = details.suggested_profile
+    if suggested is None:
+        raise DomainValidationError(
+            "O manifesto desta ferramenta não sugere um perfil válido; use 'atrox tools profile' para escolher um"
+        )
+    print_warning(
+        f"O manifesto de '{details.tool.name}' sugere o perfil {suggested.slug}. O manifesto não é confiável: "
+        "aprove somente depois de revisar o código da ferramenta."
+    )
+    approved = (
+        _confirm_host_profile(container, tool_id)
+        if suggested.runs_on_host
+        else confirm(f"Aprovar o perfil {suggested.slug}?")
+    )
+    if not approved:
+        raise typer.Exit(report(CANCELLED))
+    _store_profile(container, tool_id, suggested)
 
 
 @group.command("add", help="Cadastra uma ferramenta manualmente, sem executar nada.")
@@ -208,6 +235,13 @@ def _current_state(tool: Tool) -> ToolUpdate:
         tags=tuple(sorted(tool.tags)),
         enabled=tool.enabled,
     )
+
+
+def _store_profile(container: Container, tool_id: int, profile: ExecutionProfile) -> None:
+    stored = container.catalog.assign_profile(tool_id, profile.id)
+    print_success(f"Perfil {profile.slug} associado a {stored.name}")
+    if profile.permits_execution and not profile.runs_on_host:
+        print_warning("Execução neste perfil isolado está em desenvolvimento e permanecerá bloqueada.")
 
 
 def _confirm_host_profile(container: Container, tool_id: int) -> bool:

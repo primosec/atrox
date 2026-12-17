@@ -11,6 +11,10 @@ from atrox.presentation.gui.presenters.formatting import format_bytes
 from atrox.presentation.gui.theme import Level
 from atrox.presentation.gui.widgets.banner import Banner
 
+SUGGESTION_NOTICE = (
+    "O perfil {slug} foi sugerido pelo manifesto da ferramenta. O manifesto não é confiável: "
+    "aprove somente depois de revisar o código."
+)
 REVIEW_NOTICE = (
     "Associar um perfil que permite execução é uma decisão de revisão. Confirme que você leu o código, "
     "entende o comportamento da ferramenta e tem autorização para usá-la."
@@ -18,9 +22,17 @@ REVIEW_NOTICE = (
 
 
 class ProfilePickerDialog(QDialog):
-    def __init__(self, tool: Tool, profiles: Sequence[ExecutionProfile], parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        tool: Tool,
+        profiles: Sequence[ExecutionProfile],
+        parent: QWidget | None = None,
+        *,
+        suggested: ExecutionProfile | None = None,
+    ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(f"Perfil de execução: {tool.name}")
+        title = "Revisar e aprovar" if suggested is not None else "Perfil de execução"
+        self.setWindowTitle(f"{title}: {tool.name}")
         self.setMinimumWidth(520)
         self._profiles = {profile.id: profile for profile in profiles if profile.id is not None}
         self._combo = QComboBox()
@@ -29,7 +41,7 @@ class ProfilePickerDialog(QDialog):
             [(f"{profile.name} ({profile.slug})", profile.id) for profile in self._profiles.values()],
             none_label="Nenhum perfil",
         )
-        select_data(self._combo, tool.execution_profile_id)
+        select_data(self._combo, suggested.id if suggested is not None else tool.execution_profile_id)
         self._description = QLabel()
         self._description.setWordWrap(True)
         self._description.setProperty("role", "secondary")
@@ -41,6 +53,8 @@ class ProfilePickerDialog(QDialog):
         self._reviewed.toggled.connect(self._update_state)
         layout = QVBoxLayout(self)
         layout.setSpacing(12)
+        if suggested is not None:
+            layout.addWidget(Banner(SUGGESTION_NOTICE.format(slug=suggested.slug), Level.ACCENT))
         layout.addWidget(Banner(REVIEW_NOTICE, Level.WARNING))
         for widget in (self._combo, self._description, self._reviewed, buttons):
             layout.addWidget(widget)

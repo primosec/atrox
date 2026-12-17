@@ -46,6 +46,7 @@ def scan_report_view(report: ScanReport) -> RenderableType:
         ),
         ("Itens ignorados", Text(str(report.skipped), style="muted")),
         ("Falhas", Text(str(len(report.failures)), style="critical" if report.failures else "")),
+        ("Avisos do manifesto", Text(str(len(report.warnings)), style="warning" if report.warnings else "")),
         ("Início", Text(format_datetime(report.started_at))),
         ("Duração", Text(format_duration(duration))),
     ]
@@ -62,4 +63,9 @@ def scan_report_view(report: ScanReport) -> RenderableType:
         for failure in report.failures:
             failures.add_row(path_text(failure.path), plain(failure.message, style="critical"))
         sections.extend([Text(""), failures])
+    if report.warnings:
+        warnings = build_table("Caminho", "Aviso", title="Avisos do manifesto")
+        for warning in report.warnings:
+            warnings.add_row(path_text(warning.path), plain(warning.message, style="warning"))
+        sections.extend([Text(""), warnings])
     return titled_panel(Group(*sections), "Relatório da varredura")

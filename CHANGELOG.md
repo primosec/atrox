@@ -18,6 +18,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Diretórios monitorados e scanner sem execução, com detecção de ciclos, exclusões configuráveis, pausa e
   cancelamento.
 - Catálogo de ferramentas com busca, filtros, tags, favoritos, edição manual e manifesto `atrox-tool.toml`.
+- Manifesto v1: `tool.id` único no catálogo, `[compatibility] minimum_atrox_version` com bloqueio de execução,
+  sinônimos de categoria, perfil sugerido exibido como não aprovado, `atrox tools approve` e botão "Revisar e
+  aprovar", avisos do manifesto na varredura (CLI e aplicativo) e migração de esquema 2.
 - Perfis de execução, plano de execução revisável, execução controlada com ambiente mínimo, timeout, limite de
   saída e verificação de hash.
 - Histórico de execuções, logs por execução e trilha de auditoria com redação de segredos.

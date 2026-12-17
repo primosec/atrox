@@ -4,6 +4,8 @@ from atrox.domain.value_objects.execution import ExecutionStatus, IsolationLevel
 from atrox.domain.value_objects.language import Language
 from atrox.domain.value_objects.libvirt_uri import validate_connection_uri
 from atrox.domain.value_objects.risk import RiskLevel
+from atrox.domain.value_objects.tool_identifier import ToolIdentifier
+from atrox.domain.value_objects.version import SemanticVersion
 from atrox.domain.value_objects.virtualization import (
     DatabaseEncryption,
     FindingSeverity,
@@ -25,5 +27,7 @@ __all__ = [
     "NetworkAttachmentKind",
     "OutputStream",
     "RiskLevel",
+    "SemanticVersion",
+    "ToolIdentifier",
     "validate_connection_uri",
 ]

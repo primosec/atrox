@@ -12,7 +12,14 @@ from atrox.domain.entities import ExecutionProfile, Tool
 from atrox.domain.errors import ConfirmationRequiredError, EntityNotFoundError, ExecutionBlockedError
 from atrox.domain.ports import CommandSpec, LaunchTarget
 from atrox.domain.services import REDACTED
-from atrox.domain.value_objects import AuditEventType, ExecutionStatus, Language, OutputStream, RiskLevel
+from atrox.domain.value_objects import (
+    AuditEventType,
+    ExecutionStatus,
+    Language,
+    OutputStream,
+    RiskLevel,
+    SemanticVersion,
+)
 from tests.fakes import RecordingSink, ServiceGraph, content_hash, make_tool
 
 ENTRY_HASH = content_hash("main.py v1")
@@ -433,3 +440,15 @@ def test_history_returns_newest_first(app: ServiceGraph, tool: Tool, sink: Recor
 
     assert app.executions.history(limit=1) == (second,)
     assert app.executions.history() == (second, first)
+
+
+def test_plan_blocks_tool_that_requires_newer_atrox(app: ServiceGraph, tool: Tool) -> None:
+    newer = _replace_tool(app, tool, minimum_atrox_version=SemanticVersion(9, 0, 0))
+
+    _assert_blocked(app, newer, "requer ATROX 9.0.0 ou superior (instalado: 0.1.0)")
+
+
+def test_plan_accepts_tool_whose_minimum_version_is_installed(app: ServiceGraph, tool: Tool) -> None:
+    compatible = _replace_tool(app, tool, minimum_atrox_version=SemanticVersion(0, 1, 0))
+
+    assert app.executions.plan(_request(compatible)).can_execute

@@ -15,6 +15,18 @@ MAX_TEXT_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 4_000
 MAX_TAGS = 32
 MAX_TAG_LENGTH = 40
+MAX_WARNINGS = 20
+MAX_LABEL_LENGTH = 40
+
+TOOL_SECTION = "tool"
+EXECUTION_SECTION = "execution"
+COMPATIBILITY_SECTION = "compatibility"
+PLANNED_SECTIONS = frozenset({"parameters", "output"})
+KNOWN_KEYS: Mapping[str, frozenset[str]] = {
+    TOOL_SECTION: frozenset({"id", "name", "version", "description", "category", "language", "entrypoint", "tags"}),
+    EXECUTION_SECTION: frozenset({"profile", "requires_confirmation"}),
+    COMPATIBILITY_SECTION: frozenset({"minimum_atrox_version"}),
+}
 
 
 class InvalidManifestError(ValueError):
@@ -27,6 +39,10 @@ class _Table:
         if not isinstance(value, dict):
             raise InvalidManifestError(key)
         self._values: dict[str, Any] = value
+
+    @property
+    def keys(self) -> frozenset[str]:
+        return frozenset(self._values)
 
     def text(self, key: str, max_length: int = MAX_TEXT_LENGTH) -> str:
         value = self._values.get(key, "")
@@ -61,9 +77,12 @@ class ManifestReader:
         if content is None:
             raise InvalidManifestError("size")
         document = tomllib.loads(content.decode("utf-8"))
-        tool = _Table(document, "tool")
-        execution = _Table(document, "execution")
+        tables = {section: _Table(document, section) for section in KNOWN_KEYS}
+        tool = tables[TOOL_SECTION]
+        execution = tables[EXECUTION_SECTION]
+        requires_confirmation = execution.flag("requires_confirmation", default=True)
         return ToolManifest(
+            tool_id=tool.text("id"),
             name=tool.text("name"),
             description=tool.text("description", MAX_DESCRIPTION_LENGTH),
             version=tool.text("version"),
@@ -72,7 +91,9 @@ class ManifestReader:
             entrypoint=self._validated_entrypoint(tool.text("entrypoint"), manifest_path.parent),
             tags=tool.text_list("tags"),
             profile=execution.text("profile"),
-            requires_confirmation=execution.flag("requires_confirmation", default=True),
+            requires_confirmation=requires_confirmation,
+            minimum_atrox_version=tables[COMPATIBILITY_SECTION].text("minimum_atrox_version"),
+            warnings=_structure_warnings(document, tables, requires_confirmation),
         )
 
     @staticmethod
@@ -83,6 +104,31 @@ class ManifestReader:
             raise InvalidManifestError("entrypoint")
         ensure_within(tool_directory / entrypoint, tool_directory)
         return PureWindowsPath(entrypoint).as_posix()
+
+
+def _structure_warnings(
+    document: Mapping[str, Any], tables: Mapping[str, _Table], requires_confirmation: bool
+) -> tuple[str, ...]:
+    warnings = [
+        f"Seção [{_label(section)}] desconhecida no manifesto; ignorada"
+        for section in sorted(document)
+        if section not in KNOWN_KEYS and section not in PLANNED_SECTIONS
+    ]
+    for section, table in tables.items():
+        warnings.extend(
+            f"Campo {section}.{_label(key)} desconhecido no manifesto; ignorado"
+            for key in sorted(table.keys - KNOWN_KEYS[section])
+        )
+    if not requires_confirmation:
+        warnings.append("execution.requires_confirmation = false é ignorado; a confirmação é sempre obrigatória")
+    return tuple(warnings[:MAX_WARNINGS])
+
+
+def _label(raw: str) -> str:
+    printable = "".join(character if character.isprintable() else "?" for character in raw)
+    if len(printable) > MAX_LABEL_LENGTH:
+        return printable[: MAX_LABEL_LENGTH - 3] + "..."
+    return printable
 
 
 def is_safe_relative_path(value: str) -> bool:

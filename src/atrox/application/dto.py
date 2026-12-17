@@ -11,6 +11,7 @@ from atrox.domain.entities import (
     ExecutionRecord,
     ReportReference,
     ScanFailed,
+    ScanWarning,
     Tool,
 )
 from atrox.domain.ports import CommandSpec, DatabaseInfo
@@ -48,6 +49,7 @@ class ToolDetails:
     category: Category | None
     profile: ExecutionProfile | None
     recent_executions: tuple[ExecutionRecord, ...]
+    suggested_profile: ExecutionProfile | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +64,7 @@ class ScanReport:
     cancelled: bool
     started_at: datetime
     finished_at: datetime
+    warnings: tuple[ScanWarning, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

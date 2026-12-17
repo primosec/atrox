@@ -43,6 +43,17 @@ class ToolActions(QObject):
         profile_id = dialog.selected_profile_id()
         self._mutate(lambda: self._context.container.catalog.assign_profile(tool_id, profile_id))
 
+    def approve_suggested(self, tool: Tool, profiles: Sequence[ExecutionProfile]) -> None:
+        suggested = suggested_profile(tool, profiles)
+        if suggested is None:
+            return
+        dialog = ProfilePickerDialog(tool, profiles, self._owner, suggested=suggested)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        tool_id = tool.id or 0
+        profile_id = dialog.selected_profile_id()
+        self._mutate(lambda: self._context.container.catalog.assign_profile(tool_id, profile_id))
+
     def remove(self, tool: Tool) -> None:
         confirmed = ask_confirmation(
             self._owner,
@@ -74,3 +85,14 @@ class ToolActions(QObject):
 
     def _mutate(self, job: Callable[[], object]) -> None:
         self._context.tasks.run(job, on_success=lambda _: self.changed.emit())
+
+
+def suggested_profile(tool: Tool, profiles: Sequence[ExecutionProfile]) -> ExecutionProfile | None:
+    if not tool.suggested_profile:
+        return None
+    return next((profile for profile in profiles if profile.slug == tool.suggested_profile), None)
+
+
+def awaits_approval(tool: Tool, profiles: Sequence[ExecutionProfile]) -> bool:
+    suggested = suggested_profile(tool, profiles)
+    return suggested is not None and suggested.id != tool.execution_profile_id

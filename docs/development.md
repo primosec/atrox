@@ -73,18 +73,21 @@ tests/
 
 ## 5. Como adicionar uma migração
 
-As migrações ficam em `src/atrox/infrastructure/persistence/migrations/` e usam `PRAGMA user_version`.
+As migrações ficam em `src/atrox/infrastructure/persistence/migrations/` e usam `PRAGMA user_version`. A versão
+atual do esquema é 2: `m0001_initial.py` cria o esquema e `m0002_tool_manifest.py` adiciona os campos do
+manifesto v1 (`manifest_id` com índice único parcial, `suggested_profile` e `minimum_atrox_version`). Use esta
+última como referência.
 
 1. Crie `mNNNN_descricao.py` com o próximo número, definindo `VERSION` e `STATEMENTS`:
 
    ```python
    from __future__ import annotations
 
-   VERSION = 2
+   VERSION = 3
 
    STATEMENTS: tuple[str, ...] = (
-       "ALTER TABLE tools ADD COLUMN notes TEXT NOT NULL DEFAULT ''",
-       "CREATE INDEX idx_tools_updated_at ON tools (updated_at)",
+       "ALTER TABLE tools ADD COLUMN reviewed_at TEXT",
+       "CREATE INDEX idx_tools_reviewed_at ON tools (reviewed_at)",
    )
    ```
 
