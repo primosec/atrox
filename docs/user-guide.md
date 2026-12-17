@@ -50,7 +50,9 @@ Escolha uma pasta raiz de ferramentas separada do código do ATROX, por exemplo:
 └── Scripts/
 ```
 
-O primeiro nível abaixo da raiz é usado como sugestão de categoria.
+O primeiro nível abaixo da raiz é a categoria, a menos que o manifesto declare uma categoria válida. Não aninhe
+categorias e não monitore a própria pasta de categoria. O padrão completo está em
+[tool-standard.md](tool-standard.md).
 
 ```bash
 atrox dirs add ~/CyberSec
@@ -106,8 +108,14 @@ profile = "vm-lab"
 requires_confirmation = true
 ```
 
-O manifesto é apenas declarativo. Ele nunca autoriza execução nem associa perfil automaticamente: o perfil
-sugerido aparece como informação e a associação continua sendo uma decisão revisada por você.
+O manifesto é apenas declarativo. Ele nunca autoriza execução nem associa perfil automaticamente. Na versão 0.1.0
+o campo `execution.profile` é lido, mas ainda não é exibido; `requires_confirmation` é ignorado, porque a
+confirmação é sempre obrigatória. Associar o perfil é uma decisão revisada por você, e é nesse momento que o hash
+do arquivo de entrada é fixado.
+
+Somente as seções `[tool]` e `[execution]` são lidas. Seções e campos com outros nomes são ignorados sem aviso.
+Campos, limites, categorias válidas, regras de risco e extensões planejadas estão em
+[tool-standard.md](tool-standard.md).
 
 ## 5. Perfis de execução
 

@@ -245,6 +245,7 @@ projeto. Detalhes em [docs/installation.md](docs/installation.md#remoção).
 | --- | --- |
 | [docs/installation.md](docs/installation.md) | Instalação, binários, atalhos, remoção e solução de problemas |
 | [docs/user-guide.md](docs/user-guide.md) | Uso do aplicativo e da CLI |
+| [docs/tool-standard.md](docs/tool-standard.md) | Padrão de ferramentas: estrutura, manifesto, categorias, risco e requisitos do script |
 | [docs/architecture.md](docs/architecture.md) | Camadas, regra de dependência, fluxos e modelo de threads |
 | [docs/threat-model.md](docs/threat-model.md) | Ativos, atores, fronteiras de confiança, STRIDE e riscos residuais |
 | [docs/development.md](docs/development.md) | Padrões de código, testes, migrações e extensões |

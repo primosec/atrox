@@ -1,0 +1,208 @@
+# Padrão de ferramentas do ATROX
+
+Este documento define como organizar e descrever uma ferramenta para que o ATROX a reconheça, classifique e
+execute corretamente. Ele distingue o que **funciona na versão 0.1.0** do que está **planejado** e ainda não é
+lido pelo ATROX.
+
+## 1. Estrutura de diretórios
+
+Monitore uma única pasta raiz. O **primeiro nível abaixo da raiz é a categoria**. Cada ferramenta fica em sua
+própria pasta dentro da categoria.
+
+```text
+~/CyberSec/                      pasta monitorada (atrox dirs add ~/CyberSec)
+├── Forensics/                   categoria forensics
+│   └── hash_identifier/         uma ferramenta
+│       ├── atrox-tool.toml      manifesto (obrigatório pelo padrão)
+│       ├── main.py              arquivo de entrada
+│       ├── README.md            documentação de uso
+│       ├── requirements.txt     dependências (o ATROX não instala, ver seção 7)
+│       └── tests/
+│           └── test_main.py     testes da ferramenta (o ATROX nunca executa)
+├── Recon/
+├── Pentest/
+├── Exploitation/
+├── Network/
+├── Malware/
+├── Scripts/
+└── Reports/
+```
+
+Regras:
+
+- O nome da pasta de categoria é comparado sem diferenciar maiúsculas: `Forensics` vira `forensics`.
+- Uma pasta com `atrox-tool.toml` é sempre tratada como **uma única ferramenta**. O scanner não desce dentro dela
+  procurando outras ferramentas, então `tests/`, `docs/` e módulos internos não poluem o catálogo.
+- Não aninhe categorias. Em `Scripts/malware/hash_identifier/`, a categoria detectada é `scripts`, não `malware`.
+- A pasta monitorada não deve ser a própria categoria. Se você monitora `~/CyberSec/Scripts`, o primeiro nível
+  passa a ser `malware/`, e a classificação muda (ver seção 3).
+- Não coloque o código do ATROX, amostras de malware ou dados sensíveis dentro da pasta de ferramentas.
+
+## 2. Categorias válidas
+
+| Pasta ou `category` | Uso | Risco base |
+| --- | --- | --- |
+| `exploitation` | Exploração em ambiente autorizado | alto |
+| `malware` | Código malicioso, amostras, ferramentas que executam ou manipulam amostras | **crítico** |
+| `pentest` | Auditoria e testes de intrusão autorizados | médio |
+| `recon` | Reconhecimento e coleta de informações | médio |
+| `network` | Ferramentas de rede | médio |
+| `forensics` | Análise estática, hashes, evidências | baixo |
+| `scripts` | Utilitários gerais | baixo |
+| `reports` | Modelos e geradores de relatório | baixo |
+
+Qualquer outro valor (por exemplo `malware-research`) **não é reconhecido**. O ATROX então usa a pasta de
+primeiro nível como categoria e, se ela também não for válida, classifica como "Sem categoria" (risco médio para
+código executável).
+
+## 3. Risco e onde cada ferramenta pode rodar
+
+O risco é estimado pela categoria e pelo tipo de arquivo:
+
+- Binários (ELF, PE) são no mínimo risco alto.
+- Código executável sem categoria reconhecida é risco médio.
+- O risco nunca diminui numa reindexação: se você editar o risco para baixo, a próxima varredura o eleva de volta
+  ao mínimo da categoria.
+- **Risco crítico nunca executa no host.** Toda ferramenta da categoria `malware` só poderá rodar em VM
+  descartável, que ainda está em desenvolvimento.
+
+Consequência prática: classifique pela **ação da ferramenta**, não pelo assunto. Um identificador de hashes que
+apenas lê arquivos é `forensics`, mesmo que seja usado em pesquisa de malware. Se ele ficar em `malware`, será
+risco crítico e nunca poderá ser executado no host.
+
+## 4. Manifesto `atrox-tool.toml` (suportado na versão 0.1.0)
+
+```toml
+[tool]
+name = "Hash Identifier"
+version = "1.0.0"
+description = "Calcula hashes e verifica a integridade de arquivos"
+category = "forensics"
+language = "python"
+entrypoint = "main.py"
+tags = ["hash", "integridade", "forense"]
+
+[execution]
+profile = "host-safe"
+requires_confirmation = true
+```
+
+| Campo | Tipo e limite | Efeito na versão 0.1.0 |
+| --- | --- | --- |
+| `tool.name` | texto, até 200 caracteres | Nome exibido no catálogo. Sem ele, usa o nome da pasta. |
+| `tool.version` | texto, até 200 caracteres | Exibido nos detalhes. |
+| `tool.description` | texto, até 4000 caracteres | Exibido nos detalhes. |
+| `tool.category` | uma categoria da seção 2 | Tem prioridade sobre a pasta de primeiro nível. |
+| `tool.language` | texto | Usado só quando a linguagem do arquivo de entrada não é identificada. A detecção pelo arquivo tem prioridade. |
+| `tool.entrypoint` | caminho relativo dentro da pasta, sem `..` | Define o arquivo executado e o arquivo cujo hash é fixado. |
+| `tool.tags` | lista com até 32 itens de até 40 caracteres: minúsculas, dígitos, `.`, `_`, `-` | Tag com caractere inválido é descartada. Mais de 32 itens ou item acima de 40 caracteres invalida o manifesto. |
+| `execution.profile` | texto | **Lido, mas ainda não exibido nem aplicado.** Ver seção 5. |
+| `execution.requires_confirmation` | booleano | **Ignorado.** A confirmação é sempre obrigatória. |
+
+Regras do arquivo:
+
+- Codificação UTF-8, no máximo 64 KiB, TOML válido.
+- Manifesto inválido (tipo errado, texto acima do limite, entrypoint fora da pasta) é descartado inteiro, e a
+  ferramenta é catalogada só pelos dados detectados.
+- Campos e seções desconhecidos são ignorados sem aviso. Atenção a erros de digitação: uma seção `[atrox]` ou um
+  campo `execution_profile` simplesmente não são lidos.
+- Se `entrypoint` não for declarado, o ATROX procura, nesta ordem: `main.py`, `__main__.py`, `app.py`, `run.py`,
+  `cli.py`, `run.sh`, `main.sh`, `start.sh`, `index.js`, `main.js`, `cli.js`, `main.rb`, `main.ps1`, `run.ps1`,
+  `main.go`, `src/main.py`, `src/main.rs`. Declare sempre o entrypoint para não depender dessa heurística.
+
+## 5. O manifesto nunca autoriza execução
+
+O manifesto é conteúdo não confiável: qualquer pasta copiada para o diretório de ferramentas, como um repositório
+baixado, pode declarar o que quiser. Por isso:
+
+- `execution.profile` é apenas uma **sugestão**. O ATROX nunca associa o perfil automaticamente.
+- `requires_confirmation = false` nunca dispensa a confirmação.
+- A autorização acontece somente na revisão: ao associar um perfil (`atrox tools profile <id> host-safe` ou pela
+  interface), o ATROX calcula e **fixa o SHA-256 do arquivo de entrada**.
+- Se o arquivo de entrada mudar depois disso, a execução é bloqueada e a próxima varredura revoga o perfil.
+
+## 6. Ciclo de vida de uma ferramenta
+
+1. **Descoberta:** `atrox scan` cataloga a ferramenta. Nada é executado, importado ou instalado.
+2. **Revisão:** você lê o código, confere o README e associa um perfil. O hash do entrypoint é fixado.
+3. **Execução:** o ATROX mostra o plano completo (executável, argumentos, diretório, isolamento, rede, limites,
+   risco, avisos) e exige confirmação.
+4. **Alteração:** qualquer mudança no entrypoint bloqueia a execução até uma nova revisão.
+
+## 7. Requisitos para o código da ferramenta
+
+O executor roda a ferramenta com restrições. Escreva o script assumindo que:
+
+| Restrição | Consequência para o script |
+| --- | --- |
+| Entrada padrão fechada (`/dev/null`) | Não use `input()`, menus interativos nem prompts de senha. Receba tudo por argumentos. |
+| Ambiente mínimo | Só variáveis básicas são repassadas (`PATH`, `HOME`, `LANG`, `TERM`, `TZ`, temporários). Tokens em variáveis de ambiente não chegam ao script. `PYTHONIOENCODING=utf-8` é sempre definido. |
+| Diretório de trabalho é a pasta da ferramenta | Use caminhos relativos à pasta da ferramenta ou caminhos absolutos recebidos por argumento. |
+| Interpretador do sistema | Python roda com o `python3` do `PATH`, fora de qualquer venv. Prefira a biblioteca padrão. |
+| Interpretadores permitidos no `host-safe` | `python3`, `python`, `bash`, `sh`, `pwsh`, `powershell`, `node`, `ruby`, `java`. Binários nativos, Go e Rust ainda não são executáveis. |
+| Timeout de 300 s e saída máxima de 1 MiB | Saídas maiores são truncadas. Grave resultados volumosos em arquivo e imprima o caminho. |
+| Sem privilégios | Não use `sudo`. O ATROX bloqueia execuções se ele mesmo estiver elevado. |
+
+Boas práticas:
+
+- Use `argparse` com `--help` claro e valide os argumentos.
+- Resultado em `stdout`, diagnóstico em `stderr`. Código de saída 0 para sucesso e diferente de 0 para falha.
+- Nunca receba segredos como argumento: o ATROX oculta padrões conhecidos nos logs, mas o processo ainda os vê.
+  Prefira um caminho para um arquivo com permissão 0600.
+- Não faça download nem auto-atualização durante a execução.
+- Dependências em `requirements.txt` com versões fixadas (`pacote==1.2.3`). O ATROX não instala dependências,
+  porque `pip install` executa código do pacote. Prepare o ambiente manualmente e documente no README.
+
+## 8. Checklist de nova ferramenta
+
+- [ ] Pasta própria dentro da categoria correta (seção 2), escolhida pela ação da ferramenta.
+- [ ] `atrox-tool.toml` com `name`, `version`, `description`, `category` e `entrypoint`.
+- [ ] Somente as seções `[tool]` e `[execution]`, com nomes de campos exatos.
+- [ ] Script sem entrada interativa, com `argparse` e códigos de saída corretos.
+- [ ] Sem segredos em argumentos ou no código.
+- [ ] `README.md` com propósito, uso, exemplos e escopo autorizado.
+- [ ] `tests/` com testes da própria ferramenta.
+- [ ] `atrox scan`, revisão do código e associação de perfil antes da primeira execução.
+
+## 9. Extensões planejadas (ainda não lidas pelo ATROX)
+
+As extensões abaixo fazem parte do padrão alvo. Podem ser escritas no manifesto desde já, porque campos
+desconhecidos são ignorados, mas só terão efeito quando implementadas.
+
+```toml
+[tool]
+id = "forensics.hash_identifier"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[[parameters]]
+name = "file"
+label = "Arquivo para analisar"
+type = "file"
+flag = "--file"
+required = true
+
+[[parameters]]
+name = "algorithm"
+label = "Algoritmo"
+type = "choice"
+choices = ["sha256", "sha1", "md5"]
+default = "sha256"
+flag = "--algorithm"
+
+[output]
+format = "json"
+```
+
+| Extensão | Finalidade | Regra de segurança prevista |
+| --- | --- | --- |
+| `tool.id` | Identidade estável no formato `categoria.nome` (minúsculas, dígitos, `_`), independente do caminho | Único no catálogo. Conflito é reportado na varredura e nunca sobrescreve outra ferramenta. |
+| `compatibility.minimum_atrox_version` | Impedir uso em versões antigas do ATROX | Versão maior que a instalada bloqueia a execução com mensagem clara. |
+| `[[parameters]]` | Formulário de parâmetros na página da ferramenta, no lugar de argumentos livres | Tipos `file`, `directory`, `text`, `integer`, `choice`, `flag`. Cada valor é validado e passado como argumento separado, nunca por shell. |
+| `[output]` | Resultado estruturado, exibido como campos (por exemplo `SHA-256` e `Integridade`) | O ATROX passa um caminho de arquivo privado e temporário. A ferramenta grava JSON de até 64 KiB, exibido somente como texto. |
+| Página de detalhes | Tela por ferramenta com descrição, linguagem, categoria, parâmetros, perfil, estado e último resultado | Estados: pendente de revisão, revisada, bloqueada, desativada. O perfil sugerido aparece com o botão "Revisar e aprovar". |
+| `atrox new-tool <categoria> <nome>` | Gerar a estrutura desta seção já no padrão | Gera somente arquivos locais. Nada é executado. |
+| Ambiente por ferramenta | Criar um venv isolado a partir do `requirements.txt` | Somente por ação explícita do usuário, com aviso de que a instalação executa código de terceiros. |
+
+O perfil sugerido em `execution.profile` continuará sendo apenas sugestão mesmo depois dessas extensões.
