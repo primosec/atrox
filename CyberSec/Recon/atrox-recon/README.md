@@ -7,7 +7,7 @@ e HTML.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.atrox_recon` |
-| Versão | 1.0.0 |
+| Versão | 0.1.0 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -190,10 +190,27 @@ cd CyberSec/Recon/atrox-recon
 ../../../.venv/bin/mypy
 ```
 
-São 195 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
+São 196 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
 `getaddrinfo`. DNS, HTTP e TLS são testados com sockets e conexões simulados, respostas DNS montadas byte a byte,
 documentos RDAP de exemplo e um certificado X.509 de teste em `tests/fixtures`. `test_manifest.py` valida o
-manifesto com o leitor real do ATROX quando o pacote `atrox` está disponível.
+manifesto com o leitor real do ATROX quando o pacote `atrox` está disponível e confere se a versão do código, a
+do manifesto e a do CHANGELOG são iguais. O CI do repositório roda essas mesmas verificações a cada push.
+
+## Versionamento
+
+A ferramenta segue o Versionamento Semântico, independente da versão do ATROX. As mudanças ficam no
+[CHANGELOG.md](CHANGELOG.md) e as tags têm o formato `atrox-recon/vX.Y.Z`.
+
+| Mudança | Versão |
+| --- | --- |
+| Correção sem mudar parâmetros nem o formato do JSON | patch (`0.1.1`) |
+| Módulo, alerta ou parâmetro novo, compatível com o uso anterior | minor (`0.2.0`) |
+| Parâmetro renomeado ou removido, ou mudança incompatível no JSON (`schema_version`) | major (a partir de `1.0.0`) |
+
+Para lançar uma versão, altere a versão em `atrox_recon/__init__.py` e em `atrox-tool.toml`, mova as entradas de
+"Não lançado" para a nova seção do CHANGELOG e crie a tag. O processo completo está em
+[docs/releases.md](../../../docs/releases.md). Mudar a versão não altera o hash do `main.py`, então não exige nova
+aprovação no ATROX. Mudar o `main.py` exige.
 
 ## Integração com o ATROX
 

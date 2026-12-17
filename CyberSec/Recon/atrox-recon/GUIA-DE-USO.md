@@ -60,7 +60,7 @@ python3 main.py exemplo.com.br --plan --tls --http --subdomains=www.exemplo.com.
 Saída real:
 
 ```text
-ATROX Recon 1.0.0
+ATROX Recon 0.1.0
 Alvo: exemplo.com.br (domínio)
 Consultas planejadas:
   [local, sem rede] Inteligência de domínio: Validação e normalização do alvo exemplo.com.br (domínio) | destino: nenhum

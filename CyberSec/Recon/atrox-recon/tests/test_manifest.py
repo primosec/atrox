@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,8 @@ from atrox_recon.cli.arguments import build_parser
 
 TOOL_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = TOOL_ROOT / "atrox-tool.toml"
+CHANGELOG = TOOL_ROOT / "CHANGELOG.md"
+SEMANTIC_VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 KNOWN_SECTIONS = {"tool", "execution", "compatibility", "parameters", "output"}
 PARAMETER_TYPES = {"file", "directory", "text", "integer", "choice", "flag"}
 
@@ -32,6 +35,14 @@ def test_manifest_identity_matches_code(manifest: dict[str, Any]) -> None:
     assert tool["id"].split(".")[0] == tool["category"]
     assert tool["language"] == "python"
     assert (TOOL_ROOT / tool["entrypoint"]).is_file()
+
+
+def test_version_is_semantic_and_released_in_changelog() -> None:
+    changelog = CHANGELOG.read_text(encoding="utf-8")
+
+    assert SEMANTIC_VERSION.fullmatch(TOOL_VERSION)
+    assert re.search(rf"^## \[{re.escape(TOOL_VERSION)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog, re.MULTILINE)
+    assert f"atrox-recon/v{TOOL_VERSION}" in changelog
 
 
 def test_manifest_uses_only_known_sections(manifest: dict[str, Any]) -> None:
