@@ -17,6 +17,7 @@ from atrox.application.services import (
     ScanService,
     SettingsService,
     ToolOverviewService,
+    ToolScaffoldService,
 )
 from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
@@ -29,6 +30,8 @@ from atrox.infrastructure.filesystem.export_store import FileExportStore
 from atrox.infrastructure.filesystem.hasher import Sha256FileHasher
 from atrox.infrastructure.filesystem.path_inspector import LocalPathInspector
 from atrox.infrastructure.filesystem.report_store import MarkdownReportStore
+from atrox.infrastructure.filesystem.result_store import FileResultStore
+from atrox.infrastructure.filesystem.scaffold_writer import FileToolScaffoldWriter
 from atrox.infrastructure.filesystem.scanner import FilesystemScanner
 from atrox.infrastructure.logging.setup import configure_logging
 from atrox.infrastructure.persistence.gateway import SqliteDatabaseGateway
@@ -56,6 +59,7 @@ class Container:
     auth: AuthService
     catalog: CatalogService
     tool_overview: ToolOverviewService
+    scaffold: ToolScaffoldService
     scanner: ScanService
     executions: ExecutionService
     dashboard: DashboardService
@@ -83,6 +87,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
     audit = AuditService(session, clock, redactor)
     file_hasher = Sha256FileHasher()
     file_scanner = FilesystemScanner(file_hasher)
+    risk_assessor = RiskAssessor()
     hypervisor = create_hypervisor_gateway()
 
     auth = AuthService(
@@ -111,6 +116,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         hasher=file_hasher,
         paths=path_inspector,
         logs=execution_logs,
+        results=FileResultStore(resolved_paths.results_dir, clock),
         redactor=redactor,
         clock=clock,
         audit=audit,
@@ -140,11 +146,20 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
             settings=settings_store,
             app_version=APP_VERSION,
         ),
+        scaffold=ToolScaffoldService(
+            session=session,
+            scanner=file_scanner,
+            writer=FileToolScaffoldWriter(),
+            risk_assessor=risk_assessor,
+            clock=clock,
+            audit=audit,
+            app_version=APP_VERSION,
+        ),
         scanner=ScanService(
             session=session,
             scanner=file_scanner,
             settings=settings_store,
-            risk_assessor=RiskAssessor(),
+            risk_assessor=risk_assessor,
             clock=clock,
             audit=audit,
             app_version=APP_VERSION,

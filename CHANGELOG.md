@@ -9,6 +9,18 @@ lançamento está em [docs/releases.md](docs/releases.md).
 
 ## [Não lançado]
 
+### Adicionado
+
+- Resultado estruturado `[output] format = "json"`: arquivo privado e exclusivo em `ATROX_RESULT_FILE`, leitura
+  segura de no máximo 64 KiB sem seguir links, campos sanitizados e mascarados exibidos como texto na sessão de
+  execução, em `atrox run` e na página da ferramenta, e migração de esquema 5.
+- `atrox new-tool <categoria> <nome>`: gera a pasta de uma nova ferramenta no padrão (manifesto, `main.py`,
+  README, CHANGELOG, `pyproject.toml` e testes) que já passa no CI e é catalogada sem avisos; somente arquivos
+  locais, escrita exclusiva sem seguir links, nenhuma pasta sobrescrita, perfil sugerido conforme o risco da
+  categoria e registro na auditoria.
+- Segunda ferramenta oficial: ATROX Tech Fingerprint 0.1.0 em `CyberSec/Recon/tech-fingerprint`, com CHANGELOG
+  próprio e tag `tech-fingerprint/v0.1.0`.
+
 ## [0.1.0] - 2026-12-17
 
 Primeira versão alfa.

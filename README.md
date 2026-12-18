@@ -151,7 +151,8 @@ Os grupos abaixo refletem o desenho atual e podem mudar até a versão 1.0. Use 
 | `atrox dashboard` | Resumo do catálogo, execuções, laboratórios, alertas e último backup |
 | `atrox dirs` | Diretórios monitorados (`list`, `add`, `remove`) |
 | `atrox scan` | Varredura dos diretórios monitorados, sem executar nada |
-| `atrox tools` | Catálogo (`list`, `show`, `add`, `edit`, `fav`, `unfav`, `profile`, `remove`) |
+| `atrox tools` | Catálogo (`list`, `show`, `add`, `edit`, `fav`, `unfav`, `profile`, `approve`, `remove`) |
+| `atrox new-tool` | Gera a estrutura de uma nova ferramenta no padrão (manifesto, código, README, testes), sem executar nada |
 | `atrox profiles` | Perfis de execução e disponibilidade |
 | `atrox run` | Revisão do plano e execução controlada de uma ferramenta |
 | `atrox history` | Histórico de execuções |
@@ -184,6 +185,7 @@ vault.json      hash Argon2id da senha, salt e parâmetros da KDF, estado de blo
 logs/           logs técnicos com rotação e logs de execução por ferramenta
 reports/        relatórios Markdown
 exports/        exportações do catálogo, sem segredos
+results/        arquivos de resultado em trânsito, apagados logo após cada execução
 backups/        backups do banco (criptografados com a mesma chave)
 ```
 

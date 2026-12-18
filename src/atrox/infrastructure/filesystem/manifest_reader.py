@@ -22,11 +22,12 @@ TOOL_SECTION = "tool"
 EXECUTION_SECTION = "execution"
 COMPATIBILITY_SECTION = "compatibility"
 PARAMETERS_SECTION = "parameters"
-PLANNED_SECTIONS = frozenset({"output"})
+OUTPUT_SECTION = "output"
 KNOWN_KEYS: Mapping[str, frozenset[str]] = {
     TOOL_SECTION: frozenset({"id", "name", "version", "description", "category", "language", "entrypoint", "tags"}),
     EXECUTION_SECTION: frozenset({"profile", "requires_confirmation"}),
     COMPATIBILITY_SECTION: frozenset({"minimum_atrox_version"}),
+    OUTPUT_SECTION: frozenset({"format"}),
 }
 
 
@@ -97,6 +98,7 @@ class ManifestReader:
             requires_confirmation=requires_confirmation,
             minimum_atrox_version=tables[COMPATIBILITY_SECTION].text("minimum_atrox_version"),
             parameters=parameters,
+            output_format=tables[OUTPUT_SECTION].text("format"),
             warnings=tuple(warnings[:MAX_WARNINGS]),
         )
 
@@ -116,7 +118,7 @@ def _structure_warnings(
     warnings = [
         f"Seção [{printable_label(section)}] desconhecida no manifesto; ignorada"
         for section in sorted(document)
-        if section not in KNOWN_KEYS and section != PARAMETERS_SECTION and section not in PLANNED_SECTIONS
+        if section not in KNOWN_KEYS and section != PARAMETERS_SECTION
     ]
     for section, table in tables.items():
         warnings.extend(

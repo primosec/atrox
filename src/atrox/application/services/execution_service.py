@@ -9,7 +9,7 @@ from atrox.application.dto import ExecutionPlan, ExecutionRequest
 from atrox.application.services.audit_service import AuditService
 from atrox.application.session import Session
 from atrox.application.settings import SettingsStore
-from atrox.domain.entities import ExecutionProfile, ExecutionRecord, ParameterKind, Tool
+from atrox.domain.entities import ExecutionProfile, ExecutionRecord, ParameterKind, ResultField, Tool
 from atrox.domain.errors import (
     ConfirmationRequiredError,
     EntityNotFoundError,
@@ -28,10 +28,26 @@ from atrox.domain.ports import (
     PathInspector,
     PrivilegeInspector,
     ProcessRunner,
+    ResultFileStore,
     UnitOfWork,
 )
-from atrox.domain.services import PathArgument, SecretRedactor, bind_arguments, ensure_within
-from atrox.domain.value_objects import AuditEventType, ExecutionStatus, OutputStream, RiskLevel, SemanticVersion
+from atrox.domain.services import (
+    PathArgument,
+    SecretRedactor,
+    bind_arguments,
+    ensure_within,
+    parse_result,
+)
+from atrox.domain.value_objects import (
+    MAX_RESULT_BYTES,
+    RESULT_FILE_VARIABLE,
+    AuditEventType,
+    ExecutionStatus,
+    OutputStream,
+    ResultStatus,
+    RiskLevel,
+    SemanticVersion,
+)
 
 MAX_ARGUMENTS = 128
 MAX_ARGUMENT_LENGTH = 4_096
@@ -50,6 +66,7 @@ class ExecutionService:
         hasher: FileHasher,
         paths: PathInspector,
         logs: ExecutionLogStore,
+        results: ResultFileStore,
         redactor: SecretRedactor,
         clock: Clock,
         audit: AuditService,
@@ -64,6 +81,7 @@ class ExecutionService:
         self._hasher = hasher
         self._paths = paths
         self._logs = logs
+        self._results = results
         self._redactor = redactor
         self._clock = clock
         self._audit = audit
@@ -98,6 +116,7 @@ class ExecutionService:
             network_policy=self._network_policy(profile),
             mounted_paths=(tool.root_path,) if profile is not None and profile.runs_on_host else (),
             display_arguments=self._redactor.redact_arguments(arguments),
+            structured_output=tool.output_format is not None,
         )
 
     def execute(
@@ -118,8 +137,16 @@ class ExecutionService:
                 {"tool_id": str(plan.tool.id), "reasons": "; ".join(fresh.blockers)},
             )
             raise ExecutionBlockedError(fresh.blockers or ("Plano de execução inválido",))
-        command = fresh.command
         summary = self._summary(fresh)
+        result_path = self._results.prepare(f"tool-{fresh.tool.id}") if fresh.structured_output else None
+        command = (
+            fresh.command
+            if result_path is None
+            else replace(
+                fresh.command,
+                environment={**fresh.command.environment, RESULT_FILE_VARIABLE: str(result_path)},
+            )
+        )
         log_writer = self._logs.create(f"tool-{fresh.tool.id}")
         with self._session.unit_of_work() as uow:
             record = uow.executions.add(
@@ -144,6 +171,7 @@ class ExecutionService:
             log_writer.write(stream, chunk)
             sink(stream, chunk)
 
+        raw_result: bytes | None = None
         try:
             outcome = self._runner.run(command, tee, cancel)
         except Exception:
@@ -151,12 +179,18 @@ class ExecutionService:
             raise
         finally:
             log_writer.close()
-        finished = replace(
-            record,
-            status=outcome.status,
-            exit_code=outcome.exit_code,
-            started_at=outcome.started_at,
-            finished_at=outcome.finished_at,
+            if result_path is not None:
+                raw_result = self._results.collect(result_path, MAX_RESULT_BYTES + 1)
+        finished = self._with_result(
+            replace(
+                record,
+                status=outcome.status,
+                exit_code=outcome.exit_code,
+                started_at=outcome.started_at,
+                finished_at=outcome.finished_at,
+            ),
+            raw_result,
+            declared=result_path is not None,
         )
         with self._session.unit_of_work() as uow:
             stored = uow.executions.update(finished)
@@ -173,11 +207,31 @@ class ExecutionService:
                     "status": outcome.status.value,
                     "exit_code": str(outcome.exit_code),
                     "output_truncated": str(outcome.output_truncated).lower(),
+                    "result": finished.result_status.value,
                 },
                 uow=uow,
             )
             uow.commit()
             return stored
+
+    def _with_result(self, record: ExecutionRecord, raw: bytes | None, *, declared: bool) -> ExecutionRecord:
+        if not declared:
+            return record
+        parsed = parse_result(raw, MAX_RESULT_BYTES)
+        if parsed.status is not ResultStatus.CAPTURED:
+            return replace(record, result_status=parsed.status)
+        return replace(
+            record,
+            result_status=parsed.status,
+            result_fields=self._redacted_fields(parsed.fields),
+            result_truncated=parsed.truncated,
+        )
+
+    def _redacted_fields(self, fields: tuple[ResultField, ...]) -> tuple[ResultField, ...]:
+        return tuple(
+            ResultField(field.name, self._redactor.redact_mapping({field.name: field.value})[field.name])
+            for field in fields
+        )
 
     def _record_crash(self, record: ExecutionRecord, tool_name: str) -> None:
         with self._session.unit_of_work() as uow:

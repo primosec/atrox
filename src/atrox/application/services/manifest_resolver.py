@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from atrox.domain.entities import Category, DiscoveredTool, ExecutionProfile, ToolManifest, ToolParameter
 from atrox.domain.errors import DomainValidationError
 from atrox.domain.services import UNCATEGORIZED_SLUG, canonical_category_slug, normalize_category_name
-from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import OutputFormat, RiskLevel, SemanticVersion, ToolIdentifier
 
 MAX_QUOTED_LENGTH = 40
 EMPTY_MANIFEST = ToolManifest()
@@ -19,6 +19,7 @@ class ManifestResolution:
     suggested_profile: str = ""
     minimum_atrox_version: SemanticVersion | None = None
     parameters: tuple[ToolParameter, ...] = ()
+    output_format: OutputFormat | None = None
     warnings: tuple[str, ...] = ()
 
 
@@ -44,6 +45,7 @@ class ManifestResolver:
             suggested_profile=self._suggested_profile(manifest.profile, warnings),
             minimum_atrox_version=self._minimum_version(manifest.minimum_atrox_version, warnings),
             parameters=manifest.parameters,
+            output_format=self._output_format(manifest.output_format, warnings),
             warnings=tuple(warnings),
         )
 
@@ -108,6 +110,16 @@ class ManifestResolver:
                 f"Requer ATROX {version} ou superior (instalado: {self._app_version}); a execução ficará bloqueada"
             )
         return version
+
+    @staticmethod
+    def _output_format(raw: str, warnings: list[str]) -> OutputFormat | None:
+        if not raw:
+            return None
+        try:
+            return OutputFormat(raw.strip().lower())
+        except ValueError:
+            warnings.append(f'Formato de resultado {_quoted(raw)} não suportado; use output.format = "json"')
+            return None
 
 
 def _quoted(raw: str) -> str:

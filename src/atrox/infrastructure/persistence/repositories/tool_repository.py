@@ -8,7 +8,7 @@ from pathlib import Path
 from atrox.domain.entities import Tool, normalize_tags
 from atrox.domain.errors import DomainValidationError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery
-from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import Language, OutputFormat, RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.infrastructure.persistence.columns import (
     clamp_offset,
     clamp_page_size,
@@ -77,12 +77,12 @@ _INSERT_TOOL = """
     INSERT INTO tools (
         name, description, category_id, root_path, source_path, entrypoint, language, version, content_hash,
         risk_level, execution_profile_id, enabled, favorite, notes, created_at, updated_at, last_scanned_at,
-        manifest_id, suggested_profile, minimum_atrox_version, parameters, profile_approved_at
+        manifest_id, suggested_profile, minimum_atrox_version, parameters, profile_approved_at, output_format
     ) VALUES (
         :name, :description, :category_id, :root_path, :source_path, :entrypoint, :language, :version,
         :content_hash, :risk_level, :execution_profile_id, :enabled, :favorite, :notes, :created_at,
         :updated_at, :last_scanned_at, :manifest_id, :suggested_profile, :minimum_atrox_version,
-        :parameters, :profile_approved_at
+        :parameters, :profile_approved_at, :output_format
     )
 """
 
@@ -94,7 +94,7 @@ _UPDATE_TOOL = """
         enabled = :enabled, favorite = :favorite, notes = :notes, created_at = :created_at,
         updated_at = :updated_at, last_scanned_at = :last_scanned_at, manifest_id = :manifest_id,
         suggested_profile = :suggested_profile, minimum_atrox_version = :minimum_atrox_version,
-        parameters = :parameters, profile_approved_at = :profile_approved_at
+        parameters = :parameters, profile_approved_at = :profile_approved_at, output_format = :output_format
     WHERE id = :id
 """
 
@@ -231,6 +231,7 @@ def _tool_parameters(tool: Tool) -> dict[str, object]:
         "minimum_atrox_version": str(tool.minimum_atrox_version) if tool.minimum_atrox_version else "",
         "parameters": encode_parameters(tool.parameters),
         "profile_approved_at": encode_optional_datetime(tool.profile_approved_at),
+        "output_format": tool.output_format.value if tool.output_format else "",
     }
 
 
@@ -261,6 +262,7 @@ def _tool_from_row(row: Row) -> Tool:
             SemanticVersion.parse(row["minimum_atrox_version"]) if row["minimum_atrox_version"] else None
         ),
         parameters=decode_parameters(row["parameters"]),
+        output_format=OutputFormat(row["output_format"]) if row["output_format"] else None,
         profile_approved_at=(
             decode_optional_datetime(row["profile_approved_at"]) if row["execution_profile_id"] is not None else None
         ),

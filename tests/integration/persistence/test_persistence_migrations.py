@@ -126,3 +126,4 @@ def test_upgrade_from_first_schema_keeps_tools_and_adds_manifest_columns(databas
     assert [tool.name for tool in legacy] == ["legado"]
     assert (legacy[0].manifest_id, legacy[0].suggested_profile, legacy[0].minimum_atrox_version) == (None, "", None)
     assert legacy[0].profile_approved_at is None
+    assert legacy[0].output_format is None

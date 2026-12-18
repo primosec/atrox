@@ -19,6 +19,7 @@ class AuditEventType(StrEnum):
     TOOL_REGISTERED = "tool_registered"
     TOOL_UPDATED = "tool_updated"
     TOOL_CONTENT_CHANGED = "tool_content_changed"
+    TOOL_SCAFFOLDED = "tool_scaffolded"
     PROFILE_CHANGED = "profile_changed"
     EXECUTION_REJECTED = "execution_rejected"
     EXECUTION_STARTED = "execution_started"

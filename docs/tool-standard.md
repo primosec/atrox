@@ -7,7 +7,8 @@ ATROX.
 ## 1. Estrutura de diretórios
 
 Monitore uma única pasta raiz. O **primeiro nível abaixo da raiz é a categoria**. Cada ferramenta fica em sua
-própria pasta dentro da categoria.
+própria pasta dentro da categoria. O jeito mais rápido de começar é gerar a estrutura com `atrox new-tool`
+(seção 8.1).
 
 ```text
 ~/CyberSec/                      pasta monitorada (atrox dirs add ~/CyberSec)
@@ -105,6 +106,9 @@ profile = "host-safe"
 
 [compatibility]
 minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
 ```
 
 | Campo | Tipo e limite | Efeito |
@@ -120,14 +124,15 @@ minimum_atrox_version = "0.1.0"
 | `execution.profile` | slug de um perfil existente | Exibido nos detalhes como **perfil sugerido, não aprovado**. Nunca é aplicado automaticamente. Ver seção 5. Perfil inexistente é descartado com aviso. Perfil de host sugerido para ferramenta de risco crítico gera aviso. |
 | `execution.requires_confirmation` | booleano | **Ignorado.** A confirmação é sempre obrigatória. O valor `false` gera aviso. |
 | `compatibility.minimum_atrox_version` | `MAIOR.MENOR.CORREÇÃO`, por exemplo `0.1.0` | Se for maior que a versão instalada, a execução é bloqueada com mensagem clara e a varredura avisa. Formato inválido é descartado com aviso. |
+| `output.format` | somente `"json"` | Liga o resultado estruturado (seção 4.2). Outro valor é descartado com aviso. |
 
 Regras do arquivo:
 
 - Codificação UTF-8, no máximo 64 KiB, TOML válido.
 - Manifesto inválido (tipo errado, texto acima do limite, entrypoint fora da pasta) é descartado inteiro, e a
   ferramenta é catalogada só pelos dados detectados.
-- Seções conhecidas: `[tool]`, `[execution]`, `[compatibility]` e `[[parameters]]` (seção 4.1). A seção
-  planejada `[output]` é aceita sem aviso e ainda não tem efeito.
+- Seções conhecidas: `[tool]`, `[execution]`, `[compatibility]`, `[[parameters]]` (seção 4.1) e `[output]`
+  (seção 4.2).
 - Seções e campos desconhecidos são ignorados **com aviso na varredura**, por exemplo "Seção [atrox]
   desconhecida no manifesto" ou "Campo execution.execution_profile desconhecido". Cada manifesto gera no máximo 20
   avisos de estrutura.
@@ -206,6 +211,44 @@ Regras de segurança:
 - Os parâmetros são atualizados a cada varredura. Eles só moldam os argumentos que você vê e confirma no plano;
   não autorizam execução e não mudam o hash revisado.
 
+### 4.2 Resultado estruturado `[output]`
+
+Com `[output] format = "json"`, a ferramenta pode devolver campos que o ATROX exibe separados da saída de texto,
+na seção "Resultado (produzido pela ferramenta)" da sessão de execução, de `atrox run` e da página da ferramenta.
+
+```python
+import json
+import os
+
+result = {"SHA-256": digest, "Comparação": "confere"}
+target = os.environ.get("ATROX_RESULT_FILE")
+if target:
+    with open(target, "w", encoding="utf-8") as handle:
+        json.dump(result, handle, ensure_ascii=False)
+```
+
+Contrato:
+
+- A cada execução o ATROX cria um arquivo vazio e exclusivo, com permissão `0600`, em uma pasta privada `0700`
+  dos dados do ATROX, e passa o caminho na variável `ATROX_RESULT_FILE`. A variável só existe quando a seção
+  está declarada. Verifique se ela existe para que o script também rode fora do ATROX.
+- Grave **um objeto JSON** em UTF-8, com no máximo 64 KiB. Cada chave vira um campo, na ordem do objeto. Texto é
+  exibido como está; números, booleanos, `null`, listas e objetos aparecem como JSON compacto.
+- Tudo é exibido somente como texto: sem HTML, Markdown, links ou markup do terminal. Sequências de terminal e
+  caracteres de controle são removidos, e segredos aparentes são mascarados (por exemplo uma chave `api_token` ou
+  um valor `password=...`).
+- Limites: 50 campos, nome com até 64 caracteres e valor com até 2000. Campos além do limite e nomes vazios são
+  descartados com aviso no resultado; textos longos são encurtados com `...`.
+- O ATROX lê o arquivo depois que o processo termina, mesmo em falha, cancelamento ou timeout, e o apaga em
+  seguida. O arquivo nunca é executado nem interpretado como código.
+- Resultado ausente, inválido (não é objeto JSON em UTF-8), maior que 64 KiB ou substituído por link simbólico,
+  pipe ou outro tipo de arquivo é descartado, e a execução registra o motivo. O resultado da ferramenta nunca
+  muda o status da execução, que continua vindo do código de saída.
+- Os campos ficam no histórico criptografado junto da execução. Não grave segredos no resultado: a redação é uma
+  rede de proteção, não um cofre.
+- O resultado é da ferramenta. A integridade do arquivo de entrada, conferida pelo ATROX, aparece à parte, na
+  linha "Integridade". Não chame um campo de "Integridade" para não confundir as duas coisas.
+
 ## 5. O manifesto nunca autoriza execução
 
 O manifesto é conteúdo não confiável: qualquer pasta copiada para o diretório de ferramentas, como um repositório
@@ -237,7 +280,7 @@ O executor roda a ferramenta com restrições. Escreva o script assumindo que:
 | Restrição | Consequência para o script |
 | --- | --- |
 | Entrada padrão fechada (`/dev/null`) | Não use `input()`, menus interativos nem prompts de senha. Receba tudo por argumentos. |
-| Ambiente mínimo | Só variáveis básicas são repassadas (`PATH`, `HOME`, `LANG`, `TERM`, `TZ`, temporários). Tokens em variáveis de ambiente não chegam ao script. `PYTHONIOENCODING=utf-8` é sempre definido. |
+| Ambiente mínimo | Só variáveis básicas são repassadas (`PATH`, `HOME`, `LANG`, `TERM`, `TZ`, temporários). Tokens em variáveis de ambiente não chegam ao script. `PYTHONIOENCODING=utf-8` é sempre definido, e `ATROX_RESULT_FILE` quando `[output]` está declarada. |
 | Diretório de trabalho é a pasta da ferramenta | Use caminhos relativos à pasta da ferramenta ou caminhos absolutos recebidos por argumento. |
 | Interpretador do sistema | Python roda com o `python3` do `PATH`, fora de qualquer venv. Prefira a biblioteca padrão. |
 | Interpretadores permitidos no `host-safe` | `python3`, `python`, `bash`, `sh`, `pwsh`, `powershell`, `node`, `ruby`, `java`. Binários nativos, Go e Rust ainda não são executáveis. |
@@ -257,11 +300,13 @@ Boas práticas:
 
 ## 8. Checklist de nova ferramenta
 
+- [ ] Estrutura gerada com `atrox new-tool` (seção 8.1) ou criada à mão no mesmo formato.
 - [ ] Pasta própria dentro da categoria correta (seção 2), escolhida pela ação da ferramenta.
 - [ ] `atrox-tool.toml` com `id`, `name`, `version`, `description`, `category` e `entrypoint`.
 - [ ] `id` no formato `categoria.nome`, com o prefixo igual à categoria.
-- [ ] Somente as seções `[tool]`, `[execution]`, `[compatibility]` e `[[parameters]]` (mais a planejada
-  `[output]`), com nomes de campos exatos.
+- [ ] Somente as seções `[tool]`, `[execution]`, `[compatibility]`, `[[parameters]]` e `[output]`, com nomes de
+  campos exatos.
+- [ ] Resultado relevante gravado como objeto JSON em `ATROX_RESULT_FILE`, quando `[output]` estiver declarada.
 - [ ] Cada entrada do script declarada em `[[parameters]]`, com o tipo mais restrito possível (`choice` e
   `integer` em vez de `text` sempre que der).
 - [ ] `atrox scan` sem avisos do manifesto para esta ferramenta.
@@ -276,20 +321,66 @@ Boas práticas:
 - [ ] Nome de pasta único entre todas as categorias, porque ele forma a tag da ferramenta.
 - [ ] Revisão do código e `atrox tools approve <id>` (ou associação de perfil) antes da primeira execução.
 
+### 8.1 Gerar a estrutura com `atrox new-tool`
+
+```bash
+atrox new-tool forensics hash_identifier --description "Calcula hashes e verifica a integridade de arquivos"
+atrox new-tool recon dns-probe --root ~/CyberSec --name "DNS Probe"
+```
+
+| Argumento ou opção | Regra |
+| --- | --- |
+| `CATEGORIA` | Uma categoria da seção 2 ou um sinônimo aceito. `uncategorized` e valores desconhecidos são recusados. |
+| `NOME` | Nome da pasta: minúsculas sem acento, dígitos, `-` ou `_`, começando por letra, até 48 caracteres. Vira o nome do `tool.id` com `-` trocado por `_` (`dns-probe` gera `recon.dns_probe`) e o prefixo das tags (`dns-probe/vX.Y.Z`). |
+| `--root`, `-r` | Pasta raiz monitorada. Sem ela, o ATROX usa o único diretório monitorado; com nenhum ou com vários, pede a opção. Uma pasta **dentro** de um diretório monitorado é recusada, porque o primeiro nível abaixo da raiz é a categoria. |
+| `--name`, `-n` | Nome exibido, até 80 caracteres: letras, dígitos, espaço e `. , : ( ) + / - _`. Sem ele, vem do nome da pasta (`hash_identifier` vira `Hash Identifier`). |
+| `--description`, `-d` | Descrição de uma linha, até 500 caracteres. Sem ela, o manifesto recebe um texto provisório e o comando avisa para editá-lo. |
+
+O comando cria, sem executar nem instalar nada:
+
+```text
+<raiz>/<Categoria>/<nome>/
+├── atrox-tool.toml      id, nome, versão 0.1.0, categoria, perfil sugerido, ATROX mínimo, um parâmetro e [output]
+├── main.py              argparse, TOOL_ID, TOOL_NAME, TOOL_VERSION, saída em stdout e em ATROX_RESULT_FILE
+├── README.md            uso, parâmetros, escopo autorizado, fluxo no ATROX e validação
+├── CHANGELOG.md         seções [Não lançado] e [0.1.0] com a data de hoje
+├── pyproject.toml       ruff, mypy strict e pytest com a mesma configuração do CI
+├── requirements.txt     vazio: só biblioteca padrão
+└── tests/
+    ├── __init__.py
+    ├── conftest.py      bloqueia acesso à rede durante os testes
+    └── test_main.py     manifesto igual ao código, CHANGELOG, resultado JSON e leitura pelo ATROX sem avisos
+```
+
+O exemplo gerado já passa em `ruff format --check . && ruff check . && mypy && pytest` e é catalogado por
+`atrox scan` sem nenhum aviso do manifesto. Substitua `analyze` e o parâmetro `target` pela lógica real da
+ferramenta.
+
+Regras de segurança:
+
+- Somente arquivos locais são criados, com permissão `0644` e pastas `0755`, sem bit de execução. Nada é
+  executado, importado ou instalado, e o perfil continua sendo só uma sugestão até a revisão.
+- O perfil sugerido segue o risco base da categoria: `host-safe` para risco baixo, médio e alto e
+  `malware-analysis-vm` para `malware`, que é risco crítico e nunca executa no host. O comando avisa quando a
+  categoria é crítica.
+- Uma pasta existente nunca é sobrescrita. O comando recusa o nome se ele já existir em **qualquer** categoria da
+  raiz (o nome da pasta forma a tag da ferramenta) ou se o `tool.id` já estiver no catálogo.
+- Se a pasta da categoria já existe com outra grafia (`recon`, `Recon` ou um sinônimo como `OSINT`), ela é
+  reutilizada. Pasta de categoria que seja link simbólico ou arquivo é recusada, para que nada seja gravado fora
+  da raiz.
+- Os arquivos são criados com escrita exclusiva, sem seguir links. Se algo falhar no meio (disco cheio, permissão,
+  Ctrl+C), o ATROX remove somente o que ele mesmo criou.
+- Nome exibido e descrição não aceitam quebra de linha, caracteres de controle nem caracteres invisíveis, como
+  espaço de largura zero e inversão de direção do texto, que esconderiam conteúdo no código gerado. A descrição
+  nunca entra no código Python.
+- A criação fica registrada na auditoria como "Ferramenta gerada", com o identificador e a pasta.
+
 ## 9. Extensões planejadas (ainda não lidas pelo ATROX)
 
-As extensões abaixo fazem parte do padrão alvo. `[output]` pode ser escrita no manifesto desde já, sem aviso,
-mas só terá efeito quando implementada.
-
-```toml
-[output]
-format = "json"
-```
+As extensões abaixo fazem parte do padrão alvo e ainda não existem no ATROX.
 
 | Extensão | Finalidade | Regra de segurança prevista |
 | --- | --- | --- |
-| `[output]` | Resultado estruturado, exibido como campos (por exemplo `SHA-256` e `Integridade`) | O ATROX passa um caminho de arquivo privado e temporário. A ferramenta grava JSON de até 64 KiB, exibido somente como texto. |
-| `atrox new-tool <categoria> <nome>` | Gerar a estrutura desta seção já no padrão | Gera somente arquivos locais. Nada é executado. |
 | Ambiente por ferramenta | Criar um venv isolado a partir do `requirements.txt` | Somente por ação explícita do usuário, com aviso de que a instalação executa código de terceiros. |
 
 O perfil sugerido em `execution.profile` continuará sendo apenas sugestão mesmo depois dessas extensões.

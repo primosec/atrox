@@ -46,6 +46,10 @@ class AppPaths:
         return self.data_dir / "backups"
 
     @property
+    def results_dir(self) -> Path:
+        return self.data_dir / "results"
+
+    @property
     def private_directories(self) -> tuple[Path, ...]:
         return (
             self.config_dir,
@@ -55,4 +59,5 @@ class AppPaths:
             self.reports_dir,
             self.exports_dir,
             self.backups_dir,
+            self.results_dir,
         )

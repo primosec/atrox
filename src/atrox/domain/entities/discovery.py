@@ -35,6 +35,7 @@ class ToolManifest:
     requires_confirmation: bool = True
     minimum_atrox_version: str = ""
     parameters: tuple[ToolParameter, ...] = ()
+    output_format: str = ""
     warnings: tuple[str, ...] = ()
 
 

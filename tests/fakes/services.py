@@ -17,6 +17,7 @@ from atrox.application.services import (
     ScanService,
     SettingsService,
     ToolOverviewService,
+    ToolScaffoldService,
 )
 from atrox.application.session import Session
 from atrox.application.settings import AppSettings
@@ -33,6 +34,8 @@ from tests.fakes.filesystem import (
     FakeFileScanner,
     FakePathInspector,
     FakeReportStore,
+    FakeResultFileStore,
+    FakeToolScaffoldWriter,
 )
 from tests.fakes.process import (
     FakeEnvironmentProvider,
@@ -65,6 +68,8 @@ class FakeInfrastructure:
     environment: FakeEnvironmentProvider
     privileges: FakePrivilegeInspector
     execution_logs: FakeExecutionLogStore
+    result_files: FakeResultFileStore
+    scaffold_writer: FakeToolScaffoldWriter
     report_store: FakeReportStore
     export_store: FakeExportStore
     hypervisor: FakeHypervisorGateway
@@ -82,6 +87,7 @@ class ServiceGraph:
     auth: AuthService
     catalog: CatalogService
     tool_overview: ToolOverviewService
+    scaffold: ToolScaffoldService
     scanner: ScanService
     executions: ExecutionService
     dashboard: DashboardService
@@ -153,6 +159,8 @@ def build_fake_infrastructure(
         environment=FakeEnvironmentProvider(),
         privileges=FakePrivilegeInspector(),
         execution_logs=FakeExecutionLogStore(paths.execution_logs_dir),
+        result_files=FakeResultFileStore(paths.results_dir),
+        scaffold_writer=FakeToolScaffoldWriter(),
         report_store=FakeReportStore(paths.reports_dir),
         export_store=FakeExportStore(paths.exports_dir),
         hypervisor=FakeHypervisorGateway(),
@@ -188,6 +196,7 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
         hasher=infra.file_hasher,
         paths=infra.path_inspector,
         logs=infra.execution_logs,
+        results=infra.result_files,
         redactor=redactor,
         clock=infra.clock,
         audit=audit,
@@ -214,6 +223,15 @@ def build_service_graph(infra: FakeInfrastructure) -> ServiceGraph:
             logs=infra.execution_logs,
             redactor=redactor,
             settings=settings_store,
+            app_version=APP_VERSION,
+        ),
+        scaffold=ToolScaffoldService(
+            session=session,
+            scanner=infra.file_scanner,
+            writer=infra.scaffold_writer,
+            risk_assessor=RiskAssessor(),
+            clock=infra.clock,
+            audit=audit,
             app_version=APP_VERSION,
         ),
         scanner=ScanService(

@@ -1,0 +1,612 @@
+[[technology]]
+name = "nginx"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^nginx(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "OpenResty"
+category = "servidor-web"
+implies = ["nginx"]
+rules = [
+  { source = "header", key = "server", pattern = '^openresty(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Apache HTTP Server"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^Apache(?:/(\d+(?:\.\d+)*))?(?:[\s(]|$)', version = 1 },
+]
+
+[[technology]]
+name = "Microsoft IIS"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^Microsoft-IIS(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "LiteSpeed"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^LiteSpeed' },
+]
+
+[[technology]]
+name = "Caddy"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^Caddy' },
+]
+
+[[technology]]
+name = "Envoy"
+category = "servidor-web"
+rules = [
+  { source = "header", key = "server", pattern = '^envoy$' },
+  { source = "header", key = "x-envoy-upstream-service-time", pattern = '\d' },
+]
+
+[[technology]]
+name = "Apache Tomcat"
+category = "servidor-web"
+implies = ["Java"]
+rules = [
+  { source = "header", key = "server", pattern = 'Apache-Coyote(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Jetty"
+category = "servidor-web"
+implies = ["Java"]
+rules = [
+  { source = "header", key = "server", pattern = 'Jetty(?:\((\d[^)]{0,40})\))?', version = 1 },
+]
+
+[[technology]]
+name = "Gunicorn"
+category = "servidor-web"
+implies = ["Python"]
+rules = [
+  { source = "header", key = "server", pattern = '^gunicorn(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Uvicorn"
+category = "servidor-web"
+implies = ["Python"]
+rules = [
+  { source = "header", key = "server", pattern = '^uvicorn' },
+]
+
+[[technology]]
+name = "Werkzeug"
+category = "servidor-web"
+implies = ["Python"]
+rules = [
+  { source = "header", key = "server", pattern = '^Werkzeug(?:/(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Python http.server"
+category = "servidor-web"
+implies = ["Python"]
+rules = [
+  { source = "header", key = "server", pattern = '^SimpleHTTP/[\d.]+ Python/(\d+(?:\.\d+)*)', version = 1 },
+]
+
+[[technology]]
+name = "Kestrel"
+category = "servidor-web"
+implies = ["ASP.NET Core"]
+rules = [
+  { source = "header", key = "server", pattern = '^Kestrel' },
+]
+
+[[technology]]
+name = "Cloudflare"
+category = "cdn"
+rules = [
+  { source = "header", key = "server", pattern = '^cloudflare$' },
+  { source = "header", key = "cf-ray", pattern = '\w' },
+  { source = "cookie", pattern = '^(?:__cf_bm|__cflb|__cfruid|cf_clearance)$' },
+]
+
+[[technology]]
+name = "Amazon CloudFront"
+category = "cdn"
+rules = [
+  { source = "header", key = "x-amz-cf-id", pattern = '\w' },
+  { source = "header", key = "via", pattern = '\bCloudFront\b' },
+]
+
+[[technology]]
+name = "Fastly"
+category = "cdn"
+rules = [
+  { source = "header", key = "x-fastly-request-id", pattern = '\w' },
+  { source = "header", key = "fastly-debug-digest", pattern = '\w' },
+  { source = "header", key = "x-served-by", pattern = '^cache-', weight = 50 },
+]
+
+[[technology]]
+name = "Akamai"
+category = "cdn"
+rules = [
+  { source = "header", key = "server", pattern = '^AkamaiGHost' },
+  { source = "header", key = "x-akamai-transformed", pattern = '\w' },
+  { source = "header", key = "akamai-grn", pattern = '\w' },
+]
+
+[[technology]]
+name = "Azure Front Door"
+category = "cdn"
+rules = [
+  { source = "header", key = "x-azure-ref", pattern = '\w' },
+]
+
+[[technology]]
+name = "Varnish"
+category = "cache"
+rules = [
+  { source = "header", key = "x-varnish", pattern = '\d' },
+  { source = "header", key = "via", pattern = '\bvarnish\b' },
+]
+
+[[technology]]
+name = "Vercel"
+category = "hospedagem"
+rules = [
+  { source = "header", key = "server", pattern = '^Vercel$' },
+  { source = "header", key = "x-vercel-id", pattern = '\w' },
+]
+
+[[technology]]
+name = "Netlify"
+category = "hospedagem"
+rules = [
+  { source = "header", key = "server", pattern = '^Netlify$' },
+  { source = "header", key = "x-nf-request-id", pattern = '\w' },
+]
+
+[[technology]]
+name = "GitHub Pages"
+category = "hospedagem"
+rules = [
+  { source = "header", key = "server", pattern = '^GitHub\.com$' },
+]
+
+[[technology]]
+name = "Heroku"
+category = "hospedagem"
+rules = [
+  { source = "header", key = "via", pattern = '\b(?:vegur|heroku-router)\b' },
+]
+
+[[technology]]
+name = "Google Cloud"
+category = "hospedagem"
+rules = [
+  { source = "header", key = "server", pattern = '^Google Frontend$' },
+  { source = "header", key = "via", pattern = '^1\.1 google$', weight = 50 },
+]
+
+[[technology]]
+name = "Sucuri WAF"
+category = "seguranca"
+rules = [
+  { source = "header", key = "server", pattern = '^Sucuri/Cloudproxy' },
+  { source = "header", key = "x-sucuri-id", pattern = '\w' },
+]
+
+[[technology]]
+name = "Imperva"
+category = "seguranca"
+rules = [
+  { source = "header", key = "x-iinfo", pattern = '\w' },
+  { source = "header", key = "x-cdn", pattern = 'Incapsula|Imperva' },
+  { source = "cookie", pattern = '^(?:incap_ses_|visid_incap_)' },
+]
+
+[[technology]]
+name = "DDoS-Guard"
+category = "seguranca"
+rules = [
+  { source = "header", key = "server", pattern = '^ddos-guard$' },
+]
+
+[[technology]]
+name = "reCAPTCHA"
+category = "seguranca"
+rules = [
+  { source = "script", pattern = '(?:google\.com|recaptcha\.net)/recaptcha/' },
+]
+
+[[technology]]
+name = "hCaptcha"
+category = "seguranca"
+rules = [
+  { source = "script", pattern = 'hcaptcha\.com/1/api\.js' },
+]
+
+[[technology]]
+name = "Cloudflare Turnstile"
+category = "seguranca"
+rules = [
+  { source = "script", pattern = 'challenges\.cloudflare\.com/turnstile/' },
+]
+
+[[technology]]
+name = "PHP"
+category = "linguagem"
+rules = [
+  { source = "header", key = "x-powered-by", pattern = '\bPHP(?:/(\d+(?:\.\d+)*))?', version = 1 },
+  { source = "cookie", pattern = '^PHPSESSID$' },
+]
+
+[[technology]]
+name = "Java"
+category = "linguagem"
+rules = [
+  { source = "cookie", pattern = '^JSESSIONID$', weight = 75 },
+  { source = "header", key = "x-powered-by", pattern = '\b(?:Servlet|JSP)\b' },
+]
+
+[[technology]]
+name = "Python"
+category = "linguagem"
+
+[[technology]]
+name = "Node.js"
+category = "linguagem"
+
+[[technology]]
+name = "Ruby"
+category = "linguagem"
+
+[[technology]]
+name = "ASP.NET"
+category = "framework-backend"
+rules = [
+  { source = "header", key = "x-powered-by", pattern = '^ASP\.NET$' },
+  { source = "header", key = "x-aspnet-version", pattern = '^(\d+(?:\.\d+)*)', version = 1 },
+  { source = "cookie", pattern = '^ASP\.NET_SessionId$' },
+]
+
+[[technology]]
+name = "ASP.NET Core"
+category = "framework-backend"
+rules = [
+  { source = "cookie", pattern = '^\.AspNetCore\.' },
+]
+
+[[technology]]
+name = "Express"
+category = "framework-backend"
+implies = ["Node.js"]
+rules = [
+  { source = "header", key = "x-powered-by", pattern = '^Express$' },
+]
+
+[[technology]]
+name = "Django"
+category = "framework-backend"
+implies = ["Python"]
+rules = [
+  { source = "html", pattern = 'name="csrfmiddlewaretoken"' },
+  { source = "cookie", pattern = '^(?:csrftoken|django_language)$', weight = 50 },
+]
+
+[[technology]]
+name = "Laravel"
+category = "framework-backend"
+implies = ["PHP"]
+rules = [
+  { source = "cookie", pattern = '^laravel_session$' },
+]
+
+[[technology]]
+name = "Ruby on Rails"
+category = "framework-backend"
+implies = ["Ruby"]
+rules = [
+  { source = "meta", key = "csrf-param", pattern = '^authenticity_token$' },
+]
+
+[[technology]]
+name = "Next.js"
+category = "framework-frontend"
+implies = ["React"]
+rules = [
+  { source = "header", key = "x-powered-by", pattern = '^Next\.js(?: (\d+(?:\.\d+)*))?', version = 1 },
+  { source = "script", pattern = '/_next/static/' },
+  { source = "html", pattern = 'id="__NEXT_DATA__"' },
+]
+
+[[technology]]
+name = "Nuxt"
+category = "framework-frontend"
+implies = ["Vue.js"]
+rules = [
+  { source = "script", pattern = '/_nuxt/' },
+  { source = "html", pattern = 'window\.__NUXT__|id="__nuxt"' },
+]
+
+[[technology]]
+name = "React"
+category = "framework-frontend"
+rules = [
+  { source = "html", pattern = 'data-reactroot', weight = 75 },
+  { source = "script", pattern = 'react(?:-dom)?(?:\.production|\.development)?(?:\.min)?\.js', weight = 75 },
+]
+
+[[technology]]
+name = "Vue.js"
+category = "framework-frontend"
+rules = [
+  { source = "html", pattern = 'data-v-[0-9a-f]{8}', weight = 75 },
+  { source = "script", pattern = 'vue(?:\.runtime)?(?:\.global)?(?:\.prod)?(?:\.min)?\.js', weight = 75 },
+]
+
+[[technology]]
+name = "Angular"
+category = "framework-frontend"
+rules = [
+  { source = "html", pattern = 'ng-version="(\d+(?:\.\d+)*)"', version = 1 },
+]
+
+[[technology]]
+name = "AngularJS"
+category = "framework-frontend"
+rules = [
+  { source = "script", pattern = 'angular(?:\.min)?\.js' },
+  { source = "html", pattern = '\sng-app\b', weight = 50 },
+]
+
+[[technology]]
+name = "Svelte"
+category = "framework-frontend"
+rules = [
+  { source = "html", pattern = 'class="[^"]{0,200}\bsvelte-[a-z0-9]{5,}', weight = 75 },
+]
+
+[[technology]]
+name = "Bootstrap"
+category = "framework-frontend"
+rules = [
+  { source = "script", pattern = 'bootstrap(?:[.-](\d+(?:\.\d+)*))?(?:\.bundle)?(?:\.min)?\.js', version = 1 },
+  { source = "link", pattern = 'bootstrap(?:[.-](\d+(?:\.\d+)*))?(?:\.min)?\.css', version = 1 },
+  { source = "link", pattern = 'bootstrap@(\d+(?:\.\d+)*)', version = 1 },
+  { source = "script", pattern = 'bootstrap@(\d+(?:\.\d+)*)', version = 1 },
+]
+
+[[technology]]
+name = "jQuery"
+category = "biblioteca-js"
+rules = [
+  { source = "script", pattern = 'jquery[.-](\d+(?:\.\d+)*)(?:\.slim)?(?:\.min)?\.js', version = 1 },
+  { source = "script", pattern = '/jquery(?:\.slim)?(?:\.min)?\.js\?ver=(\d+(?:\.\d+)*)', version = 1 },
+  { source = "script", pattern = '/jquery(?:\.slim)?(?:\.min)?\.js' },
+  { source = "script", pattern = 'jquery@(\d+(?:\.\d+)*)', version = 1 },
+]
+
+[[technology]]
+name = "jQuery UI"
+category = "biblioteca-js"
+implies = ["jQuery"]
+rules = [
+  { source = "script", pattern = 'jquery-ui(?:[.-](\d+(?:\.\d+)*))?(?:\.custom)?(?:\.min)?\.js', version = 1 },
+]
+
+[[technology]]
+name = "Alpine.js"
+category = "biblioteca-js"
+rules = [
+  { source = "script", pattern = 'alpinejs' },
+]
+
+[[technology]]
+name = "htmx"
+category = "biblioteca-js"
+rules = [
+  { source = "script", pattern = 'htmx(?:\.min)?\.js|htmx\.org' },
+]
+
+[[technology]]
+name = "WordPress"
+category = "cms"
+implies = ["PHP"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^WordPress(?: (\d+(?:\.\d+)*))?', version = 1 },
+  { source = "script", pattern = '/wp-(?:content|includes)/' },
+  { source = "link", pattern = '/wp-(?:content|includes)/' },
+  { source = "html", pattern = 'https://api\.w\.org/' },
+]
+
+[[technology]]
+name = "WooCommerce"
+category = "e-commerce"
+implies = ["WordPress"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^WooCommerce(?: (\d+(?:\.\d+)*))?', version = 1 },
+  { source = "script", pattern = '/plugins/woocommerce/' },
+  { source = "link", pattern = '/plugins/woocommerce/' },
+]
+
+[[technology]]
+name = "Drupal"
+category = "cms"
+implies = ["PHP"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^Drupal(?: (\d+))?', version = 1 },
+  { source = "header", key = "x-generator", pattern = '^Drupal(?: (\d+))?', version = 1 },
+  { source = "header", key = "x-drupal-cache", pattern = '\w' },
+  { source = "header", key = "x-drupal-dynamic-cache", pattern = '\w' },
+  { source = "script", pattern = '/(?:core/)?misc/drupal\.js' },
+]
+
+[[technology]]
+name = "Joomla"
+category = "cms"
+implies = ["PHP"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^Joomla!' },
+  { source = "script", pattern = '/media/(?:jui|system)/js/', weight = 75 },
+]
+
+[[technology]]
+name = "Ghost"
+category = "cms"
+implies = ["Node.js"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^Ghost(?: (\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Wix"
+category = "cms"
+rules = [
+  { source = "header", key = "x-wix-request-id", pattern = '\w' },
+  { source = "meta", key = "generator", pattern = 'Wix\.com Website Builder' },
+]
+
+[[technology]]
+name = "Squarespace"
+category = "cms"
+rules = [
+  { source = "script", pattern = '(?:static1|assets)\.squarespace\.com' },
+  { source = "html", pattern = 'Static\.SQUARESPACE_CONTEXT' },
+]
+
+[[technology]]
+name = "Shopify"
+category = "e-commerce"
+rules = [
+  { source = "header", key = "x-shopid", pattern = '\w' },
+  { source = "header", key = "x-shopify-stage", pattern = '\w' },
+  { source = "script", pattern = 'cdn\.shopify\.com' },
+]
+
+[[technology]]
+name = "Magento"
+category = "e-commerce"
+implies = ["PHP"]
+rules = [
+  { source = "html", pattern = 'type="text/x-magento-init"' },
+  { source = "script", pattern = '/static/version\d+/frontend/' },
+]
+
+[[technology]]
+name = "PrestaShop"
+category = "e-commerce"
+implies = ["PHP"]
+rules = [
+  { source = "meta", key = "generator", pattern = 'PrestaShop' },
+  { source = "cookie", pattern = '^PrestaShop-' },
+]
+
+[[technology]]
+name = "Hugo"
+category = "gerador-de-site"
+rules = [
+  { source = "meta", key = "generator", pattern = '^Hugo(?: (\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Jekyll"
+category = "gerador-de-site"
+rules = [
+  { source = "meta", key = "generator", pattern = '^Jekyll(?: v(\d+(?:\.\d+)*))?', version = 1 },
+]
+
+[[technology]]
+name = "Gatsby"
+category = "gerador-de-site"
+implies = ["React"]
+rules = [
+  { source = "meta", key = "generator", pattern = '^Gatsby(?: (\d+(?:\.\d+)*))?', version = 1 },
+  { source = "html", pattern = 'id="___gatsby"' },
+]
+
+[[technology]]
+name = "Google Analytics"
+category = "analytics"
+rules = [
+  { source = "script", pattern = 'google-analytics\.com/(?:ga|analytics)\.js|googletagmanager\.com/gtag/js' },
+  { source = "html", pattern = 'google-analytics\.com/(?:ga|analytics)\.js' },
+]
+
+[[technology]]
+name = "Google Tag Manager"
+category = "analytics"
+rules = [
+  { source = "script", pattern = 'googletagmanager\.com/gtm\.js' },
+  { source = "html", pattern = 'googletagmanager\.com/(?:gtm\.js|ns\.html)' },
+]
+
+[[technology]]
+name = "Hotjar"
+category = "analytics"
+rules = [
+  { source = "html", pattern = 'static\.hotjar\.com' },
+]
+
+[[technology]]
+name = "Matomo"
+category = "analytics"
+rules = [
+  { source = "html", pattern = '\b(?:matomo|piwik)\.js' },
+  { source = "cookie", pattern = '^_pk_(?:id|ses)\.' },
+]
+
+[[technology]]
+name = "Meta Pixel"
+category = "analytics"
+rules = [
+  { source = "html", pattern = 'connect\.facebook\.net/\w+/fbevents\.js' },
+]
+
+[[technology]]
+name = "Microsoft Clarity"
+category = "analytics"
+rules = [
+  { source = "html", pattern = 'clarity\.ms/tag' },
+]
+
+[[technology]]
+name = "Plausible"
+category = "analytics"
+rules = [
+  { source = "script", pattern = 'plausible\.io/js/' },
+]
+
+[[technology]]
+name = "Stripe"
+category = "pagamento"
+rules = [
+  { source = "script", pattern = 'js\.stripe\.com' },
+]
+
+[[technology]]
+name = "PayPal"
+category = "pagamento"
+rules = [
+  { source = "script", pattern = 'paypal\.com/sdk/js|paypalobjects\.com' },
+]
+
+[[technology]]
+name = "Font Awesome"
+category = "fontes"
+rules = [
+  { source = "link", pattern = 'font-?awesome' },
+  { source = "script", pattern = 'kit\.fontawesome\.com' },
+]
+
+[[technology]]
+name = "Google Fonts"
+category = "fontes"
+rules = [
+  { source = "link", pattern = 'fonts\.googleapis\.com' },
+]

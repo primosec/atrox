@@ -100,6 +100,7 @@ catálogo** retorna à lista. Na CLI, `atrox tools show <id>` mostra o mesmo con
 - perfil com a data de aprovação, ou o perfil sugerido com **Revisar e aprovar**;
 - parâmetros: no aplicativo, os valores preenchidos seguem para a revisão do plano por **Revisar plano e
   executar**; na CLI, o próximo passo já traz o comando `atrox run` com os parâmetros obrigatórios;
+- resultado estruturado da última execução, quando a ferramenta declara `[output]`;
 - última execução (status, código de saída, duração, log) e as últimas 20 linhas da saída registrada, com
   sequências de terminal removidas e segredos mascarados;
 - o próximo passo recomendado para o estado atual.
@@ -116,6 +117,19 @@ catálogo** retorna à lista. Na CLI, `atrox tools show <id>` mostra o mesmo con
 O estado é um resumo: o plano de execução continua sendo a verificação definitiva e pode trazer outros bloqueios
 (por exemplo, risco crítico no host). A data de aprovação é apagada sempre que o perfil é revogado: arquivo de
 entrada trocado, conteúdo alterado detectado na varredura ou perfil removido.
+
+### Nova ferramenta no padrão
+
+```bash
+atrox new-tool forensics hash_identifier --description "Calcula hashes e verifica a integridade de arquivos"
+atrox scan
+```
+
+`atrox new-tool <categoria> <nome>` cria a pasta da ferramenta dentro do diretório monitorado, já com manifesto,
+`main.py`, README, CHANGELOG, `pyproject.toml` e testes. Nada é executado nem instalado, e nenhuma pasta existente é
+sobrescrita. Com mais de um diretório monitorado, informe a raiz com `--root`. O comando mostra os próximos passos:
+implementar, validar, catalogar com `atrox scan`, revisar e aprovar. Regras completas na seção 8.1 de
+[tool-standard.md](tool-standard.md).
 
 ### Manifesto opcional `atrox-tool.toml`
 
@@ -210,6 +224,16 @@ diretório (caminho absoluto). Cada valor vira um único argumento `--flag=valor
 continuam disponíveis em "Argumentos adicionais" ou após `--`, e são passados depois dos parâmetros. Alterar
 qualquer parâmetro depois de revisar o plano exige revisar de novo. Regras completas em
 [tool-standard.md](tool-standard.md), seção 4.1.
+
+### Resultado estruturado
+
+Ferramentas que declaram `[output] format = "json"` devolvem campos, por exemplo `SHA-256` e `Comparação`. O plano
+mostra a linha "Resultado estruturado" e, ao final, a sessão de execução, `atrox run` e a página da ferramenta
+exibem a seção "Resultado (produzido pela ferramenta)". Os campos são sempre texto, com sequências de terminal
+removidas e segredos mascarados, e ficam no histórico criptografado. Resultado ausente, inválido, acima de 64 KiB
+ou com o arquivo trocado por link é descartado, e o motivo aparece no lugar dos campos. A integridade do arquivo
+da ferramenta é outra coisa e continua na linha "Integridade" da página. Regras completas em
+[tool-standard.md](tool-standard.md), seção 4.2.
 
 ### Console de processos
 

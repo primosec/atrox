@@ -9,11 +9,10 @@ from atrox.application.services.tool_overview_service import (
     LAST_OUTPUT_LINES,
     MAX_OUTPUT_LINE_LENGTH,
     fit_line,
-    strip_terminal_controls,
 )
 from atrox.domain.entities import ExecutionRecord, Tool
 from atrox.domain.errors import EntityNotFoundError
-from atrox.domain.services import REDACTED
+from atrox.domain.services import REDACTED, strip_terminal_controls
 from atrox.domain.value_objects import (
     ContentHash,
     ExecutionStatus,

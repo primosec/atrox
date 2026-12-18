@@ -1,0 +1,31 @@
+# Changelog do ATROX Tech Fingerprint
+
+Todas as mudanças relevantes do ATROX Tech Fingerprint (`recon.tech_fingerprint`) são registradas neste arquivo.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e a ferramenta adota
+[Versionamento Semântico](https://semver.org/lang/pt-BR/), independente da versão do ATROX. As tags desta
+ferramenta têm o formato `tech-fingerprint/vX.Y.Z`.
+
+## [Não lançado]
+
+## [0.1.0] - 2026-12-18
+
+### Adicionado
+
+- Primeira versão alfa, catalogável pelo ATROX 0.1.0 com manifesto, perfil sugerido `host-safe`, 7 parâmetros
+  tipados e resultado estruturado (`[output] format = "json"`).
+- Identificação de tecnologias por cabeçalhos, cookies, meta tags, scripts, folhas de estilo e HTML, com
+  evidência, confiança, versão quando visível e tecnologias inferidas (por exemplo Next.js implica React).
+- Catálogo próprio de assinaturas em `tech_fingerprint/data/signatures.toml`, validado ao carregar.
+- Uma requisição GET por execução, com redirecionamentos somente dentro do mesmo site, corpo limitado e lido
+  parcialmente quando passa do limite, e certificado TLS validado por padrão (`--tls-no-verify` só com opção).
+- Observação quando um redirecionamento rebaixa a página de HTTPS para HTTP.
+- Documentação: `README.md` e `GUIA-DE-USO.md`.
+- Declarações do servidor que nenhuma assinatura reconhece (`Server`, `X-Powered-By`, `X-Generator`, meta
+  `generator`) e lista de versões expostas.
+- Saída em texto ou JSON (`schema_version` 1), plano sem rede (`--plan`) e códigos de saída 0, 1, 2 e 3.
+- API Python (`FingerprintService`) que devolve dataclasses, usada pela CLI.
+- Testes automatizados sem acesso à rede.
+
+[Não lançado]: https://github.com/primosec/atrox/compare/tech-fingerprint/v0.1.0...HEAD
+[0.1.0]: https://github.com/primosec/atrox/releases/tag/tech-fingerprint/v0.1.0

@@ -10,6 +10,7 @@ from atrox.application.services.report_service import ReportService
 from atrox.application.services.scan_service import ScanControl, ScanService
 from atrox.application.services.settings_service import SettingsService
 from atrox.application.services.tool_overview_service import ToolOverviewService
+from atrox.application.services.tool_scaffold_service import ToolScaffoldService
 
 __all__ = [
     "AuditService",
@@ -25,4 +26,5 @@ __all__ = [
     "ScanService",
     "SettingsService",
     "ToolOverviewService",
+    "ToolScaffoldService",
 ]

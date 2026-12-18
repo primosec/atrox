@@ -9,15 +9,19 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QVBoxLayout, QWi
 from atrox.application.common import CancellationSource
 from atrox.application.dto import ExecutionPlan
 from atrox.domain.entities import ExecutionRecord
+from atrox.domain.value_objects import ResultStatus
 from atrox.presentation.gui.context import GuiContext
 from atrox.presentation.gui.feedback import describe_error
 from atrox.presentation.gui.pages.terminal.output import OutputChunk, ReportingSink
 from atrox.presentation.gui.presenters.execution_plan import command_line
+from atrox.presentation.gui.presenters.execution_result import RESULT_TITLE
 from atrox.presentation.gui.presenters.labels import STATUS_LABELS
 from atrox.presentation.gui.theme import Level, level_color, monospace_font, status_level
 from atrox.presentation.gui.widgets.banner import Banner
+from atrox.presentation.gui.widgets.card import Card
 from atrox.presentation.gui.widgets.console_view import ConsoleView
 from atrox.presentation.gui.widgets.pill import Pill
+from atrox.presentation.gui.widgets.result_view import ResultView
 from atrox.presentation.gui.widgets.style import ButtonVariant, make_button
 from atrox.presentation.gui.workers import ProgressReporter
 
@@ -42,6 +46,10 @@ class ExecutionSessionView(QWidget):
         self._status = QLabel("Aguardando início.")
         self._status.setWordWrap(True)
         self._stop = make_button("Interromper", self.stop, variant=ButtonVariant.DANGER)
+        self._result = ResultView()
+        self._result_card = Card(RESULT_TITLE)
+        self._result_card.add_widget(self._result)
+        self._result_card.setVisible(False)
         self._build_layout()
 
     @property
@@ -59,6 +67,14 @@ class ExecutionSessionView(QWidget):
     @property
     def console(self) -> ConsoleView:
         return self._console
+
+    @property
+    def result_view(self) -> ResultView:
+        return self._result
+
+    @property
+    def result_visible(self) -> bool:
+        return self._result_card.isVisibleTo(self)
 
     def start(self) -> None:
         if self._running:
@@ -121,6 +137,7 @@ class ExecutionSessionView(QWidget):
         layout.addWidget(self._console, 1)
         layout.addLayout(buttons)
         layout.addWidget(self._status)
+        layout.addWidget(self._result_card)
 
     def _on_output(self, payload: object) -> None:
         if isinstance(payload, OutputChunk):
@@ -135,6 +152,8 @@ class ExecutionSessionView(QWidget):
         exit_code = "indisponível" if record.exit_code is None else str(record.exit_code)
         log = str(record.log_path) if record.log_path else "não gerado"
         self._set_status(f"{STATUS_LABELS[record.status]}. Código de saída: {exit_code}. Log: {log}", level)
+        self._result.show_record(record)
+        self._result_card.setVisible(record.result_status is not ResultStatus.NOT_DECLARED)
         self.state_changed.emit()
 
     def _on_failed(self, error: BaseException) -> None:

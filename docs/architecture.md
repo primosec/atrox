@@ -43,7 +43,7 @@ libvirt: elas dependem de portas (`typing.Protocol`) implementadas por adaptador
 | Camada | Pacote | Responsabilidade | Pode importar |
 | --- | --- | --- | --- |
 | Domínio | `atrox.domain` | Entidades imutáveis, objetos de valor, portas, políticas puras (`RiskAssessor`, `IsolationPolicy`, `PasswordPolicy`, `LockoutPolicy`, `SecretRedactor`, `ensure_within`), hierarquia de erros `AtroxError` | Somente a biblioteca padrão |
-| Aplicação | `atrox.application` | Casos de uso (`AuthService`, `ScanService`, `CatalogService`, `ExecutionService`, `LabService`, `ReportService`, `BackupService`, `DashboardService`, `SettingsService`, `AuditService`, `ToolOverviewService`), `Session`, `AppSettings`, DTOs | `domain` |
+| Aplicação | `atrox.application` | Casos de uso (`AuthService`, `ScanService`, `CatalogService`, `ExecutionService`, `LabService`, `ReportService`, `BackupService`, `DashboardService`, `SettingsService`, `AuditService`, `ToolOverviewService`, `ToolScaffoldService`), gerador de ferramentas (`scaffold/`), `Session`, `AppSettings`, DTOs | `domain` |
 | Infraestrutura | `atrox.infrastructure` | Adaptadores concretos das portas | `domain`, `application` |
 | Apresentação | `atrox.presentation` | CLI e GUI. Convertem entrada do usuário em DTOs e exibem resultados | `application`, `domain`, `bootstrap` |
 | Bootstrap | `atrox.bootstrap` | `build_container()` cria e conecta todas as dependências | Todas |

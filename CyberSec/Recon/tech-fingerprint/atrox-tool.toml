@@ -1,0 +1,70 @@
+[tool]
+id = "recon.tech_fingerprint"
+name = "ATROX Tech Fingerprint"
+version = "0.1.0"
+description = "Identificação autorizada das tecnologias de uma aplicação web: servidor, CDN, linguagem, frameworks, CMS, bibliotecas JavaScript, analytics e proteções, com evidência e confiança para cada item. Tráfego de rede: uma requisição GET ativa à página informada, com até 5 redirecionamentos somente dentro do mesmo site, corpo limitado e certificado TLS validado por padrão. Não faz crawling, força bruta, varredura de portas nem exploração."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "fingerprint", "http", "web", "cms", "tecnologias", "osint"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "target"
+label = "Alvo (URL http/https ou domínio)"
+type = "text"
+required = true
+description = "Sem esquema, usa https://. Aceita porta explícita, por exemplo http://localhost:3000/."
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar a requisição planejada (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "timeout"
+label = "Tempo máximo da requisição (segundos)"
+type = "integer"
+flag = "--timeout"
+minimum = 1
+maximum = 60
+
+[[parameters]]
+name = "max_kb"
+label = "Tamanho máximo do corpo analisado (KiB)"
+type = "integer"
+flag = "--max-kb"
+minimum = 16
+maximum = 4096
+
+[[parameters]]
+name = "max_redirects"
+label = "Redirecionamentos seguidos dentro do mesmo site"
+type = "integer"
+flag = "--max-redirects"
+minimum = 0
+maximum = 5
+
+[[parameters]]
+name = "tls_no_verify"
+label = "Aceitar certificado TLS inválido (somente laboratório próprio)"
+type = "flag"
+flag = "--tls-no-verify"
+description = "Desativa a validação do certificado e registra isso no resultado."
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"

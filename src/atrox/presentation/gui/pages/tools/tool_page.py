@@ -11,13 +11,17 @@ from atrox.presentation.gui.context import GuiContext
 from atrox.presentation.gui.dialogs.parameter_form import ParameterForm
 from atrox.presentation.gui.pages.dashboard.sections import execution_entries
 from atrox.presentation.gui.pages.tools.tool_actions import ToolActions
+from atrox.presentation.gui.presenters.execution_result import RESULT_TITLE
 from atrox.presentation.gui.presenters.tool_page import (
+    NO_EXECUTION,
     STATE_LEVELS,
     breadcrumb,
     last_execution_rows,
     next_step,
     output_text,
     overview_rows,
+    result_placeholder,
+    shows_result,
     suggestion_text,
 )
 from atrox.presentation.gui.theme import Level, monospace_font
@@ -26,6 +30,7 @@ from atrox.presentation.gui.widgets.card import Card
 from atrox.presentation.gui.widgets.key_value_view import KeyValueView
 from atrox.presentation.gui.widgets.list_card import ListCard
 from atrox.presentation.gui.widgets.pill import Pill, RiskBadge
+from atrox.presentation.gui.widgets.result_view import ResultView
 from atrox.presentation.gui.widgets.style import ButtonVariant, make_button, scrollable
 
 OUTPUT_MIN_HEIGHT = 140
@@ -75,6 +80,9 @@ class ToolPageView(QWidget):
         self._output.setFont(monospace_font())
         self._output.setMinimumHeight(OUTPUT_MIN_HEIGHT)
         self._history = ListCard("Execuções recentes", "Nenhuma execução desta ferramenta.")
+        self._result = ResultView()
+        self._result_card = Card(RESULT_TITLE)
+        self._result_card.add_widget(self._result)
         self._run = make_button("Revisar plano e executar", self._run_tool, variant=ButtonVariant.PRIMARY)
         self._run.setVisible(allow_execution)
         self._approve = make_button("Revisar e aprovar", self._approve_suggested)
@@ -98,6 +106,14 @@ class ToolPageView(QWidget):
     @property
     def parameter_form(self) -> ParameterForm | None:
         return self._parameter_form
+
+    @property
+    def result_view(self) -> ResultView:
+        return self._result
+
+    @property
+    def result_visible(self) -> bool:
+        return self._result_card.isVisibleTo(self)
 
     @property
     def tool_id(self) -> int | None:
@@ -132,6 +148,7 @@ class ToolPageView(QWidget):
         self._favorite.setText("Remover dos favoritos" if tool.favorite else "Favoritar")
         if previous is None or previous.tool.id != tool.id or previous.tool.parameters != tool.parameters:
             self._rebuild_parameters(overview)
+        self._show_result(overview)
         self._last_execution.set_rows(last_execution_rows(overview.last_execution))
         self._output.setPlainText(output_text(overview))
         self._history.set_entries(execution_entries(overview.details.recent_executions))
@@ -175,12 +192,22 @@ class ToolPageView(QWidget):
         column.addWidget(summary)
         column.addWidget(self._parameters_card)
         column.addLayout(actions)
+        column.addWidget(self._result_card)
         column.addWidget(result)
         column.addWidget(self._history)
         column.addStretch(1)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(scrollable(content))
+
+    def _show_result(self, overview: ToolOverview) -> None:
+        self._result_card.setVisible(shows_result(overview))
+        record = overview.last_execution
+        placeholder = result_placeholder(overview)
+        if record is not None and placeholder is None:
+            self._result.show_record(record)
+        else:
+            self._result.show_message(placeholder or NO_EXECUTION)
 
     def _rebuild_parameters(self, overview: ToolOverview) -> None:
         if self._parameter_form is not None:

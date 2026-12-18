@@ -1,4 +1,15 @@
 from atrox.domain.entities.audit import AuditEvent
+from atrox.domain.entities.blueprint import (
+    INITIAL_TOOL_VERSION,
+    MAX_BLUEPRINT_DESCRIPTION_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
+    MAX_FOLDER_NAME_LENGTH,
+    ScaffoldFile,
+    ToolBlueprint,
+    display_name_from,
+    ensure_folder_name,
+    ensure_plain_text,
+)
 from atrox.domain.entities.category import Category
 from atrox.domain.entities.directory import WatchedDirectory
 from atrox.domain.entities.discovery import (
@@ -14,7 +25,7 @@ from atrox.domain.entities.discovery import (
     ToolDiscovered,
     ToolManifest,
 )
-from atrox.domain.entities.execution import ExecutionProfile, ExecutionRecord
+from atrox.domain.entities.execution import ExecutionProfile, ExecutionRecord, ResultField
 from atrox.domain.entities.lab import (
     IsolationAssessment,
     IsolationFinding,
@@ -31,7 +42,11 @@ from atrox.domain.entities.tool import Tool, normalize_tag, normalize_tags
 from atrox.domain.entities.vault import KdfParameters, LockoutState, VaultHeader
 
 __all__ = [
+    "INITIAL_TOOL_VERSION",
     "MANIFEST_FILE_NAME",
+    "MAX_BLUEPRINT_DESCRIPTION_LENGTH",
+    "MAX_DISPLAY_NAME_LENGTH",
+    "MAX_FOLDER_NAME_LENGTH",
     "AuditEvent",
     "Category",
     "DiscoveredTool",
@@ -47,6 +62,8 @@ __all__ = [
     "ParameterKind",
     "PathSkipped",
     "ReportReference",
+    "ResultField",
+    "ScaffoldFile",
     "ScanEvent",
     "ScanFailed",
     "ScanOptions",
@@ -55,6 +72,7 @@ __all__ = [
     "SkipReason",
     "Snapshot",
     "Tool",
+    "ToolBlueprint",
     "ToolDiscovered",
     "ToolManifest",
     "ToolParameter",
@@ -62,7 +80,10 @@ __all__ = [
     "VirtualMachine",
     "VirtualNetwork",
     "WatchedDirectory",
+    "display_name_from",
+    "ensure_folder_name",
     "ensure_parameter_set",
+    "ensure_plain_text",
     "normalize_tag",
     "normalize_tags",
 ]

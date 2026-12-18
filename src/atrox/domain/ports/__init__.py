@@ -7,6 +7,8 @@ from atrox.domain.ports.filesystem import (
     LogWriter,
     PathInspector,
     ReportStore,
+    ResultFileStore,
+    ToolScaffoldWriter,
 )
 from atrox.domain.ports.process import (
     CommandSpec,
@@ -67,9 +69,11 @@ __all__ = [
     "ProcessRunner",
     "ReportRepository",
     "ReportStore",
+    "ResultFileStore",
     "SecureRandom",
     "ToolQuery",
     "ToolRepository",
+    "ToolScaffoldWriter",
     "UnitOfWork",
     "UnitOfWorkFactory",
     "VaultStore",

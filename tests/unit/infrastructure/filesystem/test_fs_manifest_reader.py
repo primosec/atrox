@@ -152,7 +152,7 @@ format = "json"
 """
 
 
-def test_reads_identifier_and_compatibility_without_warnings_for_planned_sections(tmp_path: Path) -> None:
+def test_reads_identifier_compatibility_and_output_without_warnings(tmp_path: Path) -> None:
     (tmp_path / "main.py").write_text("print(1)\n")
 
     manifest = ManifestReader().read(_write_manifest(tmp_path, MANIFEST_V1))
@@ -161,6 +161,7 @@ def test_reads_identifier_and_compatibility_without_warnings_for_planned_section
     assert manifest.tool_id == "forensics.hash_identifier"
     assert manifest.minimum_atrox_version == "0.1.0"
     assert manifest.profile == "host-safe"
+    assert manifest.output_format == "json"
     assert manifest.warnings == ()
 
 
@@ -302,3 +303,27 @@ def test_unknown_parameter_field_warns_but_keeps_parameters(tmp_path: Path) -> N
     assert manifest is not None
     assert [item.name for item in manifest.parameters] == ["target"]
     assert manifest.warnings == ("Campo parameters.placeholder desconhecido no parâmetro 1; ignorado",)
+
+
+def test_unknown_output_field_warns_and_keeps_format(tmp_path: Path) -> None:
+    content = """
+[tool]
+name = "x"
+
+[output]
+format = "json"
+schema = "v2"
+"""
+
+    manifest = ManifestReader().read(_write_manifest(tmp_path, content))
+
+    assert manifest is not None
+    assert manifest.output_format == "json"
+    assert manifest.warnings == ("Campo output.schema desconhecido no manifesto; ignorado",)
+
+
+def test_manifest_without_output_has_empty_format(tmp_path: Path) -> None:
+    manifest = ManifestReader().read(_write_manifest(tmp_path, '[tool]\nname = "x"\n'))
+
+    assert manifest is not None
+    assert manifest.output_format == ""

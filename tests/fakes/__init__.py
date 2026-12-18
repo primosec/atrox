@@ -15,6 +15,8 @@ from tests.fakes.filesystem import (
     FakeLogWriter,
     FakePathInspector,
     FakeReportStore,
+    FakeResultFileStore,
+    FakeToolScaffoldWriter,
 )
 from tests.fakes.process import (
     FakeEnvironmentProvider,
@@ -50,7 +52,9 @@ __all__ = [
     "FakePrivilegeInspector",
     "FakeProcessRunner",
     "FakeReportStore",
+    "FakeResultFileStore",
     "FakeSecureRandom",
+    "FakeToolScaffoldWriter",
     "FixedClock",
     "InMemoryDatabase",
     "InMemoryDatabaseGateway",

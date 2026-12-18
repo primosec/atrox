@@ -10,6 +10,7 @@ from rich.text import Text
 
 from atrox.application.dto import ExecutionPlan
 from atrox.domain.entities import ExecutionProfile, ExecutionRecord
+from atrox.domain.value_objects import MAX_RESULT_BYTES, RESULT_FILE_VARIABLE, ResultStatus
 from atrox.presentation.cli.formatters.common import (
     build_table,
     bullet_list,
@@ -26,6 +27,16 @@ from atrox.presentation.cli.formatters.common import (
 )
 
 UNAVAILABLE = "Indisponível"
+RESULT_TITLE = "Resultado (produzido pela ferramenta)"
+
+_RESULT_STYLES: dict[ResultStatus, str] = {
+    ResultStatus.NOT_DECLARED: "muted",
+    ResultStatus.CAPTURED: "success",
+    ResultStatus.EMPTY: "warning",
+    ResultStatus.INVALID: "critical",
+    ResultStatus.TOO_LARGE: "critical",
+    ResultStatus.UNREADABLE: "critical",
+}
 
 
 def executions_table(
@@ -73,6 +84,7 @@ def plan_view(plan: ExecutionPlan) -> RenderableType:
         ("Rede", plain(plan.network_policy)),
         ("Caminhos acessíveis", joined(str(path) for path in plan.mounted_paths)),
         ("Limites", plain(_limits(plan.profile))),
+        ("Resultado estruturado", plain(result_channel(plan.structured_output))),
     ]
     sections: list[RenderableType] = [key_value_table(rows)]
     if plan.warnings:
@@ -94,6 +106,30 @@ def execution_result_view(record: ExecutionRecord) -> Panel:
         ("Log", path_text(record.log_path)),
     ]
     return titled_panel(key_value_table(rows), "Resultado da execução")
+
+
+def result_channel(declared: bool) -> str:
+    if not declared:
+        return "não declarado no manifesto"
+    return f"JSON em {RESULT_FILE_VARIABLE}, até {format_bytes(MAX_RESULT_BYTES)}"
+
+
+def structured_result_view(record: ExecutionRecord) -> RenderableType | None:
+    status = record.result_status
+    if status is ResultStatus.NOT_DECLARED:
+        return None
+    summary = Text(status.label, style=_RESULT_STYLES[status])
+    if status is ResultStatus.CAPTURED:
+        summary.append(f": {len(record.result_fields)} campo(s), segredos mascarados")
+    if record.result_truncated:
+        summary.append("; campos além do limite foram descartados", style="warning")
+    parts: list[RenderableType] = [summary]
+    if record.result_fields:
+        fields = build_table("Campo", "Valor")
+        for field in record.result_fields:
+            fields.add_row(plain(field.name, style="bold"), plain(field.value))
+        parts.append(fields)
+    return titled_panel(Group(*parts), RESULT_TITLE)
 
 
 def _profile_label(profile: ExecutionProfile | None) -> str | None:

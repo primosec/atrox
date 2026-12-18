@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Protocol
 
-from atrox.domain.entities import ScanEvent, ScanOptions
+from atrox.domain.entities import ScaffoldFile, ScanEvent, ScanOptions
 from atrox.domain.ports.system import CancellationToken
 from atrox.domain.value_objects import ContentHash, OutputStream
 
@@ -40,6 +40,12 @@ class ExecutionLogStore(Protocol):
     def read_tail(self, path: Path, max_bytes: int) -> str | None: ...
 
 
+class ResultFileStore(Protocol):
+    def prepare(self, name: str) -> Path: ...
+
+    def collect(self, path: Path, max_bytes: int) -> bytes | None: ...
+
+
 class ReportStore(Protocol):
     def write(self, slug: str, markdown: str) -> Path: ...
 
@@ -50,3 +56,11 @@ class ReportStore(Protocol):
 
 class ExportStore(Protocol):
     def write(self, file_name: str, content: str) -> Path: ...
+
+
+class ToolScaffoldWriter(Protocol):
+    def category_folders(self, root: Path) -> tuple[str, ...]: ...
+
+    def occupied(self, root: Path, folder_name: str) -> tuple[Path, ...]: ...
+
+    def write(self, root: Path, category_folder: str, folder_name: str, files: Sequence[ScaffoldFile]) -> Path: ...

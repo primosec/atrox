@@ -232,6 +232,7 @@ class ScanService:
             suggested_profile=resolution.suggested_profile,
             minimum_atrox_version=resolution.minimum_atrox_version,
             parameters=resolution.parameters,
+            output_format=resolution.output_format,
             last_scanned_at=scanned_at,
             updated_at=scanned_at,
         )
@@ -293,6 +294,7 @@ class ScanService:
             suggested_profile=resolution.suggested_profile,
             minimum_atrox_version=resolution.minimum_atrox_version,
             parameters=resolution.parameters,
+            output_format=resolution.output_format,
         )
 
     @staticmethod

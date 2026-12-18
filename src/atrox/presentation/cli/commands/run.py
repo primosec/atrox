@@ -14,7 +14,7 @@ from atrox.presentation.cli.commands.lookups import profile_for
 from atrox.presentation.cli.console import console, print_error, print_info, print_warning
 from atrox.presentation.cli.context import authenticated
 from atrox.presentation.cli.errors import CANCELLED, ExitCode, report
-from atrox.presentation.cli.formatters.executions import execution_result_view, plan_view
+from atrox.presentation.cli.formatters.executions import execution_result_view, plan_view, structured_result_view
 from atrox.presentation.cli.prompts import confirm, confirm_by_typing
 from atrox.presentation.cli.sanitizer import sanitize
 
@@ -105,4 +105,7 @@ def _execute(container: Container, plan: ExecutionPlan) -> ExitCode:
     )
     console.rule(style="muted")
     console.print(execution_result_view(record))
+    structured = structured_result_view(record)
+    if structured is not None:
+        console.print(structured)
     return _EXIT_CODES.get(record.status, ExitCode.FAILURE)
