@@ -91,7 +91,7 @@ def plan_view(plan: ExecutionPlan) -> RenderableType:
         sections.extend([Text(""), Text("Avisos", style="warning"), bullet_list(plan.warnings, "warning")])
     if plan.blockers:
         sections.extend([Text(""), Text("Bloqueios", style="critical"), bullet_list(plan.blockers, "critical")])
-    border = "critical" if plan.blockers else "warning" if plan.warnings else "accent"
+    border = "critical" if plan.blockers else "warning" if plan.warnings else "info"
     return titled_panel(Group(*sections), "Revisão de execução", border_style=border)
 
 

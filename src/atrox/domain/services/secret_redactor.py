@@ -6,7 +6,8 @@ from collections.abc import Iterable, Mapping
 REDACTED = "[REDACTED]"
 
 _SENSITIVE_KEY = re.compile(
-    r"(pass(word|wd|phrase)?|secret|token|api[_-]?key|auth(orization)?|bearer|credential|private[_-]?key|session|cookie)",
+    r"(pass(?!ive(?![a-z]))|secret|token|api[_-]?key|auth(?!or(?:i[sz]ed|ity|s)?(?![a-z]))"
+    r"|bearer|credential|private[_-]?key|session|cookie)",
     re.IGNORECASE,
 )
 
@@ -40,16 +41,18 @@ class SecretRedactor:
         for argument in arguments:
             if hide_next:
                 result.append(REDACTED)
-                hide_next = False
-                continue
-            if argument.startswith("-") and "=" not in argument and _SENSITIVE_KEY.search(argument):
+            elif _expects_secret(argument):
                 result.append(argument)
-                hide_next = True
-                continue
-            result.append(self.redact_text(argument))
+            else:
+                result.append(self.redact_text(argument))
+            hide_next = _expects_secret(argument)
         return tuple(result)
 
     def redact_mapping(self, values: Mapping[str, str]) -> dict[str, str]:
         return {
             key: REDACTED if _SENSITIVE_KEY.search(key) else self.redact_text(value) for key, value in values.items()
         }
+
+
+def _expects_secret(argument: str) -> bool:
+    return argument.startswith("-") and "=" not in argument and _SENSITIVE_KEY.search(argument) is not None

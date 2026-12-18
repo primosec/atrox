@@ -1,0 +1,513 @@
+[[services]]
+port = 21
+name = "FTP"
+group = "remote"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 22
+name = "SSH"
+group = "remote"
+
+[[services]]
+port = 23
+name = "Telnet"
+group = "remote"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 25
+name = "SMTP"
+group = "other"
+
+[[services]]
+port = 53
+name = "DNS"
+group = "other"
+
+[[services]]
+port = 79
+name = "Finger"
+group = "other"
+attention = "serviço legado que revela usuários"
+
+[[services]]
+port = 80
+name = "HTTP"
+group = "web"
+
+[[services]]
+port = 81
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 88
+name = "Kerberos"
+group = "other"
+
+[[services]]
+port = 110
+name = "POP3"
+group = "other"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 111
+name = "RPC bind"
+group = "other"
+attention = "revela serviços RPC: não exponha fora da rede de confiança"
+
+[[services]]
+port = 113
+name = "Ident"
+group = "other"
+attention = "serviço legado que revela usuários"
+
+[[services]]
+port = 119
+name = "NNTP"
+group = "other"
+
+[[services]]
+port = 135
+name = "MS RPC"
+group = "other"
+attention = "não exponha fora da rede de confiança"
+
+[[services]]
+port = 139
+name = "NetBIOS"
+group = "other"
+attention = "não exponha fora da rede de confiança"
+
+[[services]]
+port = 143
+name = "IMAP"
+group = "other"
+attention = "sem STARTTLS, credenciais passam em texto claro"
+
+[[services]]
+port = 179
+name = "BGP"
+group = "other"
+attention = "só deve aceitar vizinhos conhecidos"
+
+[[services]]
+port = 389
+name = "LDAP"
+group = "other"
+attention = "sem STARTTLS, credenciais passam em texto claro"
+
+[[services]]
+port = 443
+name = "HTTPS"
+group = "web"
+
+[[services]]
+port = 445
+name = "SMB"
+group = "other"
+attention = "não exponha fora da rede de confiança"
+
+[[services]]
+port = 465
+name = "SMTPS"
+group = "other"
+
+[[services]]
+port = 512
+name = "rexec"
+group = "remote"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 513
+name = "rlogin"
+group = "remote"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 514
+name = "rsh"
+group = "remote"
+attention = "protocolo sem criptografia: credenciais passam em texto claro"
+
+[[services]]
+port = 515
+name = "LPD (impressão)"
+group = "other"
+
+[[services]]
+port = 548
+name = "AFP"
+group = "other"
+
+[[services]]
+port = 554
+name = "RTSP (câmeras)"
+group = "other"
+attention = "confira se o vídeo exige senha"
+
+[[services]]
+port = 587
+name = "SMTP (envio)"
+group = "other"
+
+[[services]]
+port = 631
+name = "IPP (impressão)"
+group = "other"
+
+[[services]]
+port = 636
+name = "LDAPS"
+group = "other"
+
+[[services]]
+port = 873
+name = "rsync"
+group = "remote"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 902
+name = "VMware"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 993
+name = "IMAPS"
+group = "other"
+
+[[services]]
+port = 995
+name = "POP3S"
+group = "other"
+
+[[services]]
+port = 1080
+name = "Proxy SOCKS"
+group = "other"
+attention = "proxy aberto pode ser abusado: exija autenticação"
+
+[[services]]
+port = 1433
+name = "Microsoft SQL Server"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 1521
+name = "Oracle Database"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 1723
+name = "PPTP"
+group = "remote"
+attention = "VPN com criptografia considerada quebrada"
+
+[[services]]
+port = 1883
+name = "MQTT"
+group = "other"
+attention = "sem criptografia e muitas vezes sem autenticação"
+
+[[services]]
+port = 2049
+name = "NFS"
+group = "other"
+attention = "confira quais hosts podem montar os compartilhamentos"
+
+[[services]]
+port = 2181
+name = "ZooKeeper"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 2222
+name = "SSH alternativo"
+group = "remote"
+
+[[services]]
+port = 2375
+name = "Docker API sem TLS"
+group = "remote"
+attention = "controle total do host sem autenticação: feche ou exija TLS mútuo"
+
+[[services]]
+port = 2376
+name = "Docker API com TLS"
+group = "remote"
+attention = "confira se o certificado do cliente é exigido"
+
+[[services]]
+port = 2379
+name = "etcd"
+group = "database"
+attention = "guarda segredos de clusters: exija TLS mútuo"
+
+[[services]]
+port = 3000
+name = "HTTP de desenvolvimento"
+group = "web"
+attention = "servidor de desenvolvimento não deve ficar exposto"
+
+[[services]]
+port = 3128
+name = "Proxy HTTP"
+group = "other"
+attention = "proxy aberto pode ser abusado: exija autenticação"
+
+[[services]]
+port = 3268
+name = "LDAP Global Catalog"
+group = "other"
+
+[[services]]
+port = 3306
+name = "MySQL ou MariaDB"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 3389
+name = "RDP"
+group = "remote"
+attention = "exija NLA e acesso por VPN"
+
+[[services]]
+port = 4369
+name = "Erlang Port Mapper"
+group = "other"
+attention = "não exponha fora da rede de confiança"
+
+[[services]]
+port = 5000
+name = "HTTP de desenvolvimento ou registry"
+group = "web"
+attention = "servidor de desenvolvimento não deve ficar exposto"
+
+[[services]]
+port = 5060
+name = "SIP"
+group = "other"
+
+[[services]]
+port = 5432
+name = "PostgreSQL"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 5601
+name = "Kibana"
+group = "web"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 5672
+name = "AMQP (RabbitMQ)"
+group = "other"
+
+[[services]]
+port = 5900
+name = "VNC"
+group = "remote"
+attention = "confira a senha e prefira túnel criptografado"
+
+[[services]]
+port = 5901
+name = "VNC (tela 1)"
+group = "remote"
+attention = "confira a senha e prefira túnel criptografado"
+
+[[services]]
+port = 5984
+name = "CouchDB"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 5985
+name = "WinRM HTTP"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 5986
+name = "WinRM HTTPS"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 6000
+name = "X11"
+group = "remote"
+attention = "permite capturar tela e teclado se estiver aberto"
+
+[[services]]
+port = 6379
+name = "Redis"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 6443
+name = "Kubernetes API"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 7001
+name = "WebLogic"
+group = "web"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 8000
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 8006
+name = "Proxmox VE"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 8008
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 8080
+name = "HTTP alternativo ou proxy"
+group = "web"
+
+[[services]]
+port = 8081
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 8086
+name = "InfluxDB"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 8088
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 8123
+name = "ClickHouse HTTP"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 8443
+name = "HTTPS alternativo"
+group = "web"
+
+[[services]]
+port = 8883
+name = "MQTT com TLS"
+group = "other"
+
+[[services]]
+port = 8888
+name = "HTTP alternativo ou Jupyter"
+group = "web"
+attention = "Jupyter sem senha permite executar código"
+
+[[services]]
+port = 9000
+name = "HTTP alternativo"
+group = "web"
+
+[[services]]
+port = 9042
+name = "Cassandra"
+group = "database"
+attention = "banco de dados acessível pela rede: restrinja aos servidores de aplicação"
+
+[[services]]
+port = 9090
+name = "Prometheus ou Cockpit"
+group = "web"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 9092
+name = "Kafka"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 9100
+name = "Impressora ou node exporter"
+group = "other"
+
+[[services]]
+port = 9200
+name = "Elasticsearch"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 9443
+name = "HTTPS alternativo"
+group = "web"
+
+[[services]]
+port = 10000
+name = "Webmin"
+group = "web"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 10250
+name = "Kubelet API"
+group = "remote"
+attention = "confira se o acesso anônimo está desligado"
+
+[[services]]
+port = 11211
+name = "Memcached"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 15672
+name = "RabbitMQ (administração)"
+group = "web"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 16509
+name = "libvirt sem TLS"
+group = "remote"
+attention = "interface de administração: restrinja a quem administra"
+
+[[services]]
+port = 27017
+name = "MongoDB"
+group = "database"
+attention = "costuma vir sem autenticação por padrão: confira o acesso"
+
+[[services]]
+port = 32400
+name = "Plex"
+group = "web"
+
+[[services]]
+port = 50000
+name = "Jenkins (agentes) ou SAP"
+group = "other"

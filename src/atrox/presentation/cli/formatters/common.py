@@ -25,7 +25,7 @@ _RISK_LABELS: dict[RiskLevel, str] = {
 }
 
 _STATUS_LABELS: dict[ExecutionStatus, tuple[str, str]] = {
-    ExecutionStatus.RUNNING: ("Em execução", "accent"),
+    ExecutionStatus.RUNNING: ("Em execução", "info"),
     ExecutionStatus.SUCCEEDED: ("Concluída", "success"),
     ExecutionStatus.FAILED: ("Falhou", "critical"),
     ExecutionStatus.CANCELLED: ("Cancelada", "warning"),

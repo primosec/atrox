@@ -6,16 +6,18 @@ from rich.theme import Theme
 
 from atrox.presentation.cli.sanitizer import sanitize
 
-ACCENT_COLOR = "#36A3FF"
+ACCENT_COLOR = "#FF3B45"
+INFO_COLOR = "#C9D1DB"
 SUCCESS_COLOR = "#36B37E"
 WARNING_COLOR = "#E6A23C"
-CRITICAL_COLOR = "#E05252"
-MUTED_COLOR = "#9BAABD"
+CRITICAL_COLOR = "#FF7A6B"
+MUTED_COLOR = "#B5A8AA"
 
 THEME = Theme(
     {
         "accent": ACCENT_COLOR,
         "title": f"bold {ACCENT_COLOR}",
+        "info": INFO_COLOR,
         "success": SUCCESS_COLOR,
         "warning": WARNING_COLOR,
         "critical": f"bold {CRITICAL_COLOR}",
@@ -24,8 +26,8 @@ THEME = Theme(
         "stderr": CRITICAL_COLOR,
         "risk.unknown": MUTED_COLOR,
         "risk.low": SUCCESS_COLOR,
-        "risk.medium": ACCENT_COLOR,
-        "risk.high": WARNING_COLOR,
+        "risk.medium": WARNING_COLOR,
+        "risk.high": CRITICAL_COLOR,
         "risk.critical": f"bold {CRITICAL_COLOR}",
     }
 )
@@ -39,7 +41,7 @@ def print_success(message: str) -> None:
 
 
 def print_info(message: str) -> None:
-    console.print(Text(sanitize(message), style="accent"))
+    console.print(Text(sanitize(message), style="info"))
 
 
 def print_muted(message: str) -> None:

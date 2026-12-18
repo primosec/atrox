@@ -5,20 +5,22 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, slots=True)
 class ThemePalette:
-    background: str = "#10151D"
-    sidebar: str = "#151D28"
-    card: str = "#1B2634"
-    surface: str = "#151D28"
-    border: str = "#243246"
-    accent: str = "#36A3FF"
+    background: str = "#0F0C0D"
+    sidebar: str = "#161112"
+    card: str = "#1E1718"
+    surface: str = "#161112"
+    border: str = "#35272A"
+    accent: str = "#E5141F"
+    on_accent: str = "#FFFFFF"
+    info: str = "#C9D1DB"
     success: str = "#36B37E"
     warning: str = "#E6A23C"
-    critical: str = "#E05252"
-    text: str = "#E8EEF5"
-    text_secondary: str = "#9BAABD"
-    text_disabled: str = "#5C6B7E"
-    console: str = "#0C1016"
-    selection: str = "#1F3A57"
+    critical: str = "#FF7A6B"
+    text: str = "#F4EFEF"
+    text_secondary: str = "#B5A8AA"
+    text_disabled: str = "#75686A"
+    console: str = "#0A0808"
+    selection: str = "#4A151A"
 
 
 DARK_PALETTE = ThemePalette()

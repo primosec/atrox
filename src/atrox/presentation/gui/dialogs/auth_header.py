@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout
 
 from atrox.presentation.gui.theme import app_logo
 
-LOGO_SIZE = 48
+LOGO_SIZE = 72
 
 
 def auth_header(title: str, subtitle: str) -> QHBoxLayout:

@@ -73,7 +73,7 @@ class DashboardPage(Page):
         self._snapshot = snapshot
         self._tools_card.set_value(str(snapshot.total_tools), Level.ACCENT)
         self._labs_card.set_value(str(snapshot.labs_count))
-        running_level = Level.ACCENT if snapshot.running_executions else Level.NEUTRAL
+        running_level = Level.INFO if snapshot.running_executions else Level.NEUTRAL
         self._running_card.set_value(str(snapshot.running_executions), running_level)
         backup_text, backup_level = backup_summary(snapshot.database)
         self._backup_card.set_value(backup_text, backup_level)

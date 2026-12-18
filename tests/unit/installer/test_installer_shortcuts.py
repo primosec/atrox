@@ -16,7 +16,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_desktop_entry_contains_required_keys() -> None:
-    entry = render_desktop_entry(Path("/opt/atrox/dist/atrox-gui/atrox-gui"), Path("/opt/atrox/atrox.svg"))
+    entry = render_desktop_entry(Path("/opt/atrox/dist/atrox-gui/atrox-gui"), Path("/opt/atrox/atrox.png"))
     lines = entry.splitlines()
     section = dict(line.split("=", 1) for line in lines[1:])
 
@@ -24,7 +24,7 @@ def test_desktop_entry_contains_required_keys() -> None:
     assert section["Type"] == "Application"
     assert section["Name"] == "ATROX"
     assert section["Exec"] == '"/opt/atrox/dist/atrox-gui/atrox-gui"'
-    assert section["Icon"] == "/opt/atrox/atrox.svg"
+    assert section["Icon"] == "/opt/atrox/atrox.png"
     assert section["Terminal"] == "false"
 
 

@@ -9,6 +9,7 @@ from atrox.presentation.gui.theme.palette import DARK_PALETTE
 class Level(StrEnum):
     NEUTRAL = "neutral"
     ACCENT = "accent"
+    INFO = "info"
     SUCCESS = "success"
     WARNING = "warning"
     CRITICAL = "critical"
@@ -17,6 +18,7 @@ class Level(StrEnum):
 _LEVEL_COLORS: dict[Level, str] = {
     Level.NEUTRAL: DARK_PALETTE.text_secondary,
     Level.ACCENT: DARK_PALETTE.accent,
+    Level.INFO: DARK_PALETTE.info,
     Level.SUCCESS: DARK_PALETTE.success,
     Level.WARNING: DARK_PALETTE.warning,
     Level.CRITICAL: DARK_PALETTE.critical,
@@ -31,7 +33,7 @@ _RISK_LEVELS: dict[RiskLevel, Level] = {
 }
 
 _STATUS_LEVELS: dict[ExecutionStatus, Level] = {
-    ExecutionStatus.RUNNING: Level.ACCENT,
+    ExecutionStatus.RUNNING: Level.INFO,
     ExecutionStatus.SUCCEEDED: Level.SUCCESS,
     ExecutionStatus.FAILED: Level.CRITICAL,
     ExecutionStatus.CANCELLED: Level.WARNING,
@@ -40,7 +42,7 @@ _STATUS_LEVELS: dict[ExecutionStatus, Level] = {
 }
 
 _SEVERITY_LEVELS: dict[FindingSeverity, Level] = {
-    FindingSeverity.INFO: Level.ACCENT,
+    FindingSeverity.INFO: Level.INFO,
     FindingSeverity.WARNING: Level.WARNING,
     FindingSeverity.CRITICAL: Level.CRITICAL,
 }

@@ -59,7 +59,7 @@ class ManualToolDialog(QDialog):
         self._name.textChanged.connect(self._update_state)
         self._root.textChanged.connect(self._update_state)
         layout = QVBoxLayout(self)
-        layout.addWidget(Banner(REGISTRATION_NOTICE, Level.ACCENT))
+        layout.addWidget(Banner(REGISTRATION_NOTICE, Level.INFO))
         layout.addLayout(self._form())
         layout.addWidget(buttons)
         self._update_state()

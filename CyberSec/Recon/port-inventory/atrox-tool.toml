@@ -1,0 +1,84 @@
+[tool]
+id = "recon.port_inventory"
+name = "ATROX Port Inventory"
+version = "0.1.0"
+description = "Inventário de portas TCP abertas em laboratório e redes próprias, com o serviço provável, banner opcional e pontos de atenção. Tráfego de rede: ATIVO, conexões TCP completas direto no alvo, com taxa e tempo limitados, sem enviar dados e sem root. Por padrão só aceita redes privadas e o próprio computador; um endereço público por vez exige declarar autorização. Não faz varredura furtiva, força bruta nem exploração."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "portas", "tcp", "inventario", "laboratorio", "rede"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "target"
+label = "Alvo (IP, rede privada até /24 ou nome de host)"
+type = "text"
+required = true
+description = "Exemplos: 192.168.1.10, 192.168.1.0/24, localhost. Só equipamentos próprios ou autorizados."
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar o plano (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "port_set"
+label = "Conjunto de portas"
+type = "choice"
+choices = ["common", "web", "database", "remote", "system"]
+default = "common"
+flag = "--port-set"
+description = "common reúne as portas do catálogo; system testa de 1 a 1024."
+
+[[parameters]]
+name = "ports"
+label = "Portas específicas (substitui o conjunto)"
+type = "text"
+flag = "--ports"
+description = "Lista de portas e faixas, por exemplo 22,80,8000-8100."
+
+[[parameters]]
+name = "rate"
+label = "Conexões por segundo"
+type = "integer"
+flag = "--rate"
+minimum = 1
+maximum = 500
+
+[[parameters]]
+name = "timeout_ms"
+label = "Espera por conexão (milissegundos)"
+type = "integer"
+flag = "--timeout-ms"
+minimum = 100
+maximum = 2000
+
+[[parameters]]
+name = "banner"
+label = "Ler o banner que o serviço enviar sozinho"
+type = "flag"
+flag = "--banner"
+
+[[parameters]]
+name = "authorized_public"
+label = "Tenho autorização por escrito para este endereço público"
+type = "flag"
+flag = "--authorized-public"
+description = "Necessário para qualquer endereço fora de rede privada. Um endereço por vez, até 20 conexões por segundo."
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"
