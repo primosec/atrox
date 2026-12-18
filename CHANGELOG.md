@@ -18,6 +18,8 @@ lançamento está em [docs/releases.md](docs/releases.md).
   README, CHANGELOG, `pyproject.toml` e testes) que já passa no CI e é catalogada sem avisos; somente arquivos
   locais, escrita exclusiva sem seguir links, nenhuma pasta sobrescrita, perfil sugerido conforme o risco da
   categoria e registro na auditoria.
+- Segunda ferramenta oficial: ATROX Tech Fingerprint 0.1.0 em `CyberSec/Recon/tech-fingerprint`, com CHANGELOG
+  próprio e tag `tech-fingerprint/v0.1.0`.
 
 ## [0.1.0] - 2026-12-17
 
