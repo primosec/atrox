@@ -19,6 +19,7 @@ from atrox.domain.errors import (
     HypervisorOperationError,
     HypervisorUnavailableError,
     InvalidCredentialsError,
+    ScaffoldError,
     VaultAlreadyInitializedError,
     VaultNotInitializedError,
     WeakPasswordError,
@@ -134,7 +135,7 @@ def _describe_operation(error: AtroxError) -> ErrorView | None:
         return ErrorView(f"Operação bloqueada pelas políticas do ATROX:\n{reasons}", ExitCode.BLOCKED)
     if isinstance(error, ConfirmationRequiredError):
         return ErrorView(_message(error), ExitCode.DECLINED)
-    if isinstance(error, (DatabaseError, BackupError)):
+    if isinstance(error, (DatabaseError, BackupError, ScaffoldError)):
         return ErrorView(_message(error), ExitCode.STORAGE)
     if isinstance(error, (HypervisorUnavailableError, HypervisorOperationError)):
         return ErrorView(_message(error), ExitCode.VIRTUALIZATION)

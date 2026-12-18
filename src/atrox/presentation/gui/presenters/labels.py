@@ -108,6 +108,7 @@ AUDIT_LABELS: dict[AuditEventType, str] = {
     AuditEventType.TOOL_REGISTERED: "Ferramenta cadastrada",
     AuditEventType.TOOL_UPDATED: "Ferramenta atualizada",
     AuditEventType.TOOL_CONTENT_CHANGED: "Conteúdo alterado",
+    AuditEventType.TOOL_SCAFFOLDED: "Ferramenta gerada",
     AuditEventType.PROFILE_CHANGED: "Perfil alterado",
     AuditEventType.EXECUTION_REJECTED: "Execução recusada",
     AuditEventType.EXECUTION_STARTED: "Execução iniciada",

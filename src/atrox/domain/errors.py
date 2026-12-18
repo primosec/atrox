@@ -61,6 +61,10 @@ class DuplicateEntityError(AtroxError):
         self.identifier = identifier
 
 
+class ScaffoldError(AtroxError):
+    pass
+
+
 class DatabaseError(AtroxError):
     pass
 

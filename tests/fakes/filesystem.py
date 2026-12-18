@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 
-from atrox.domain.entities import ScanEvent, ScanOptions
+from atrox.domain.entities import ScaffoldFile, ScanEvent, ScanOptions
 from atrox.domain.errors import DomainValidationError, EntityNotFoundError
 from atrox.domain.ports import CancellationToken
 from atrox.domain.value_objects import ContentHash, OutputStream
@@ -108,6 +108,28 @@ class FakeResultFileStore:
     def collect(self, path: Path, max_bytes: int) -> bytes | None:
         self.collected.append((path, max_bytes))
         return None if self.next_content is None else self.next_content[:max_bytes]
+
+
+class FakeToolScaffoldWriter:
+    def __init__(self) -> None:
+        self.folders: dict[Path, list[str]] = {}
+        self.taken: set[Path] = set()
+        self.written: dict[Path, tuple[ScaffoldFile, ...]] = {}
+
+    def category_folders(self, root: Path) -> tuple[str, ...]:
+        return tuple(sorted(self.folders.get(root, ())))
+
+    def occupied(self, root: Path, folder_name: str) -> tuple[Path, ...]:
+        return tuple(sorted(path for path in self.taken if path.parent.parent == root and path.name == folder_name))
+
+    def write(self, root: Path, category_folder: str, folder_name: str, files: Sequence[ScaffoldFile]) -> Path:
+        location = root / category_folder / folder_name
+        self.written[location] = tuple(files)
+        self.taken.add(location)
+        return location
+
+    def content(self, location: Path, relative: str) -> str:
+        return next(file.content for file in self.written[location] if str(file.path) == relative)
 
 
 class FakeReportStore:

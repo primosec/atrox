@@ -54,6 +54,7 @@ def container_from(graph: ServiceGraph) -> Container:
         auth=graph.auth,
         catalog=graph.catalog,
         tool_overview=graph.tool_overview,
+        scaffold=graph.scaffold,
         scanner=graph.scanner,
         executions=graph.executions,
         dashboard=graph.dashboard,

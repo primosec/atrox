@@ -63,7 +63,12 @@ def read_regular_file(path: Path, max_bytes: int) -> bytes | None:
 
 
 def write_new_private_file(path: Path, data: bytes) -> None:
-    descriptor = os.open(path, _EXCLUSIVE_WRITE_FLAGS, PRIVATE_FILE_MODE)
+    write_new_file(path, data, PRIVATE_FILE_MODE)
+    restrict_file(path)
+
+
+def write_new_file(path: Path, data: bytes, mode: int) -> None:
+    descriptor = os.open(path, _EXCLUSIVE_WRITE_FLAGS, mode)
     try:
         _write_all(descriptor, data)
         os.fsync(descriptor)
@@ -73,7 +78,6 @@ def write_new_private_file(path: Path, data: bytes) -> None:
             path.unlink()
         raise
     os.close(descriptor)
-    restrict_file(path)
 
 
 def _write_all(descriptor: int, data: bytes) -> None:

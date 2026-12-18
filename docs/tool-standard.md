@@ -7,7 +7,8 @@ ATROX.
 ## 1. Estrutura de diretórios
 
 Monitore uma única pasta raiz. O **primeiro nível abaixo da raiz é a categoria**. Cada ferramenta fica em sua
-própria pasta dentro da categoria.
+própria pasta dentro da categoria. O jeito mais rápido de começar é gerar a estrutura com `atrox new-tool`
+(seção 8.1).
 
 ```text
 ~/CyberSec/                      pasta monitorada (atrox dirs add ~/CyberSec)
@@ -299,6 +300,7 @@ Boas práticas:
 
 ## 8. Checklist de nova ferramenta
 
+- [ ] Estrutura gerada com `atrox new-tool` (seção 8.1) ou criada à mão no mesmo formato.
 - [ ] Pasta própria dentro da categoria correta (seção 2), escolhida pela ação da ferramenta.
 - [ ] `atrox-tool.toml` com `id`, `name`, `version`, `description`, `category` e `entrypoint`.
 - [ ] `id` no formato `categoria.nome`, com o prefixo igual à categoria.
@@ -319,13 +321,66 @@ Boas práticas:
 - [ ] Nome de pasta único entre todas as categorias, porque ele forma a tag da ferramenta.
 - [ ] Revisão do código e `atrox tools approve <id>` (ou associação de perfil) antes da primeira execução.
 
+### 8.1 Gerar a estrutura com `atrox new-tool`
+
+```bash
+atrox new-tool forensics hash_identifier --description "Calcula hashes e verifica a integridade de arquivos"
+atrox new-tool recon dns-probe --root ~/CyberSec --name "DNS Probe"
+```
+
+| Argumento ou opção | Regra |
+| --- | --- |
+| `CATEGORIA` | Uma categoria da seção 2 ou um sinônimo aceito. `uncategorized` e valores desconhecidos são recusados. |
+| `NOME` | Nome da pasta: minúsculas sem acento, dígitos, `-` ou `_`, começando por letra, até 48 caracteres. Vira o nome do `tool.id` com `-` trocado por `_` (`dns-probe` gera `recon.dns_probe`) e o prefixo das tags (`dns-probe/vX.Y.Z`). |
+| `--root`, `-r` | Pasta raiz monitorada. Sem ela, o ATROX usa o único diretório monitorado; com nenhum ou com vários, pede a opção. Uma pasta **dentro** de um diretório monitorado é recusada, porque o primeiro nível abaixo da raiz é a categoria. |
+| `--name`, `-n` | Nome exibido, até 80 caracteres: letras, dígitos, espaço e `. , : ( ) + / - _`. Sem ele, vem do nome da pasta (`hash_identifier` vira `Hash Identifier`). |
+| `--description`, `-d` | Descrição de uma linha, até 500 caracteres. Sem ela, o manifesto recebe um texto provisório e o comando avisa para editá-lo. |
+
+O comando cria, sem executar nem instalar nada:
+
+```text
+<raiz>/<Categoria>/<nome>/
+├── atrox-tool.toml      id, nome, versão 0.1.0, categoria, perfil sugerido, ATROX mínimo, um parâmetro e [output]
+├── main.py              argparse, TOOL_ID, TOOL_NAME, TOOL_VERSION, saída em stdout e em ATROX_RESULT_FILE
+├── README.md            uso, parâmetros, escopo autorizado, fluxo no ATROX e validação
+├── CHANGELOG.md         seções [Não lançado] e [0.1.0] com a data de hoje
+├── pyproject.toml       ruff, mypy strict e pytest com a mesma configuração do CI
+├── requirements.txt     vazio: só biblioteca padrão
+└── tests/
+    ├── __init__.py
+    ├── conftest.py      bloqueia acesso à rede durante os testes
+    └── test_main.py     manifesto igual ao código, CHANGELOG, resultado JSON e leitura pelo ATROX sem avisos
+```
+
+O exemplo gerado já passa em `ruff format --check . && ruff check . && mypy && pytest` e é catalogado por
+`atrox scan` sem nenhum aviso do manifesto. Substitua `analyze` e o parâmetro `target` pela lógica real da
+ferramenta.
+
+Regras de segurança:
+
+- Somente arquivos locais são criados, com permissão `0644` e pastas `0755`, sem bit de execução. Nada é
+  executado, importado ou instalado, e o perfil continua sendo só uma sugestão até a revisão.
+- O perfil sugerido segue o risco base da categoria: `host-safe` para risco baixo, médio e alto e
+  `malware-analysis-vm` para `malware`, que é risco crítico e nunca executa no host. O comando avisa quando a
+  categoria é crítica.
+- Uma pasta existente nunca é sobrescrita. O comando recusa o nome se ele já existir em **qualquer** categoria da
+  raiz (o nome da pasta forma a tag da ferramenta) ou se o `tool.id` já estiver no catálogo.
+- Se a pasta da categoria já existe com outra grafia (`recon`, `Recon` ou um sinônimo como `OSINT`), ela é
+  reutilizada. Pasta de categoria que seja link simbólico ou arquivo é recusada, para que nada seja gravado fora
+  da raiz.
+- Os arquivos são criados com escrita exclusiva, sem seguir links. Se algo falhar no meio (disco cheio, permissão,
+  Ctrl+C), o ATROX remove somente o que ele mesmo criou.
+- Nome exibido e descrição não aceitam quebra de linha, caracteres de controle nem caracteres invisíveis, como
+  espaço de largura zero e inversão de direção do texto, que esconderiam conteúdo no código gerado. A descrição
+  nunca entra no código Python.
+- A criação fica registrada na auditoria como "Ferramenta gerada", com o identificador e a pasta.
+
 ## 9. Extensões planejadas (ainda não lidas pelo ATROX)
 
 As extensões abaixo fazem parte do padrão alvo e ainda não existem no ATROX.
 
 | Extensão | Finalidade | Regra de segurança prevista |
 | --- | --- | --- |
-| `atrox new-tool <categoria> <nome>` | Gerar a estrutura desta seção já no padrão | Gera somente arquivos locais. Nada é executado. |
 | Ambiente por ferramenta | Criar um venv isolado a partir do `requirements.txt` | Somente por ação explícita do usuário, com aviso de que a instalação executa código de terceiros. |
 
 O perfil sugerido em `execution.profile` continuará sendo apenas sugestão mesmo depois dessas extensões.

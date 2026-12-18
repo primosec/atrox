@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PurePosixPath
 
 from atrox.domain.entities import (
     AuditEvent,
@@ -13,6 +13,7 @@ from atrox.domain.entities import (
     ScanFailed,
     ScanWarning,
     Tool,
+    ToolBlueprint,
 )
 from atrox.domain.ports import CommandSpec, DatabaseInfo
 from atrox.domain.value_objects import ContentHash, IntegrityStatus, Language, RiskLevel, ToolState
@@ -145,3 +146,23 @@ class BackupResult:
     path: Path
     encrypted: bool
     created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ScaffoldRequest:
+    category: str
+    name: str
+    root: Path | None = None
+    display_name: str = ""
+    description: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class ScaffoldReport:
+    blueprint: ToolBlueprint
+    location: Path
+    root: Path
+    risk_level: RiskLevel
+    files: tuple[PurePosixPath, ...]
+    root_monitored: bool
+    description_pending: bool

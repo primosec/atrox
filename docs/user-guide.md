@@ -118,6 +118,19 @@ O estado é um resumo: o plano de execução continua sendo a verificação defi
 (por exemplo, risco crítico no host). A data de aprovação é apagada sempre que o perfil é revogado: arquivo de
 entrada trocado, conteúdo alterado detectado na varredura ou perfil removido.
 
+### Nova ferramenta no padrão
+
+```bash
+atrox new-tool forensics hash_identifier --description "Calcula hashes e verifica a integridade de arquivos"
+atrox scan
+```
+
+`atrox new-tool <categoria> <nome>` cria a pasta da ferramenta dentro do diretório monitorado, já com manifesto,
+`main.py`, README, CHANGELOG, `pyproject.toml` e testes. Nada é executado nem instalado, e nenhuma pasta existente é
+sobrescrita. Com mais de um diretório monitorado, informe a raiz com `--root`. O comando mostra os próximos passos:
+implementar, validar, catalogar com `atrox scan`, revisar e aprovar. Regras completas na seção 8.1 de
+[tool-standard.md](tool-standard.md).
+
 ### Manifesto opcional `atrox-tool.toml`
 
 Coloque o arquivo na raiz da ferramenta para descrever seus metadados:
