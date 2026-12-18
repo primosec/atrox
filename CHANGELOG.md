@@ -20,6 +20,8 @@ lançamento está em [docs/releases.md](docs/releases.md).
   categoria e registro na auditoria.
 - Segunda ferramenta oficial: ATROX Tech Fingerprint 0.1.0 em `CyberSec/Recon/tech-fingerprint`, com CHANGELOG
   próprio e tag `tech-fingerprint/v0.1.0`.
+- Terceira ferramenta oficial: ATROX ASN Explorer 0.1.0 em `CyberSec/Recon/asn-explorer`, com CHANGELOG próprio
+  e tag `asn-explorer/v0.1.0`.
 
 ## [0.1.0] - 2026-12-17
 

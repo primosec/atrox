@@ -8,6 +8,12 @@ ferramenta têm o formato `tech-fingerprint/vX.Y.Z`.
 
 ## [Não lançado]
 
+### Corrigido
+
+- O cabeçalho `User-Agent` tinha caracteres acentuados, que o `http.client` envia em latin-1; servidores com
+  firewall de aplicação podiam recusar a requisição (HTTP 403) e mascarar as tecnologias reais. Agora o valor é
+  somente ASCII.
+
 ## [0.1.0] - 2026-12-18
 
 ### Adicionado

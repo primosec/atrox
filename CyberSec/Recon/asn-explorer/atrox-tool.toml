@@ -1,0 +1,70 @@
+[tool]
+id = "recon.asn_explorer"
+name = "ATROX ASN Explorer"
+version = "0.1.0"
+description = "Análise passiva de um sistema autônomo (ASN) a partir do número ou de um IP público: registro no RIR (organização, país, datas e contato de abuso), anúncio no BGP, prefixos IPv4 e IPv6 anunciados e vizinhos BGP. Tráfego de rede: somente consultas HTTPS a fontes públicas (diretório RDAP da IANA, RDAP do registro regional e RIPEstat), com TLS validado; o alvo nunca é contatado. Não faz varredura, traceroute nem sessão BGP."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "asn", "bgp", "rdap", "prefixos", "roteamento", "osint"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "target"
+label = "Alvo (ASN ou IP público)"
+type = "text"
+required = true
+description = "AS13335, 13335, asdot AS1.10 ou um endereço IPv4/IPv6 público, que é trocado pelo ASN de origem."
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar as consultas planejadas (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "registry_only"
+label = "Consultar só o registro RDAP (sem roteamento)"
+type = "flag"
+flag = "--registry-only"
+description = "Não consulta o RIPEstat. Exige um ASN como alvo."
+
+[[parameters]]
+name = "timeout"
+label = "Tempo máximo por consulta (segundos)"
+type = "integer"
+flag = "--timeout"
+minimum = 1
+maximum = 45
+
+[[parameters]]
+name = "max_prefixes"
+label = "Prefixos listados (as contagens são sempre totais)"
+type = "integer"
+flag = "--max-prefixes"
+minimum = 0
+maximum = 10000
+
+[[parameters]]
+name = "max_neighbours"
+label = "Vizinhos BGP listados"
+type = "integer"
+flag = "--max-neighbours"
+minimum = 0
+maximum = 1000
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"
