@@ -43,6 +43,11 @@ def test_simple_page_is_fetched_with_safe_headers() -> None:
     assert server.closed == 1
 
 
+def test_user_agent_is_plain_ascii() -> None:
+    assert USER_AGENT.isascii()
+    assert USER_AGENT.isprintable()
+
+
 def test_redirects_inside_the_site_are_followed() -> None:
     server = FakeServer(
         {
