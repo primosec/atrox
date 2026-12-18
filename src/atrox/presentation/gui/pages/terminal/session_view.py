@@ -80,8 +80,8 @@ class ExecutionSessionView(QWidget):
         if self._running:
             return
         self._running = True
-        self._state.set_state("Em execução", Level.ACCENT)
-        self._set_status("Processo em execução.", Level.ACCENT)
+        self._state.set_state("Em execução", Level.INFO)
+        self._set_status("Processo em execução.", Level.INFO)
         self._stop.setEnabled(True)
         plan, cancel, executions = self._plan, self._cancel, self._context.container.executions
 
@@ -108,7 +108,7 @@ class ExecutionSessionView(QWidget):
         on_host = profile is not None and profile.runs_on_host
         environment = Pill(
             f"Ambiente: {profile.isolation.label if profile else 'indefinido'}",
-            Level.WARNING if on_host else Level.ACCENT,
+            Level.WARNING if on_host else Level.INFO,
         )
         title = QLabel(self._plan.tool.name)
         title.setObjectName("SectionTitle")

@@ -144,8 +144,8 @@ Detalhes do build:
 - Usa `--clean` e `--noconfirm`; arquivos intermediários ficam em `build/` e o `.spec` gerado em `build/spec/`.
   Nada disso é versionado.
 - Não usa UPX: binários comprimidos dificultam a inspeção e costumam gerar falsos positivos em antivírus.
-- Ícone: no Windows, coloque `packaging/icons/atrox.ico` para que seja aplicado ao executável. Sem o arquivo, o
-  build segue sem ícone. No Linux o ícone vem do atalho `.desktop`.
+- Ícone: no Windows, `packaging/icons/atrox.ico` é aplicado ao executável. No Linux o ícone vem do atalho
+  `.desktop`, que aponta para `atrox.png` nos recursos do aplicativo.
 
 ### Sem compilação cruzada
 

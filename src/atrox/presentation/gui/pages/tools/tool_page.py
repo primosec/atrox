@@ -67,7 +67,7 @@ class ToolPageView(QWidget):
         self._risk = RiskBadge()
         self._next_step = Banner()
         self._summary = KeyValueView()
-        self._suggestion = Banner(level=Level.ACCENT)
+        self._suggestion = Banner(level=Level.INFO)
         self._parameters_card = Card("Parâmetros")
         self._parameter_form: ParameterForm | None = None
         self._free_arguments = QLabel(FREE_ARGUMENTS_NOTICE)
@@ -143,7 +143,7 @@ class ToolPageView(QWidget):
         self._risk.set_risk(tool.risk_level)
         self._next_step.set_message(*next_step(overview))
         self._summary.set_rows(overview_rows(overview))
-        self._suggestion.set_message(suggestion_text(overview), Level.ACCENT)
+        self._suggestion.set_message(suggestion_text(overview), Level.INFO)
         self._approve.setVisible(overview.awaits_approval)
         self._favorite.setText("Remover dos favoritos" if tool.favorite else "Favoritar")
         if previous is None or previous.tool.id != tool.id or previous.tool.parameters != tool.parameters:

@@ -27,7 +27,7 @@ def build_palette(colors: ThemePalette = DARK_PALETTE) -> QPalette:
         QPalette.ColorRole.Button: colors.card,
         QPalette.ColorRole.ButtonText: colors.text,
         QPalette.ColorRole.Highlight: colors.accent,
-        QPalette.ColorRole.HighlightedText: colors.background,
+        QPalette.ColorRole.HighlightedText: colors.on_accent,
         QPalette.ColorRole.ToolTipBase: colors.card,
         QPalette.ColorRole.ToolTipText: colors.text,
         QPalette.ColorRole.PlaceholderText: colors.text_secondary,

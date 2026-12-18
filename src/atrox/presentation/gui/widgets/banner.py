@@ -7,7 +7,7 @@ from atrox.presentation.gui.widgets.style import set_level
 
 
 class Banner(QFrame):
-    def __init__(self, text: str = "", level: Level = Level.ACCENT, parent: QWidget | None = None) -> None:
+    def __init__(self, text: str = "", level: Level = Level.INFO, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("Banner")
         layout = QHBoxLayout(self)

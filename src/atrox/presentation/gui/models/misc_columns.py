@@ -25,7 +25,7 @@ def _profile_level(profile: ExecutionProfile) -> Level:
         return Level.WARNING
     if profile.isolation is IsolationLevel.NONE:
         return Level.NEUTRAL
-    return Level.ACCENT
+    return Level.INFO
 
 
 PROFILE_COLUMNS: tuple[Column[ExecutionProfile], ...] = (

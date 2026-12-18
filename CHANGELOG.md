@@ -22,6 +22,26 @@ lançamento está em [docs/releases.md](docs/releases.md).
   próprio e tag `tech-fingerprint/v0.1.0`.
 - Terceira ferramenta oficial: ATROX ASN Explorer 0.1.0 em `CyberSec/Recon/asn-explorer`, com CHANGELOG próprio
   e tag `asn-explorer/v0.1.0`.
+- Quarta ferramenta oficial: ATROX Port Inventory 0.1.0 em `CyberSec/Recon/port-inventory`, com CHANGELOG próprio
+  e tag `port-inventory/v0.1.0`.
+- Ícone do executável no Windows em `packaging/icons/atrox.ico`.
+
+### Alterado
+
+- Nova identidade visual: logo nova no aplicativo, no atalho e no README, e tema vermelho sobre fundo preto no
+  aplicativo e na CLI. Informação passou a usar prata, e falhas e riscos usam coral, para não se confundirem com o
+  vermelho da marca.
+- Na CLI, o risco médio aparece em âmbar e o alto na cor de falha, como já era no aplicativo.
+
+### Corrigido
+
+- Mascaramento do histórico: `--authorized-public`, `--passive-sources` e palavras parecidas não escondem mais o
+  argumento seguinte.
+
+### Segurança
+
+- Mascaramento do histórico: um segredo informado depois de duas opções sensíveis seguidas, como
+  `--password-stdin --password VALOR`, não fica mais visível.
 
 ## [0.1.0] - 2026-12-17
 

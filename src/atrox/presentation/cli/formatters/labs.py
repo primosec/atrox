@@ -135,7 +135,7 @@ def assessment_view(assessment: IsolationAssessment) -> RenderableType:
     for finding in assessment.findings:
         label, style = _SEVERITY_STYLES[finding.severity]
         findings.add_row(Text(label, style=style), plain(finding.message))
-    border = "accent" if assessment.is_acceptable else "critical"
+    border = "info" if assessment.is_acceptable else "critical"
     return titled_panel(Group(key_value_table(rows), Text(""), findings), "Avaliação de isolamento", border)
 
 

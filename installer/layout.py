@@ -49,7 +49,7 @@ class ProjectLayout:
 
     @property
     def gui_icon(self) -> Path:
-        return self.root / "src" / "atrox" / "presentation" / "gui" / "resources" / "icons" / "atrox.svg"
+        return self.root / "src" / "atrox" / "presentation" / "gui" / "resources" / "icons" / "atrox.png"
 
     @property
     def venv_bin_dir(self) -> Path:

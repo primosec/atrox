@@ -10,7 +10,7 @@ from atrox.presentation.gui.navigation import NavigationEntry, PageKey
 from atrox.presentation.gui.theme import app_logo
 
 SIDEBAR_WIDTH = 220
-LOGO_SIZE = 34
+LOGO_SIZE = 46
 
 
 class Sidebar(QFrame):

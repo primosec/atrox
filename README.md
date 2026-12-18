@@ -1,5 +1,9 @@
 # ATROX
 
+<p align="center">
+  <img src="docs/images/logo-atrox.png" alt="Logo do ATROX" width="480">
+</p>
+
 Central local de operações de Cybersecurity. O ATROX organiza ferramentas, scripts e laboratórios de pentest e
 análise de malware em um catálogo protegido por senha, executa ferramentas somente por meio de perfis explícitos e
 revisados, administra VMs de laboratório via QEMU/KVM e registra histórico, auditoria e relatórios.

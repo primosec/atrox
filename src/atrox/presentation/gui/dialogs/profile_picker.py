@@ -54,7 +54,7 @@ class ProfilePickerDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setSpacing(12)
         if suggested is not None:
-            layout.addWidget(Banner(SUGGESTION_NOTICE.format(slug=suggested.slug), Level.ACCENT))
+            layout.addWidget(Banner(SUGGESTION_NOTICE.format(slug=suggested.slug), Level.INFO))
         layout.addWidget(Banner(REVIEW_NOTICE, Level.WARNING))
         for widget in (self._combo, self._description, self._reviewed, buttons):
             layout.addWidget(widget)

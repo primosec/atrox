@@ -60,7 +60,7 @@ class LabEditorDialog(QDialog):
         form.addRow("Conexão libvirt", self._uri)
         form.addRow("Observações", self._notes)
         layout = QVBoxLayout(self)
-        layout.addWidget(Banner(LAB_NOTICE, Level.ACCENT))
+        layout.addWidget(Banner(LAB_NOTICE, Level.INFO))
         layout.addLayout(form)
         layout.addWidget(buttons)
         self._update_state()

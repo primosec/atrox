@@ -10,7 +10,7 @@ from atrox.presentation.gui.widgets.password_field import PasswordField
 from atrox.presentation.gui.widgets.style import ButtonVariant, make_button
 
 PANEL_WIDTH = 420
-LOGO_SIZE = 56
+LOGO_SIZE = 112
 
 
 class LockScreen(QFrame):

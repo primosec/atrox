@@ -107,6 +107,26 @@ def test_redact_arguments_hides_only_the_immediate_next_value(redactor: SecretRe
     assert result == ("--token", REDACTED, "--token", REDACTED, "keep")
 
 
+@pytest.mark.parametrize("flag", ["--authorized-public", "--author", "--authority", "--passive-sources"])
+def test_redact_arguments_ignores_words_that_only_resemble_secrets(redactor: SecretRedactor, flag: str) -> None:
+    arguments = (flag, "--format=text", "10.0.0.1")
+
+    assert redactor.redact_arguments(arguments) == arguments
+
+
+@pytest.mark.parametrize(
+    "flag", ["--authorization", "--authorizedToken", "--author-token", "--oauth", "--passcode", "--passive-password"]
+)
+def test_redact_arguments_still_hides_secrets_near_the_exceptions(redactor: SecretRedactor, flag: str) -> None:
+    assert redactor.redact_arguments([flag, "hunter2"]) == (flag, REDACTED)
+
+
+def test_redact_arguments_does_not_leak_after_consecutive_sensitive_flags(redactor: SecretRedactor) -> None:
+    result = redactor.redact_arguments(["--password-stdin", "--password", "hunter2", "alvo"])
+
+    assert result == ("--password-stdin", REDACTED, REDACTED, "alvo")
+
+
 @pytest.mark.parametrize(
     "key",
     ["password", "DB_PASSWORD", "api_key", "apiKey", "Authorization", "session_id", "cookie", "private-key", "token"],
