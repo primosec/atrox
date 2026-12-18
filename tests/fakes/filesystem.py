@@ -93,6 +93,23 @@ class FakeExecutionLogStore:
         return None if content is None else content[-max_bytes:]
 
 
+class FakeResultFileStore:
+    def __init__(self, directory: Path) -> None:
+        self._directory = directory
+        self.prepared: list[Path] = []
+        self.collected: list[tuple[Path, int]] = []
+        self.next_content: bytes | None = b""
+
+    def prepare(self, name: str) -> Path:
+        path = self._directory / f"{name}-{len(self.prepared) + 1}.json"
+        self.prepared.append(path)
+        return path
+
+    def collect(self, path: Path, max_bytes: int) -> bytes | None:
+        self.collected.append((path, max_bytes))
+        return None if self.next_content is None else self.next_content[:max_bytes]
+
+
 class FakeReportStore:
     def __init__(self, directory: Path = FAKE_REPORTS_DIR) -> None:
         self._directory = directory

@@ -13,8 +13,10 @@ from atrox.domain.services.isolation_policy import IsolationPolicy
 from atrox.domain.services.lockout_policy import LockoutPolicy
 from atrox.domain.services.password_policy import PasswordPolicy
 from atrox.domain.services.path_guard import ensure_within
+from atrox.domain.services.result_parser import ParsedResult, parse_result
 from atrox.domain.services.risk_assessor import RiskAssessor
 from atrox.domain.services.secret_redactor import REDACTED, SecretRedactor
+from atrox.domain.services.text_sanitizer import shorten, strip_terminal_controls
 from atrox.domain.services.tool_status import assess_integrity, derive_state
 
 __all__ = [
@@ -26,6 +28,7 @@ __all__ = [
     "BoundArguments",
     "IsolationPolicy",
     "LockoutPolicy",
+    "ParsedResult",
     "PasswordPolicy",
     "PathArgument",
     "RiskAssessor",
@@ -36,4 +39,7 @@ __all__ = [
     "derive_state",
     "ensure_within",
     "normalize_category_name",
+    "parse_result",
+    "shorten",
+    "strip_terminal_controls",
 ]

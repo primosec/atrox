@@ -34,6 +34,9 @@ Primeira versão alfa.
   verificada na hora contra o hash fixado, data de aprovação do perfil (migração de esquema 4), parâmetros
   preenchidos levados à revisão do plano, última execução com o fim da saída sanitizado e mascarado, e próximo
   passo recomendado.
+- Resultado estruturado `[output] format = "json"`: arquivo privado e exclusivo em `ATROX_RESULT_FILE`, leitura
+  segura de no máximo 64 KiB sem seguir links, campos sanitizados e mascarados exibidos como texto na sessão de
+  execução, em `atrox run` e na página da ferramenta, e migração de esquema 5.
 - Perfis de execução, plano de execução revisável, execução controlada com ambiente mínimo, timeout, limite de
   saída e verificação de hash.
 - Histórico de execuções, logs por execução e trilha de auditoria com redação de segredos.

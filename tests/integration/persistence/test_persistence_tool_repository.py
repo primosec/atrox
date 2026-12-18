@@ -10,7 +10,7 @@ import pytest
 from atrox.domain.entities import ParameterKind, ToolParameter
 from atrox.domain.errors import DomainValidationError, DuplicateEntityError, EntityNotFoundError
 from atrox.domain.ports import ToolQuery, UnitOfWork
-from atrox.domain.value_objects import Language, RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import Language, OutputFormat, RiskLevel, SemanticVersion, ToolIdentifier
 from atrox.infrastructure.persistence.connection import open_connection
 from atrox.infrastructure.persistence.gateway import SqliteDatabaseGateway
 from tests.integration.persistence.persistence_support import make_category, make_profile, make_tool
@@ -304,3 +304,12 @@ def test_approval_time_is_ignored_when_profile_was_removed(database_path: Path) 
 
     assert loaded is not None
     assert (loaded.execution_profile_id, loaded.profile_approved_at) == (None, None)
+
+
+def test_output_format_round_trips(uow: UnitOfWork) -> None:
+    stored = uow.tools.add(make_tool(output_format=OutputFormat.JSON))
+
+    loaded = uow.tools.get(stored.id or 0)
+
+    assert loaded is not None
+    assert loaded.output_format is OutputFormat.JSON

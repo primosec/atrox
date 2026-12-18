@@ -9,6 +9,7 @@ from atrox.infrastructure.persistence.migrations import (
     m0002_tool_manifest,
     m0003_tool_parameters,
     m0004_profile_approval,
+    m0005_structured_output,
 )
 
 
@@ -23,6 +24,7 @@ MIGRATIONS: tuple[Migration, ...] = (
     Migration(m0002_tool_manifest.VERSION, m0002_tool_manifest.STATEMENTS),
     Migration(m0003_tool_parameters.VERSION, m0003_tool_parameters.STATEMENTS),
     Migration(m0004_profile_approval.VERSION, m0004_profile_approval.STATEMENTS),
+    Migration(m0005_structured_output.VERSION, m0005_structured_output.STATEMENTS),
 )
 LATEST_SCHEMA_VERSION = max(migration.version for migration in MIGRATIONS)
 

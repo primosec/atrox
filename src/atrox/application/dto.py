@@ -105,6 +105,7 @@ class ExecutionPlan:
     network_policy: str = ""
     mounted_paths: tuple[Path, ...] = ()
     display_arguments: tuple[str, ...] = ()
+    structured_output: bool = False
 
     @property
     def can_execute(self) -> bool:

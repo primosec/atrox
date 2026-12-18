@@ -1,21 +1,24 @@
 from __future__ import annotations
 
-import re
-
 from atrox.application.dto import ToolOverview
 from atrox.application.services.catalog_service import CatalogService
 from atrox.application.settings import SettingsStore
 from atrox.domain.entities import ExecutionRecord, Tool
 from atrox.domain.errors import PathOutsideRootError
 from atrox.domain.ports import ExecutionLogStore, FileHasher, PathInspector
-from atrox.domain.services import SecretRedactor, assess_integrity, derive_state, ensure_within
+from atrox.domain.services import (
+    SecretRedactor,
+    assess_integrity,
+    derive_state,
+    ensure_within,
+    shorten,
+    strip_terminal_controls,
+)
 from atrox.domain.value_objects import ContentHash, SemanticVersion
 
 LAST_OUTPUT_BYTES = 8_192
 LAST_OUTPUT_LINES = 20
 MAX_OUTPUT_LINE_LENGTH = 400
-_TERMINAL_SEQUENCES = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
-_CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 
 class ToolOverviewService:
@@ -74,12 +77,5 @@ class ToolOverviewService:
         return tuple(fit_line(line) for line in lines)
 
 
-def strip_terminal_controls(text: str) -> str:
-    return _CONTROL_CHARACTERS.sub("", _TERMINAL_SEQUENCES.sub("", text))
-
-
 def fit_line(line: str) -> str:
-    fitted = line.expandtabs(4).rstrip()
-    if len(fitted) <= MAX_OUTPUT_LINE_LENGTH:
-        return fitted
-    return f"{fitted[: MAX_OUTPUT_LINE_LENGTH - 3]}..."
+    return shorten(line.expandtabs(4).rstrip(), MAX_OUTPUT_LINE_LENGTH)

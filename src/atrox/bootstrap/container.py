@@ -29,6 +29,7 @@ from atrox.infrastructure.filesystem.export_store import FileExportStore
 from atrox.infrastructure.filesystem.hasher import Sha256FileHasher
 from atrox.infrastructure.filesystem.path_inspector import LocalPathInspector
 from atrox.infrastructure.filesystem.report_store import MarkdownReportStore
+from atrox.infrastructure.filesystem.result_store import FileResultStore
 from atrox.infrastructure.filesystem.scanner import FilesystemScanner
 from atrox.infrastructure.logging.setup import configure_logging
 from atrox.infrastructure.persistence.gateway import SqliteDatabaseGateway
@@ -111,6 +112,7 @@ def build_container(paths: AppPaths | None = None, *, console_logging: bool = Fa
         hasher=file_hasher,
         paths=path_inspector,
         logs=execution_logs,
+        results=FileResultStore(resolved_paths.results_dir, clock),
         redactor=redactor,
         clock=clock,
         audit=audit,

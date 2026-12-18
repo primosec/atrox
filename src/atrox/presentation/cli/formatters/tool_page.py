@@ -20,7 +20,7 @@ from atrox.presentation.cli.formatters.common import (
     titled_panel,
     yes_no,
 )
-from atrox.presentation.cli.formatters.executions import executions_table
+from atrox.presentation.cli.formatters.executions import executions_table, structured_result_view
 from atrox.presentation.cli.formatters.tools import NO_PROFILE, parameters_table, suggested_profile_text
 from atrox.presentation.cli.sanitizer import sanitize
 
@@ -64,6 +64,10 @@ def tool_page_view(overview: ToolOverview) -> RenderableType:
     sections: list[RenderableType] = [titled_panel(body, f"{BREADCRUMB_ROOT} / {sanitize(tool.name)}")]
     if tool.parameters:
         sections.append(parameters_table(tool.parameters))
+    if overview.last_execution is not None:
+        structured = structured_result_view(overview.last_execution)
+        if structured is not None:
+            sections.append(structured)
     sections.append(last_execution_view(overview.last_execution, overview.last_output))
     sections.append(next_step_text(overview))
     history = overview.details.recent_executions

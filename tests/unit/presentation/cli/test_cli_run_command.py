@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from atrox.domain.entities import ParameterKind, ToolParameter
-from atrox.domain.value_objects import ExecutionStatus, OutputStream, RiskLevel
+from atrox.domain.value_objects import ExecutionStatus, OutputFormat, OutputStream, RiskLevel
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import make_tool
 from tests.unit.presentation.cli.cli_support import CliHarness, host_ready_tool
@@ -135,3 +135,38 @@ def test_run_rejects_malformed_param_option(authenticated_harness: CliHarness, t
 
     assert result.exit_code == ExitCode.INVALID_INPUT
     assert "Use --param nome=valor" in result.output
+
+
+def test_run_shows_structured_result_as_text(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    tool = host_ready_tool(graph, tmp_path / "hash", output_format=OutputFormat.JSON)
+    graph.infra.result_files.next_content = b'{"SHA-256": "e3b0c442", "[bold]Marca[/bold]": "token=abc123"}'
+
+    result = authenticated_harness.invoke(["run", str(tool.id)], input_text="s\n")
+
+    assert result.exit_code == ExitCode.SUCCESS
+    assert "Resultado estruturado" in result.output
+    assert "JSON em ATROX_RESULT_FILE, até 64.0 KiB" in result.output
+    assert "Resultado (produzido pela ferramenta)" in result.output
+    assert "e3b0c442" in result.output
+    assert "[bold]Marca[/bold]" in result.output
+    assert "abc123" not in result.output
+
+
+def test_run_reports_discarded_result(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    tool = host_ready_tool(graph, tmp_path / "hash", output_format=OutputFormat.JSON)
+    graph.infra.result_files.next_content = b"[1, 2, 3]"
+
+    result = authenticated_harness.invoke(["run", str(tool.id)], input_text="s\n")
+
+    assert "Resultado descartado: não é um objeto JSON válido em UTF-8" in result.output
+
+
+def test_run_without_declared_output_shows_no_result_panel(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    tool = host_ready_tool(authenticated_harness.graph, tmp_path / "web")
+
+    result = authenticated_harness.invoke(["run", str(tool.id)], input_text="s\n")
+
+    assert "não declarado no manifesto" in result.output
+    assert "Resultado (produzido pela ferramenta)" not in result.output

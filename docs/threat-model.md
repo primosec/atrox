@@ -14,7 +14,7 @@ Escopo: ATROX 0.1.x, aplicativo de usuário único executado localmente em Linux
 | A3 | Banco `atrox.db` | Diretório de dados | Catálogo, perfis, histórico, laboratórios, auditoria, índice de relatórios |
 | A4 | Cofre `vault.json` | Diretório de dados | Hash da senha, salts, parâmetros da KDF, estado de bloqueio |
 | A5 | Backups | `backups/` | Cópia integral do banco |
-| A6 | Logs de execução, relatórios e exportações | `logs/`, `reports/`, `exports/` | Saída de ferramentas, achados de testes, metadados de alvos |
+| A6 | Logs de execução, relatórios, exportações e resultados em trânsito | `logs/`, `reports/`, `exports/`, `results/` | Saída de ferramentas, achados de testes, metadados de alvos |
 | A7 | Integridade das ferramentas catalogadas | Diretórios do usuário | Garante que o que roda é o que foi revisado |
 | A8 | Integridade do host | Sistema do usuário | Não pode ser afetado por ferramentas ou amostras |
 | A9 | Isolamento dos laboratórios | Configuração libvirt | Impede que amostras alcancem a rede ou o host |
@@ -76,6 +76,8 @@ Escopo: ATROX 0.1.x, aplicativo de usuário único executado localmente em Linux
 | Tampering | Trocar o arquivo de uma ferramenta já revisada | SHA-256 do arquivo de entrada conferido no plano e na execução; divergência revoga o perfil | `application/services/scan_service.py`, `application/services/execution_service.py`, `infrastructure/filesystem/hasher.py` |
 | Tampering | Manifesto `atrox-tool.toml` tentar autorizar execução | Manifesto é só metadado; nunca associa perfil automaticamente | `infrastructure/filesystem/manifest_reader.py`, `application/services/scan_service.py` |
 | Tampering | Symlink ou caminho apontando para fora da raiz | Symlinks não seguidos por padrão, detecção de ciclos, `ensure_within` antes de executar | `infrastructure/filesystem/directory_walk.py`, `domain/services/path_guard.py` |
+| Tampering | Ferramenta trocar o arquivo de resultado por link, pipe ou arquivo gigante para ler dados de fora ou travar o ATROX | Arquivo criado exclusivo (`0600`) em pasta `0700`; leitura sem seguir link (`O_NOFOLLOW`), sem bloquear (`O_NONBLOCK`), só arquivo regular com o mesmo inode, no máximo 64 KiB; arquivo apagado após a leitura; caminho fora da pasta nunca é lido nem apagado | `infrastructure/filesystem/result_store.py`, `infrastructure/filesystem/safe_file.py` |
+| Tampering | Resultado JSON malicioso (aninhamento profundo, números enormes, markup, sequências de terminal) | Parser trata recursão e números inválidos como resultado inválido; limites de campos e tamanho; remoção de controles antes da redação; exibição só como texto | `domain/services/result_parser.py`, `domain/services/text_sanitizer.py` |
 | Tampering | Injeção de comandos por argumentos | Lista de argumentos, `shell=False`, limite de quantidade e tamanho, rejeição de byte nulo | `application/services/execution_service.py`, `infrastructure/process/subprocess_runner.py` |
 | Tampering | Banco adulterado ou corrompido | SQLCipher (autenticação de páginas), verificação de integridade em backup e restauração, cópia `*.pre-restore` | `infrastructure/persistence` |
 | Tampering | Restaurar backup de outra senha ou corrompido | Verificação antes de substituir; confirmação explícita obrigatória | `application/services/backup_service.py` |

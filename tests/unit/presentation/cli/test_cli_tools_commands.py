@@ -2,8 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from atrox.domain.entities import ExecutionRecord, ParameterKind, ToolParameter
-from atrox.domain.value_objects import ExecutionStatus, RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.entities import ExecutionRecord, ParameterKind, ResultField, ToolParameter
+from atrox.domain.value_objects import (
+    ExecutionStatus,
+    OutputFormat,
+    ResultStatus,
+    RiskLevel,
+    SemanticVersion,
+    ToolIdentifier,
+)
 from atrox.presentation.cli.errors import ExitCode
 from tests.fakes import DEFAULT_NOW, content_hash, make_tool
 from tests.unit.presentation.cli.cli_support import CliHarness
@@ -267,3 +274,28 @@ def test_tools_show_reports_missing_entrypoint(authenticated_harness: CliHarness
 
     assert "Indisponível" in result.output
     assert "Arquivo de entrada não encontrado" in result.output
+
+
+def test_tools_show_displays_last_structured_result(authenticated_harness: CliHarness, tmp_path: Path) -> None:
+    graph = authenticated_harness.graph
+    tool = graph.add_tool(make_tool(tmp_path / "hash", output_format=OutputFormat.JSON))
+    with graph.session.unit_of_work() as uow:
+        uow.executions.add(
+            ExecutionRecord(
+                tool_id=tool.id or 0,
+                profile_id=graph.profile("host-safe").id or 0,
+                status=ExecutionStatus.SUCCEEDED,
+                started_at=DEFAULT_NOW,
+                finished_at=DEFAULT_NOW,
+                exit_code=0,
+                result_status=ResultStatus.CAPTURED,
+                result_fields=(ResultField("SHA-256", "e3b0c442"),),
+            )
+        )
+        uow.commit()
+
+    result = authenticated_harness.invoke(["tools", "show", str(tool.id)])
+
+    assert "Resultado (produzido pela ferramenta)" in result.output
+    assert "Resultado capturado: 1 campo(s)" in result.output
+    assert "e3b0c442" in result.output

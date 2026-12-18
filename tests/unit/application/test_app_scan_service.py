@@ -23,7 +23,14 @@ from atrox.domain.entities import (
     ToolParameter,
 )
 from atrox.domain.errors import DuplicateEntityError, EntityNotFoundError
-from atrox.domain.value_objects import AuditEventType, Language, RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import (
+    AuditEventType,
+    Language,
+    OutputFormat,
+    RiskLevel,
+    SemanticVersion,
+    ToolIdentifier,
+)
 from tests.fakes import DEFAULT_NOW, ServiceGraph, content_hash, make_discovered
 
 
@@ -477,3 +484,15 @@ def test_scan_persists_and_refreshes_manifest_parameters(app: ServiceGraph, watc
     app.scanner.scan(PausableCancellationSource())
 
     assert _only_tool(app).parameters == ()
+
+
+def test_scan_records_and_refreshes_declared_output_format(app: ServiceGraph, watched: Path) -> None:
+    declared = make_discovered(watched / "x", manifest=ToolManifest(name="x", output_format="json"))
+    _script(app, watched, _found(declared))
+    app.scanner.scan(PausableCancellationSource())
+    assert _only_tool(app).output_format is OutputFormat.JSON
+
+    app.infra.file_scanner.events[watched] = [_found(make_discovered(watched / "x", manifest=ToolManifest(name="x")))]
+    app.scanner.scan(PausableCancellationSource())
+
+    assert _only_tool(app).output_format is None

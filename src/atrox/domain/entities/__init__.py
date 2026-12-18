@@ -14,7 +14,7 @@ from atrox.domain.entities.discovery import (
     ToolDiscovered,
     ToolManifest,
 )
-from atrox.domain.entities.execution import ExecutionProfile, ExecutionRecord
+from atrox.domain.entities.execution import ExecutionProfile, ExecutionRecord, ResultField
 from atrox.domain.entities.lab import (
     IsolationAssessment,
     IsolationFinding,
@@ -47,6 +47,7 @@ __all__ = [
     "ParameterKind",
     "PathSkipped",
     "ReportReference",
+    "ResultField",
     "ScanEvent",
     "ScanFailed",
     "ScanOptions",

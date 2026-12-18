@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path, PurePath
 from typing import Any
@@ -13,10 +14,14 @@ from atrox.domain.errors import ConfirmationRequiredError, EntityNotFoundError, 
 from atrox.domain.ports import CommandSpec, LaunchTarget
 from atrox.domain.services import REDACTED
 from atrox.domain.value_objects import (
+    MAX_RESULT_BYTES,
+    RESULT_FILE_VARIABLE,
     AuditEventType,
     ExecutionStatus,
     Language,
+    OutputFormat,
     OutputStream,
+    ResultStatus,
     RiskLevel,
     SemanticVersion,
 )
@@ -521,3 +526,80 @@ def test_plan_redacts_secret_parameters_for_display(app: ServiceGraph, tool: Too
     assert plan.command is not None
     assert plan.command.arguments[-1] == "--password=s3gredo"
     assert plan.display_arguments == (f"--password={REDACTED}",)
+
+
+def _declare_output(app: ServiceGraph, tool: Tool) -> Tool:
+    return _replace_tool(app, tool, output_format=OutputFormat.JSON)
+
+
+def test_plan_reports_structured_output_channel(app: ServiceGraph, tool: Tool) -> None:
+    assert not app.executions.plan(_request(tool)).structured_output
+
+    declared = _declare_output(app, tool)
+
+    plan = app.executions.plan(_request(declared))
+    assert plan.structured_output
+    assert plan.command is not None
+    assert RESULT_FILE_VARIABLE not in plan.command.environment
+
+
+def test_execute_passes_private_result_file_and_stores_redacted_fields(
+    app: ServiceGraph, tool: Tool, sink: RecordingSink
+) -> None:
+    declared = _declare_output(app, tool)
+    app.infra.result_files.next_content = json.dumps(
+        {"SHA-256": "e3b0c442", "api_token": "abc123", "Observação": "password=hunter2"}
+    ).encode("utf-8")
+
+    record = app.executions.execute(
+        app.executions.plan(_request(declared)), confirmed=True, sink=sink, cancel=CancellationSource()
+    )
+
+    prepared = app.infra.result_files.prepared[0]
+    assert app.infra.runner.specs[0].environment[RESULT_FILE_VARIABLE] == str(prepared)
+    assert app.infra.result_files.collected == [(prepared, MAX_RESULT_BYTES + 1)]
+    assert record.result_status is ResultStatus.CAPTURED
+    assert [(field.name, field.value) for field in record.result_fields] == [
+        ("SHA-256", "e3b0c442"),
+        ("api_token", REDACTED),
+        ("Observação", f"password={REDACTED}"),
+    ]
+    stored = app.executions.history(1)[0]
+    assert stored.result_fields == record.result_fields
+    finished = next(event for event in app.audit.recent(10) if event.event_type is AuditEventType.EXECUTION_FINISHED)
+    assert finished.details["result"] == "captured"
+
+
+def test_execute_records_invalid_result_without_fields(app: ServiceGraph, tool: Tool, sink: RecordingSink) -> None:
+    declared = _declare_output(app, tool)
+    app.infra.result_files.next_content = b"nao e json"
+
+    record = app.executions.execute(
+        app.executions.plan(_request(declared)), confirmed=True, sink=sink, cancel=CancellationSource()
+    )
+
+    assert (record.result_status, record.result_fields) == (ResultStatus.INVALID, ())
+
+
+def test_execute_without_declaration_never_creates_result_file(
+    app: ServiceGraph, tool: Tool, sink: RecordingSink
+) -> None:
+    record = app.executions.execute(
+        app.executions.plan(_request(tool)), confirmed=True, sink=sink, cancel=CancellationSource()
+    )
+
+    assert record.result_status is ResultStatus.NOT_DECLARED
+    assert app.infra.result_files.prepared == []
+    assert RESULT_FILE_VARIABLE not in app.infra.runner.specs[0].environment
+
+
+def test_result_file_is_collected_even_when_runner_crashes(app: ServiceGraph, tool: Tool, sink: RecordingSink) -> None:
+    declared = _declare_output(app, tool)
+    app.infra.runner.error = RuntimeError("falha interna")
+
+    with pytest.raises(RuntimeError):
+        app.executions.execute(
+            app.executions.plan(_request(declared)), confirmed=True, sink=sink, cancel=CancellationSource()
+        )
+
+    assert len(app.infra.result_files.collected) == 1

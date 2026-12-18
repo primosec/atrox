@@ -6,17 +6,20 @@ from datetime import datetime
 
 from atrox.domain.entities import ExecutionRecord
 from atrox.domain.errors import DomainValidationError, EntityNotFoundError
-from atrox.domain.value_objects import ExecutionStatus
+from atrox.domain.value_objects import ExecutionStatus, ResultStatus
 from atrox.infrastructure.persistence.columns import (
     clamp_page_size,
+    decode_bool,
     decode_datetime,
     decode_optional_datetime,
     decode_optional_path,
+    encode_bool,
     encode_datetime,
     encode_optional_datetime,
     encode_optional_path,
 )
 from atrox.infrastructure.persistence.connection import Connection
+from atrox.infrastructure.persistence.result_codec import decode_result_fields, encode_result_fields
 from atrox.infrastructure.persistence.sql import Row, SqlExecutor
 
 ENTITY_NAME = "Execução"
@@ -24,10 +27,11 @@ INTERRUPTED_STATUS = ExecutionStatus.FAILED
 
 _INSERT_EXECUTION = """
     INSERT INTO execution_history (
-        tool_id, profile_id, command_summary, status, exit_code, log_path, environment_id, started_at, finished_at
+        tool_id, profile_id, command_summary, status, exit_code, log_path, environment_id, started_at, finished_at,
+        result_status, result_fields, result_truncated
     ) VALUES (
         :tool_id, :profile_id, :command_summary, :status, :exit_code, :log_path, :environment_id, :started_at,
-        :finished_at
+        :finished_at, :result_status, :result_fields, :result_truncated
     )
 """
 
@@ -35,7 +39,8 @@ _UPDATE_EXECUTION = """
     UPDATE execution_history SET
         tool_id = :tool_id, profile_id = :profile_id, command_summary = :command_summary, status = :status,
         exit_code = :exit_code, log_path = :log_path, environment_id = :environment_id,
-        started_at = :started_at, finished_at = :finished_at
+        started_at = :started_at, finished_at = :finished_at, result_status = :result_status,
+        result_fields = :result_fields, result_truncated = :result_truncated
     WHERE id = :id
 """
 
@@ -111,6 +116,9 @@ def _record_parameters(record: ExecutionRecord) -> dict[str, object]:
         "environment_id": record.environment_id,
         "started_at": encode_datetime(record.started_at),
         "finished_at": encode_optional_datetime(record.finished_at),
+        "result_status": record.result_status.value,
+        "result_fields": encode_result_fields(record.result_fields),
+        "result_truncated": encode_bool(record.result_truncated),
     }
 
 
@@ -126,4 +134,7 @@ def _record_from_row(row: Row) -> ExecutionRecord:
         environment_id=row["environment_id"],
         started_at=decode_datetime(row["started_at"]),
         finished_at=decode_optional_datetime(row["finished_at"]),
+        result_status=ResultStatus(row["result_status"]),
+        result_fields=decode_result_fields(row["result_fields"]),
+        result_truncated=decode_bool(row["result_truncated"]),
     )

@@ -184,6 +184,7 @@ vault.json      hash Argon2id da senha, salt e parâmetros da KDF, estado de blo
 logs/           logs técnicos com rotação e logs de execução por ferramenta
 reports/        relatórios Markdown
 exports/        exportações do catálogo, sem segredos
+results/        arquivos de resultado em trânsito, apagados logo após cada execução
 backups/        backups do banco (criptografados com a mesma chave)
 ```
 

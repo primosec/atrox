@@ -8,7 +8,14 @@ from pathlib import Path, PurePath
 
 from atrox.domain.entities.parameter import ToolParameter, ensure_parameter_set
 from atrox.domain.errors import DomainValidationError
-from atrox.domain.value_objects import ContentHash, Language, RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import (
+    ContentHash,
+    Language,
+    OutputFormat,
+    RiskLevel,
+    SemanticVersion,
+    ToolIdentifier,
+)
 
 MAX_NAME_LENGTH = 200
 MAX_TAGS = 32
@@ -54,6 +61,7 @@ class Tool:
     suggested_profile: str = ""
     minimum_atrox_version: SemanticVersion | None = None
     parameters: tuple[ToolParameter, ...] = ()
+    output_format: OutputFormat | None = None
     profile_approved_at: datetime | None = None
     id: int | None = None
 

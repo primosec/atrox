@@ -4,7 +4,7 @@ from datetime import datetime
 
 from atrox.application.dto import ToolOverview
 from atrox.domain.entities import ExecutionProfile, ExecutionRecord
-from atrox.domain.value_objects import IntegrityStatus, ToolState
+from atrox.domain.value_objects import IntegrityStatus, ResultStatus, ToolState
 from atrox.presentation.gui.presenters.formatting import (
     NOT_INFORMED,
     format_datetime,
@@ -20,6 +20,8 @@ BREADCRUMB_ROOT = "ATROX / Ferramentas"
 NO_PROFILE = "Nenhum"
 UNKNOWN_APPROVAL_DATE = "data não registrada"
 NO_OUTPUT = "Nenhuma saída registrada."
+NO_EXECUTION = "Nenhuma execução registrada."
+RESULT_NOT_CAPTURED = "A última execução não capturou resultado estruturado: [output] ainda não estava declarado."
 
 STATE_LEVELS: dict[ToolState, Level] = {
     ToolState.REVIEWED: Level.SUCCESS,
@@ -133,6 +135,21 @@ def last_execution_rows(record: ExecutionRecord | None) -> list[KeyValue]:
         KeyValue("Duração", format_duration(record.duration_seconds)),
         KeyValue("Log", str(record.log_path) if record.log_path else NOT_INFORMED, monospace=True),
     ]
+
+
+def shows_result(overview: ToolOverview) -> bool:
+    record = overview.last_execution
+    declared_now = overview.tool.output_format is not None
+    return declared_now or (record is not None and record.result_status is not ResultStatus.NOT_DECLARED)
+
+
+def result_placeholder(overview: ToolOverview) -> str | None:
+    record = overview.last_execution
+    if record is None:
+        return NO_EXECUTION
+    if record.result_status is ResultStatus.NOT_DECLARED:
+        return RESULT_NOT_CAPTURED
+    return None
 
 
 def output_text(overview: ToolOverview) -> str:

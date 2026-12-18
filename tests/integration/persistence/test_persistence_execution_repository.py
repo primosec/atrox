@@ -4,10 +4,10 @@ from dataclasses import replace
 
 import pytest
 
-from atrox.domain.entities import ExecutionProfile, Tool
+from atrox.domain.entities import ExecutionProfile, ResultField, Tool
 from atrox.domain.errors import DomainValidationError, EntityNotFoundError
 from atrox.domain.ports import UnitOfWork
-from atrox.domain.value_objects import ExecutionStatus
+from atrox.domain.value_objects import ExecutionStatus, ResultStatus
 from tests.integration.persistence.persistence_support import at, make_execution, make_lab, make_profile, make_tool
 
 pytestmark = pytest.mark.integration
@@ -121,3 +121,38 @@ def test_every_status_is_accepted_by_schema(
 
     assert reloaded is not None
     assert reloaded.status is status
+
+
+def test_structured_result_round_trips_in_order(uow: UnitOfWork, tool: Tool, profile: ExecutionProfile) -> None:
+    fields = (ResultField("SHA-256", "e3b0c442"), ResultField("Comparação", "confere"), ResultField("A", '"x"'))
+    record = replace(
+        make_execution(*ids(tool, profile)),
+        result_status=ResultStatus.CAPTURED,
+        result_fields=fields,
+        result_truncated=True,
+    )
+
+    stored = uow.executions.add(record)
+    loaded = uow.executions.get(stored.id or 0)
+
+    assert loaded is not None
+    assert (loaded.result_status, loaded.result_fields, loaded.result_truncated) == (
+        ResultStatus.CAPTURED,
+        fields,
+        True,
+    )
+
+
+def test_execution_without_declared_output_defaults_to_not_declared(
+    uow: UnitOfWork, tool: Tool, profile: ExecutionProfile
+) -> None:
+    stored = uow.executions.add(make_execution(*ids(tool, profile)))
+
+    loaded = uow.executions.get(stored.id or 0)
+
+    assert loaded is not None
+    assert (loaded.result_status, loaded.result_fields, loaded.result_truncated) == (
+        ResultStatus.NOT_DECLARED,
+        (),
+        False,
+    )

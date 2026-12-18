@@ -7,7 +7,7 @@ import pytest
 from atrox.application.services.manifest_resolver import ManifestResolver
 from atrox.domain.entities import Category, ToolManifest
 from atrox.domain.services import DEFAULT_CATEGORIES, DEFAULT_EXECUTION_PROFILES
-from atrox.domain.value_objects import RiskLevel, SemanticVersion, ToolIdentifier
+from atrox.domain.value_objects import OutputFormat, RiskLevel, SemanticVersion, ToolIdentifier
 from tests.fakes import make_discovered
 
 pytestmark = pytest.mark.unit
@@ -147,3 +147,18 @@ def test_profile_conflict_flags_host_profile_for_critical_risk(
     resolver: ManifestResolver, profile: str, risk: RiskLevel, conflict: bool
 ) -> None:
     assert (resolver.profile_conflict(profile, risk) is not None) is conflict
+
+
+@pytest.mark.parametrize(("raw", "expected"), [("json", OutputFormat.JSON), (" JSON ", OutputFormat.JSON), ("", None)])
+def test_output_format_is_normalized(resolver: ManifestResolver, raw: str, expected: OutputFormat | None) -> None:
+    resolution = resolver.resolve(make_discovered(SOURCE, manifest=ToolManifest(output_format=raw)))
+
+    assert resolution.output_format is expected
+    assert not any("resultado" in warning for warning in resolution.warnings)
+
+
+def test_unsupported_output_format_is_ignored_with_warning(resolver: ManifestResolver) -> None:
+    resolution = resolver.resolve(make_discovered(SOURCE, manifest=ToolManifest(output_format="xml")))
+
+    assert resolution.output_format is None
+    assert "Formato de resultado 'xml' não suportado; use output.format = \"json\"" in resolution.warnings
