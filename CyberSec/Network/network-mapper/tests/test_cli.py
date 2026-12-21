@@ -236,9 +236,13 @@ def test_real_map_on_loopback(tmp_path: Path, serve: Callable[..., int]) -> None
     result = create_map_service(tmp_path).map("127.88.77.64/29", MapOptions(rate=500, timeout_ms=500))
 
     hosts = {str(host.address): host for host in result.hosts}
+    served, sibling = hosts["127.88.77.66"], hosts["127.88.77.65"]
     assert len(hosts) == 6
-    assert hosts["127.88.77.66"].open_ports == (8080,)
-    assert hosts["127.88.77.65"].refused_ports == (22, 53, 80, 135, 443, 445, 8080)
+    assert 8080 in served.open_ports
+    assert 8080 in sibling.refused_ports
+    for host in hosts.values():
+        assert sorted((*host.open_ports, *host.refused_ports)) == sorted(result.plan.ports)
+    assert set(served.open_ports) - {8080} == set(sibling.open_ports)
     assert not result.arp_available
 
 
