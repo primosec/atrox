@@ -102,6 +102,7 @@ def test_plan_renderers() -> None:
     assert "Consultas planejadas:" in text
     assert document["target"] == {"kind": "asn", "value": "AS13335", "asn": 13335, "address": None}
     assert len(document["plan"]) == 5
+    assert document["tool"] == {"id": "recon.asn_explorer", "version": TOOL_VERSION}
 
 
 def test_json_document_structure() -> None:

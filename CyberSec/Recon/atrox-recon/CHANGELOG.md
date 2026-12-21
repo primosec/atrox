@@ -8,6 +8,10 @@ ferramenta têm o formato `atrox-recon/vX.Y.Z`.
 
 ## [Não lançado]
 
+### Corrigido
+
+- A ajuda de `--version` aparecia em inglês ("show program's version number and exit").
+
 ## [0.1.0] - 2026-12-17
 
 ### Adicionado

@@ -8,6 +8,13 @@ ferramenta têm o formato `asn-explorer/vX.Y.Z`.
 
 ## [Não lançado]
 
+### Corrigido
+
+- Prefixos apareciam todos como retirados quando o RIPEstat estava atrasado (dados terminando antes do fim do período
+  informado pela própria fonte, como em 21/12/2026). Ativos e retirados passam a ser medidos até o fim real dos dados,
+  com observação explicando o atraso e `prefixes.window.data_end` no JSON.
+- O JSON de `--plan` não trazia `tool` (id e versão), ao contrário das outras ferramentas e do JSON do resultado.
+
 ## [0.1.0] - 2026-12-18
 
 ### Adicionado

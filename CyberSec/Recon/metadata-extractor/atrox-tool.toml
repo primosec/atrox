@@ -1,0 +1,73 @@
+[tool]
+id = "recon.metadata_extractor"
+name = "ATROX Metadata Extractor"
+version = "0.1.0"
+description = "Mostra o que arquivos revelam nos metadados antes de serem publicados, ou o que um documento público revela numa investigação OSINT autorizada: pessoas, empresa, software, datas, GPS, equipamento e número de série, caminhos internos, usuários e máquinas, comentários, revisões e conteúdo oculto, com pontos de atenção de privacidade. Lê JPEG, PNG, TIFF, WebP, PDF, docx, xlsx, pptx e OpenDocument. Somente leitura local: nenhum tráfego de rede, nenhum arquivo alterado e links simbólicos nunca seguidos. Não remove metadados."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "osint", "metadados", "exif", "privacidade", "documentos", "imagens"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "file"
+label = "Arquivo para analisar"
+type = "file"
+flag = "--file"
+description = "Informe um arquivo ou uma pasta, não os dois."
+
+[[parameters]]
+name = "directory"
+label = "Pasta para analisar (com subpastas)"
+type = "directory"
+flag = "--dir"
+description = "Todos os arquivos comuns da pasta, dentro dos limites. Links simbólicos são pulados."
+
+[[parameters]]
+name = "plan"
+label = "Somente listar o que seria lido (sem abrir conteúdo)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "max_files"
+label = "Máximo de arquivos"
+type = "integer"
+flag = "--max-files"
+minimum = 1
+maximum = 500
+description = "Padrão 100."
+
+[[parameters]]
+name = "max_depth"
+label = "Níveis de subpasta"
+type = "integer"
+flag = "--max-depth"
+minimum = 0
+maximum = 20
+description = "0 lê só a própria pasta. Padrão 5."
+
+[[parameters]]
+name = "max_size_mib"
+label = "Tamanho máximo lido por arquivo (MiB)"
+type = "integer"
+flag = "--max-size-mib"
+minimum = 1
+maximum = 256
+description = "Arquivos maiores aparecem só com tipo e tamanho. Padrão 64."
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"

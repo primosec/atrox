@@ -60,7 +60,7 @@ asn-explorer/
 │   ├── cli/                     argumentos e fluxo da linha de comando
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       169 testes, todos sem rede
+└── tests/                       174 testes, todos sem rede
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,
@@ -205,7 +205,7 @@ Fontes
 | `origin` | Só com alvo IP: `address`, `prefix` e `asns` |
 | `registry` | `registry`, `rdap_url`, `handle`, `name`, `organization`, `description`, `country`, `asn_range`, `allocation`, `statuses`, `registered_at`, `last_changed_at`, `abuse_emails`, `whois_server` |
 | `routing` | `holder`, `announced` e `block` |
-| `prefixes` | `window`, `total`, `ipv4`, `ipv6`, `ipv4_addresses`, `ipv6_slash48`, `withdrawn`, `discarded`, `truncated` e `listed` (até `--max-prefixes`) |
+| `prefixes` | `window` (`start`, `end` e `data_end`, o fim real dos dados), `total`, `ipv4`, `ipv6`, `ipv4_addresses`, `ipv6_slash48`, `withdrawn`, `discarded`, `truncated` e `listed` (até `--max-prefixes`) |
 | `neighbours` | `window_end`, `total`, `counts` por posição, `discarded` e `listed` (até `--max-neighbours`) |
 | `skipped`, `errors`, `notes`, `sources` | Seções não consultadas, erros por seção, observações e URLs consultadas |
 
@@ -312,6 +312,9 @@ len(result.prefixes.prefixes) if result.prefixes else None
 - A posição dos vizinhos ("à esquerda", "à direita") é inferida dos caminhos BGP: indica provável trânsito ou
   cliente, mas não prova relação comercial. Muitos vizinhos aparecem como posição incerta.
 - Vizinhos aparecem só pelo número do ASN, sem nome, para não multiplicar consultas.
+- Quando o RIPEstat está atrasado, os dados param antes do fim do período pedido. A ferramenta mede ativos e retirados
+  até o fim real dos dados e avisa em Observações; um ASN que retirou todos os prefixos nesse intervalo de atraso não
+  é distinguível de um atraso da fonte.
 - A APNIC e os registros nacionais da Ásia não informam a organização como entidade; nesses casos ela aparece como
   "não informada" e o texto livre do registro vai em "Descrição do registro".
 - Sem WHOIS pela porta 43, sem IRR (objetos `route` e `aut-num` com política) e sem RPKI. São candidatos a versões

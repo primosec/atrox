@@ -116,7 +116,9 @@ def build_parser() -> ReconArgumentParser:
     output.add_argument("-v", "--verbose", action="count", default=0, help="mais diagnóstico no stderr (-v, -vv)")
     general = parser.add_argument_group("Geral")
     general.add_argument("-h", "--help", action="help", help="mostra esta ajuda e sai")
-    general.add_argument("--version", action="version", version=f"{TOOL_NAME} {TOOL_VERSION}")
+    general.add_argument(
+        "--version", action="version", version=f"{TOOL_NAME} {TOOL_VERSION}", help="mostra a versão e sai"
+    )
     return parser
 
 

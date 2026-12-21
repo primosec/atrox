@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 from collections.abc import Mapping
 from urllib.parse import urlencode
 
@@ -33,6 +34,7 @@ MAX_ORIGIN_ASNS = 10
 MAX_TIMELINES = 100
 MAX_MESSAGE_LENGTH = 200
 POSITIONS = {position.value: position for position in NeighbourPosition}
+TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 
 
 class RipestatRouting:
@@ -103,15 +105,17 @@ def parse_prefixes(data: Mapping[str, object]) -> PrefixReport:
     if not isinstance(raw, list):
         raise ProtocolError("RIPEstat announced-prefixes sem lista de prefixos")
     window_end = as_text(data.get("query_endtime"), 32)
+    entries = [as_mapping(item) for item in raw[:MAX_PREFIXES]]
+    data_end = _latest_end(entries)
+    reference = data_end or window_end
     seen: dict[str, AnnouncedPrefix] = {}
     discarded = 0
-    for item in raw[:MAX_PREFIXES]:
-        entry = as_mapping(item)
+    for entry in entries:
         network = _network(as_text(entry.get("prefix"), 64))
         if network is None:
             discarded += 1
             continue
-        active = _active(entry, window_end)
+        active = _active(entry, reference)
         previous = seen.get(str(network))
         seen[str(network)] = AnnouncedPrefix(network, active or (previous is not None and previous.active))
     ordered = sorted(
@@ -123,6 +127,7 @@ def parse_prefixes(data: Mapping[str, object]) -> PrefixReport:
         window_end=window_end,
         discarded=discarded,
         truncated=len(raw) > MAX_PREFIXES,
+        data_end=data_end,
     )
 
 
@@ -156,11 +161,20 @@ def _neighbour(entry: Mapping[str, object]) -> Neighbour | None:
     )
 
 
-def _active(entry: Mapping[str, object], window_end: str) -> bool:
-    if not window_end:
+def _active(entry: Mapping[str, object], reference: str) -> bool:
+    if not reference:
         return True
+    return reference in _end_times(entry)
+
+
+def _latest_end(entries: list[Mapping[str, object]]) -> str:
+    ends = [end for entry in entries for end in _end_times(entry) if TIMESTAMP.fullmatch(end)]
+    return max(ends, default="")
+
+
+def _end_times(entry: Mapping[str, object]) -> tuple[str, ...]:
     timelines = [as_mapping(item) for item in as_list(entry.get("timelines"), MAX_TIMELINES)]
-    return any(as_text(timeline.get("endtime"), 32) == window_end for timeline in timelines)
+    return tuple(as_text(timeline.get("endtime"), 32) for timeline in timelines)
 
 
 def _network(text: str) -> ipaddress.IPv4Network | ipaddress.IPv6Network | None:

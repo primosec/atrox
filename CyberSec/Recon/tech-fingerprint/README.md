@@ -80,7 +80,7 @@ tech-fingerprint/
 │   ├── data/signatures.toml     catálogo de assinaturas
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       123 testes, todos sem rede
+└── tests/                       124 testes, todos sem rede
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,
@@ -221,7 +221,7 @@ cd CyberSec/Recon/tech-fingerprint
 ../../../.venv/bin/mypy
 ```
 
-São 123 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
+São 124 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
 `getaddrinfo`. O HTTP é testado com conexões simuladas (redirecionamentos dentro e fora do site, rebaixamento
 para HTTP, corpo truncado, corpo lento, charset, cabeçalhos hostis, erros de rede e de TLS). O catálogo real é carregado e validado em todos os testes de detecção, inclusive contra
 entradas feitas para provocar regex lenta. `test_manifest.py` valida o manifesto com o leitor real do ATROX e

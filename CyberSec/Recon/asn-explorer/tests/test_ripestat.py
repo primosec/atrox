@@ -127,6 +127,38 @@ def test_address_space_collapses_overlaps() -> None:
     assert report.ipv6_slash48 == 2
 
 
+def test_lagging_source_does_not_mark_every_prefix_as_withdrawn() -> None:
+    report = parse_prefixes(
+        {
+            "query_endtime": END,
+            "prefixes": [
+                {"prefix": "192.0.2.0/24", "timelines": timeline("2026-12-17T16:00:00")},
+                {"prefix": "198.51.100.0/24", "timelines": timeline("2026-12-10T00:00:00")},
+            ],
+        }
+    )
+
+    assert report.lagging
+    assert report.data_end == "2026-12-17T16:00:00"
+    assert [item.text for item in report.withdrawn] == ["198.51.100.0/24"]
+
+
+def test_up_to_date_source_is_not_lagging() -> None:
+    report = parse_prefixes({"query_endtime": END, "prefixes": [{"prefix": "192.0.2.0/24", "timelines": timeline()}]})
+
+    assert not report.lagging
+    assert report.withdrawn == ()
+
+
+def test_malformed_end_times_are_ignored_when_finding_the_data_end() -> None:
+    report = parse_prefixes(
+        {"query_endtime": END, "prefixes": [{"prefix": "192.0.2.0/24", "timelines": timeline("9999-zz")}]}
+    )
+
+    assert report.data_end == ""
+    assert [item.text for item in report.withdrawn] == ["192.0.2.0/24"]
+
+
 def test_prefix_without_window_end_counts_as_active() -> None:
     report = parse_prefixes({"prefixes": [{"prefix": "192.0.2.0/24"}]})
 

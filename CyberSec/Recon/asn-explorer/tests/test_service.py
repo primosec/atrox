@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from asn_explorer.application.options import ExplorerOptions
 from asn_explorer.domain.errors import InvalidOptionError, NetworkError, ResourceNotFoundError
 from asn_explorer.domain.result import Section
 from asn_explorer.domain.routing import IpOrigin
-from tests.fakes import DIRECTORY_URL, FakeRegistry, FakeRouting, build_service
+from tests.fakes import DIRECTORY_URL, FakeRegistry, FakeRouting, build_service, make_prefixes
 
 
 def test_plan_for_asn_lists_every_query_without_network() -> None:
@@ -149,3 +151,18 @@ def test_origin_failure_stops_exploration() -> None:
     assert not result.succeeded
     assert registry.calls == []
     assert result.errors[0].describe == "Origem do IP: tempo esgotado"
+
+
+def test_lagging_routing_data_is_explained_in_the_notes() -> None:
+    lagging = replace(make_prefixes("192.0.2.0/24"), data_end="2026-12-17T16:00:00")
+    routing = FakeRouting(prefixes_result=lagging)
+
+    result = build_service(routing=routing).explore("AS13335")
+
+    assert any("vão só até 2026-12-17T16:00:00" in note for note in result.notes)
+
+
+def test_up_to_date_routing_data_adds_no_lag_note() -> None:
+    result = build_service().explore("AS13335")
+
+    assert not any("vão só até" in note for note in result.notes)

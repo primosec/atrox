@@ -76,5 +76,10 @@ def render_json(result: FingerprintResult) -> str:
 
 
 def render_plan_json(result_plan: tuple[PlannedRequest, ...], target_url: str) -> str:
-    document = {"schema_version": SCHEMA_VERSION, "target": target_url, "plan": [plan_entry(r) for r in result_plan]}
+    document = {
+        "schema_version": SCHEMA_VERSION,
+        "tool": {"id": TOOL_ID, "version": TOOL_VERSION},
+        "target": target_url,
+        "plan": [plan_entry(r) for r in result_plan],
+    }
     return json.dumps(document, ensure_ascii=False, indent=2) + "\n"

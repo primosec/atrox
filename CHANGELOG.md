@@ -24,6 +24,14 @@ lançamento está em [docs/releases.md](docs/releases.md).
   e tag `asn-explorer/v0.1.0`.
 - Quarta ferramenta oficial: ATROX Port Inventory 0.1.0 em `CyberSec/Recon/port-inventory`, com CHANGELOG próprio
   e tag `port-inventory/v0.1.0`.
+- Quinta ferramenta oficial: ATROX Metadata Extractor 0.1.0 em `CyberSec/Recon/metadata-extractor`, com CHANGELOG
+  próprio e tag `metadata-extractor/v0.1.0`.
+- Sexta ferramenta oficial: ATROX URL Collector 0.1.0 em `CyberSec/Recon/url-collector`, com CHANGELOG próprio e tag
+  `url-collector/v0.1.0`.
+- Sétima ferramenta oficial: ATROX Network Mapper 0.1.0 em `CyberSec/Network/network-mapper`, primeira da categoria
+  `network`, com CHANGELOG próprio e tag `network-mapper/v0.1.0`.
+- Oitava ferramenta oficial: ATROX Exposure Report 0.1.0 em `CyberSec/Reports/exposure-report`, primeira da
+  categoria `reports`, com CHANGELOG próprio e tag `exposure-report/v0.1.0`. Com ela a lista OSINT está completa.
 - Ícone do executável no Windows em `packaging/icons/atrox.ico`.
 
 ### Alterado

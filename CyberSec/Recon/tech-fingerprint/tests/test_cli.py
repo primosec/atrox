@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tech_fingerprint import TOOL_VERSION
 from tech_fingerprint.application.options import FingerprintOptions
 from tech_fingerprint.application.service import FingerprintService
 from tech_fingerprint.cli.app import EXIT_FAILED, EXIT_INTERRUPTED, EXIT_INVALID, EXIT_OK, run
@@ -55,6 +56,16 @@ def test_plan_does_not_touch_network() -> None:
     assert code == EXIT_OK
     assert "[ativa, contato direto com o alvo] GET https://example.com/" in out
     assert "certificado TLS NÃO validado" in out
+    assert fetcher.calls == []
+
+
+def test_plan_in_json_identifies_the_tool() -> None:
+    code, out, _, fetcher = _run(["example.com", "--plan", "--format=json"])
+
+    document = json.loads(out)
+    assert code == EXIT_OK
+    assert document["schema_version"] == 1
+    assert document["tool"] == {"id": "recon.tech_fingerprint", "version": TOOL_VERSION}
     assert fetcher.calls == []
 
 

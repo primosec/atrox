@@ -98,12 +98,24 @@ class ExplorerService:
             return _AsnSections(registry=registry)
         for section in ROUTING_SECTIONS:
             collector.used(ROUTING_SOURCE, self._routing.url_for(section, str(asn)))
+        overview = collector.run(Section.OVERVIEW, lambda: self._routing.overview(asn, timeout=timeout))
+        prefixes = collector.run(Section.PREFIXES, lambda: self._routing.announced_prefixes(asn, timeout=timeout))
+        if prefixes is not None and prefixes.lagging:
+            collector.notes.append(lag_note(prefixes))
         return _AsnSections(
             registry=registry,
-            overview=collector.run(Section.OVERVIEW, lambda: self._routing.overview(asn, timeout=timeout)),
-            prefixes=collector.run(Section.PREFIXES, lambda: self._routing.announced_prefixes(asn, timeout=timeout)),
+            overview=overview,
+            prefixes=prefixes,
             neighbours=collector.run(Section.NEIGHBOURS, lambda: self._routing.neighbours(asn, timeout=timeout)),
         )
+
+
+def lag_note(prefixes: PrefixReport) -> str:
+    return (
+        f"Os dados do RIPEstat vão só até {prefixes.data_end}, antes do fim do período ({prefixes.window_end}): "
+        "a fonte está atrasada, então ativos e retirados são medidos até essa data e "
+        '"Anunciado no BGP" pode estar desatualizado'
+    )
 
 
 def _origin_asn(address: str, origin: IpOrigin | None, collector: _Collector) -> int | None:

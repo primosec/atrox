@@ -1,0 +1,82 @@
+[tool]
+id = "recon.url_collector"
+name = "ATROX URL Collector"
+version = "0.1.0"
+description = "Organiza URLs públicas de um domínio para reconhecimento autorizado: lê um arquivo local (lista de URLs, HTML salvo ou saída de outras ferramentas) e, por opção, o índice da Wayback Machine; normaliza, remove repetidas, aplica o escopo e agrupa por host, tipo de arquivo, parâmetros e caminhos de interesse. Tráfego de rede: NENHUM por padrão; com a opção wayback, PASSIVO, uma consulta HTTPS à Wayback Machine (terceiros). O alvo nunca é contatado. Valores de parâmetros sensíveis nunca são mostrados."
+category = "recon"
+language = "python"
+entrypoint = "main.py"
+tags = ["recon", "osint", "urls", "wayback", "passivo", "escopo"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "input"
+label = "Arquivo com URLs ou texto (lista, HTML salvo, saída de ferramentas)"
+type = "file"
+flag = "--input"
+description = "Arquivo local de texto, até 16 MiB. As URLs http e https são extraídas do conteúdo. Links simbólicos são recusados."
+
+[[parameters]]
+name = "domain"
+label = "Domínio do escopo (por exemplo example.com)"
+type = "text"
+flag = "--domain"
+description = "URLs de outros domínios são contadas e descartadas. Obrigatório para consultar a Wayback Machine."
+
+[[parameters]]
+name = "subdomains"
+label = "Incluir os subdomínios no escopo"
+type = "flag"
+flag = "--subdomains"
+
+[[parameters]]
+name = "wayback"
+label = "Consultar a Wayback Machine (tráfego passivo para terceiros)"
+type = "flag"
+flag = "--wayback"
+description = "Uma consulta HTTPS a web.archive.org com TLS validado. O alvo não é contatado."
+
+[[parameters]]
+name = "wayback_limit"
+label = "Máximo de URLs pedidas à Wayback Machine"
+type = "integer"
+flag = "--wayback-limit"
+minimum = 1
+maximum = 50000
+
+[[parameters]]
+name = "wayback_timeout"
+label = "Tempo máximo da consulta à Wayback Machine (segundos)"
+type = "integer"
+flag = "--wayback-timeout"
+minimum = 5
+maximum = 120
+
+[[parameters]]
+name = "export_dir"
+label = "Pasta para exportar a lista limpa de URLs"
+type = "directory"
+flag = "--export-dir"
+description = "Cria um arquivo novo urls-<domínio>-<data>.txt com permissão 0600 e valores sensíveis mascarados. A pasta da ferramenta é recusada."
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar o plano (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"
