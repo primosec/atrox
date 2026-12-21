@@ -63,6 +63,8 @@ def test_without_arguments_shows_help() -> None:
 
     assert code == EXIT_OK
     assert "Uso: atrox-recon" in out
+    assert "mostra a versão e sai" in out
+    assert "show program" not in out
     assert factory.received == []
 
 

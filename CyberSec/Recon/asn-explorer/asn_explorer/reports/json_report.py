@@ -79,7 +79,11 @@ def overview_entry(overview: RoutingOverview) -> dict[str, Any]:
 
 def prefixes_entry(report: PrefixReport, limit: int) -> dict[str, Any]:
     return {
-        "window": {"start": report.window_start or None, "end": report.window_end or None},
+        "window": {
+            "start": report.window_start or None,
+            "end": report.window_end or None,
+            "data_end": report.data_end or None,
+        },
         "total": len(report.prefixes),
         "ipv4": len(report.ipv4),
         "ipv6": len(report.ipv6),
@@ -119,6 +123,7 @@ def render_json(result: ExplorationResult, *, max_prefixes: int, max_neighbours:
 def render_plan_json(target: ExplorationTarget, plan: Sequence[PlannedQuery]) -> str:
     document = {
         "schema_version": SCHEMA_VERSION,
+        "tool": {"id": TOOL_ID, "version": TOOL_VERSION},
         "target": target_entry(target),
         "plan": [plan_entry(query) for query in plan],
     }

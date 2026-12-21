@@ -1,0 +1,68 @@
+[tool]
+id = "network.network_mapper"
+name = "ATROX Network Mapper"
+version = "0.1.0"
+description = "Mapeamento de redes privadas autorizadas: quem está ativo e o que é cada um (MAC, fabricante, gateway padrão, este computador e nome opcional). Tráfego de rede: ATIVO, conexões TCP completas a 7 portas de cada host, com taxa e tempo limitados, sem enviar dados e sem root, seguidas da leitura do cache ARP local. Só aceita redes privadas e o próprio computador, sem opção para endereço público. Não faz varredura furtiva, força bruta nem exploração."
+category = "network"
+language = "python"
+entrypoint = "main.py"
+tags = ["network", "rede", "descoberta", "arp", "inventario", "laboratorio"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "target"
+label = "Alvo (rede privada até /22 ou IP privado; vazio com a opção local)"
+type = "text"
+description = "Exemplos: 192.168.1.0/24, 10.0.0.0/23, 192.168.1.10. Só redes próprias ou autorizadas. Deixe vazio para usar a opção local."
+
+[[parameters]]
+name = "local"
+label = "Mapear a rede deste computador (pela rota padrão)"
+type = "flag"
+flag = "--local"
+description = "Descobre a rede privada da rota padrão lendo as tabelas do Linux, sem enviar pacotes. Não use junto com um alvo."
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar o plano (sem rede)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "rate"
+label = "Conexões por segundo"
+type = "integer"
+flag = "--rate"
+minimum = 1
+maximum = 500
+
+[[parameters]]
+name = "timeout_ms"
+label = "Espera por conexão (milissegundos)"
+type = "integer"
+flag = "--timeout-ms"
+minimum = 100
+maximum = 2000
+
+[[parameters]]
+name = "names"
+label = "Consultar o nome reverso (PTR) dos hosts ativos"
+type = "flag"
+flag = "--names"
+description = "As consultas vão ao servidor DNS configurado no sistema. Até 10 segundos no total."
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"

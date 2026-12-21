@@ -38,6 +38,11 @@ class PrefixReport:
     window_end: str = ""
     discarded: int = 0
     truncated: bool = False
+    data_end: str = ""
+
+    @property
+    def lagging(self) -> bool:
+        return bool(self.data_end and self.window_end and self.data_end < self.window_end)
 
     @property
     def ipv4(self) -> tuple[AnnouncedPrefix, ...]:

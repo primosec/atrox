@@ -1,0 +1,87 @@
+[tool]
+id = "reports.exposure_report"
+name = "ATROX Exposure Report"
+version = "0.1.0"
+description = "Relatório consolidado da superfície de exposição: lê uma pasta local com os JSON salvos pelas ferramentas do ATROX (Recon, Tech Fingerprint, ASN Explorer, Port Inventory, Network Mapper, URL Collector e Metadata Extractor) e monta o inventário de ativos e os achados com fonte, data e severidade, no terminal e, por opção, em um relatório Markdown novo. Tráfego de rede: NENHUM, só leitura local. Os achados são indícios para revisão, não vulnerabilidades confirmadas."
+category = "reports"
+language = "python"
+entrypoint = "main.py"
+tags = ["reports", "relatorio", "exposicao", "inventario", "markdown", "osint"]
+
+[execution]
+profile = "host-safe"
+
+[compatibility]
+minimum_atrox_version = "0.1.0"
+
+[output]
+format = "json"
+
+[[parameters]]
+name = "input_dir"
+label = "Pasta com os JSON das ferramentas (--format=json)"
+type = "directory"
+flag = "--input-dir"
+required = true
+description = "Arquivos .json lidos com limite de profundidade, de quantidade e de tamanho. Links simbólicos não são seguidos."
+
+[[parameters]]
+name = "output_dir"
+label = "Pasta para gravar o relatório Markdown"
+type = "directory"
+flag = "--output-dir"
+description = "Cria um arquivo novo relatorio-exposicao-<data>.md com permissão 0600, sem sobrescrever. A pasta da ferramenta é recusada."
+
+[[parameters]]
+name = "title"
+label = "Título do relatório"
+type = "text"
+flag = "--title"
+description = "Até 120 caracteres, sem quebra de linha. Padrão: Relatório de superfície de exposição."
+
+[[parameters]]
+name = "min_severity"
+label = "Severidade mínima dos achados listados"
+type = "choice"
+choices = ["info", "low", "medium", "high"]
+default = "info"
+flag = "--min-severity"
+description = "info (informativa), low (baixa), medium (média) ou high (alta). As contagens sempre incluem todos os achados."
+
+[[parameters]]
+name = "max_age_days"
+label = "Idade máxima de um resultado, em dias, antes de ser marcado como antigo"
+type = "integer"
+flag = "--max-age-days"
+minimum = 1
+maximum = 3650
+
+[[parameters]]
+name = "max_files"
+label = "Máximo de arquivos JSON lidos"
+type = "integer"
+flag = "--max-files"
+minimum = 1
+maximum = 500
+
+[[parameters]]
+name = "max_depth"
+label = "Níveis de subpasta percorridos"
+type = "integer"
+flag = "--max-depth"
+minimum = 0
+maximum = 10
+
+[[parameters]]
+name = "plan"
+label = "Somente mostrar o plano (sem abrir os JSON)"
+type = "flag"
+flag = "--plan"
+
+[[parameters]]
+name = "output_format"
+label = "Formato da saída"
+type = "choice"
+choices = ["text", "json"]
+default = "text"
+flag = "--format"

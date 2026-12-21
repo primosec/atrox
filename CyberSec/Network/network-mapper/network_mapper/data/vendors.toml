@@ -1,0 +1,204 @@
+[[vendors]]
+prefix = "52:54:00"
+name = "QEMU/KVM"
+kind = "virtual"
+
+[[vendors]]
+prefix = "08:00:27"
+name = "VirtualBox"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:50:56"
+name = "VMware"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:0c:29"
+name = "VMware"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:05:69"
+name = "VMware"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:15:5d"
+name = "Hyper-V"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:16:3e"
+name = "Xen"
+kind = "virtual"
+
+[[vendors]]
+prefix = "00:1c:42"
+name = "Parallels"
+kind = "virtual"
+
+[[vendors]]
+prefix = "02:42"
+name = "Docker"
+kind = "container"
+
+[[vendors]]
+prefix = "b8:27:eb"
+name = "Raspberry Pi"
+kind = "single-board"
+
+[[vendors]]
+prefix = "dc:a6:32"
+name = "Raspberry Pi"
+kind = "single-board"
+
+[[vendors]]
+prefix = "e4:5f:01"
+name = "Raspberry Pi"
+kind = "single-board"
+
+[[vendors]]
+prefix = "00:00:0c"
+name = "Cisco"
+kind = "network"
+
+[[vendors]]
+prefix = "00:18:0a"
+name = "Cisco Meraki"
+kind = "network"
+
+[[vendors]]
+prefix = "00:05:85"
+name = "Juniper Networks"
+kind = "network"
+
+[[vendors]]
+prefix = "00:0b:86"
+name = "Aruba Networks"
+kind = "network"
+
+[[vendors]]
+prefix = "00:09:0f"
+name = "Fortinet"
+kind = "network"
+
+[[vendors]]
+prefix = "00:0c:42"
+name = "MikroTik"
+kind = "network"
+
+[[vendors]]
+prefix = "4c:5e:0c"
+name = "MikroTik"
+kind = "network"
+
+[[vendors]]
+prefix = "6c:3b:6b"
+name = "MikroTik"
+kind = "network"
+
+[[vendors]]
+prefix = "d4:ca:6d"
+name = "MikroTik"
+kind = "network"
+
+[[vendors]]
+prefix = "e4:8d:8c"
+name = "MikroTik"
+kind = "network"
+
+[[vendors]]
+prefix = "24:a4:3c"
+name = "Ubiquiti"
+kind = "network"
+
+[[vendors]]
+prefix = "04:18:d6"
+name = "Ubiquiti"
+kind = "network"
+
+[[vendors]]
+prefix = "80:2a:a8"
+name = "Ubiquiti"
+kind = "network"
+
+[[vendors]]
+prefix = "fc:ec:da"
+name = "Ubiquiti"
+kind = "network"
+
+[[vendors]]
+prefix = "00:09:5b"
+name = "Netgear"
+kind = "network"
+
+[[vendors]]
+prefix = "00:14:6c"
+name = "Netgear"
+kind = "network"
+
+[[vendors]]
+prefix = "50:c7:bf"
+name = "TP-Link"
+kind = "network"
+
+[[vendors]]
+prefix = "14:cc:20"
+name = "TP-Link"
+kind = "network"
+
+[[vendors]]
+prefix = "f4:f2:6d"
+name = "TP-Link"
+kind = "network"
+
+[[vendors]]
+prefix = "c0:4a:00"
+name = "TP-Link"
+kind = "network"
+
+[[vendors]]
+prefix = "00:e0:fc"
+name = "Huawei"
+kind = "network"
+
+[[vendors]]
+prefix = "00:11:32"
+name = "Synology"
+kind = "storage"
+
+[[vendors]]
+prefix = "24:5e:be"
+name = "QNAP"
+kind = "storage"
+
+[[vendors]]
+prefix = "18:fe:34"
+name = "Espressif"
+kind = "iot"
+
+[[vendors]]
+prefix = "5c:cf:7f"
+name = "Espressif"
+kind = "iot"
+
+[[vendors]]
+prefix = "60:01:94"
+name = "Espressif"
+kind = "iot"
+
+[[vendors]]
+prefix = "24:0a:c4"
+name = "Espressif"
+kind = "iot"
+
+[[vendors]]
+prefix = "30:ae:a4"
+name = "Espressif"
+kind = "iot"
+
+[[vendors]]
+prefix = "a4:cf:12"
+name = "Espressif"
+kind = "iot"

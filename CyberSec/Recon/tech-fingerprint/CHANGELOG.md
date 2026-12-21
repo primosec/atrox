@@ -13,6 +13,7 @@ ferramenta têm o formato `tech-fingerprint/vX.Y.Z`.
 - O cabeçalho `User-Agent` tinha caracteres acentuados, que o `http.client` envia em latin-1; servidores com
   firewall de aplicação podiam recusar a requisição (HTTP 403) e mascarar as tecnologias reais. Agora o valor é
   somente ASCII.
+- O JSON de `--plan` não trazia `tool` (id e versão), ao contrário das outras ferramentas e do JSON do resultado.
 
 ## [0.1.0] - 2026-12-18
 
