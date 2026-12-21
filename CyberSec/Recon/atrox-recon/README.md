@@ -7,7 +7,7 @@ e HTML.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.atrox_recon` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |

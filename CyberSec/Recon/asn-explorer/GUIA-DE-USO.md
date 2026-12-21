@@ -58,7 +58,7 @@ python3 main.py 193.0.6.139 --plan
 Saída real:
 
 ```text
-ATROX ASN Explorer 0.1.0
+ATROX ASN Explorer 0.2.0
 Alvo: 193.0.6.139
 Consultas planejadas:
   [passiva, terceiros; o alvo não é contatado] RIPEstat (RIPE NCC): GET https://stat.ripe.net/data/network-info/data.json?resource=193.0.6.139&sourceapp=atrox-asn-explorer (ASN de origem e prefixo do endereço no BGP)

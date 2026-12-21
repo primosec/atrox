@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from tech_fingerprint import TOOL_VERSION
 from tech_fingerprint.domain.errors import NetworkError
 from tech_fingerprint.domain.result import FingerprintResult
 from tech_fingerprint.reports.atrox_result import MAX_VALUE_LENGTH, result_fields, write_result_file
@@ -58,7 +59,7 @@ def test_json_document_structure() -> None:
 
     assert document["schema_version"] == 1
     assert document["status"] == "ok"
-    assert document["tool"] == {"id": "recon.tech_fingerprint", "version": "0.1.0"}
+    assert document["tool"] == {"id": "recon.tech_fingerprint", "version": TOOL_VERSION}
     wordpress = next(item for item in document["technologies"] if item["name"] == "WordPress")
     assert wordpress["version"] == "6.4.2"
     assert wordpress["version_source"] == "meta"

@@ -8,7 +8,7 @@ ela está visível.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.tech_fingerprint` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.2.0 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -146,7 +146,7 @@ Saída real contra um site de teste local servido pelo `python3 -m http.server`,
 WordPress:
 
 ```text
-ATROX Tech Fingerprint 0.1.0
+ATROX Tech Fingerprint 0.2.0
 Alvo: http://127.0.0.1:8765/blog
 Requisições planejadas:
   [ativa, contato direto com o alvo] GET http://127.0.0.1:8765/blog: página informada, corpo lido até 512 KiB

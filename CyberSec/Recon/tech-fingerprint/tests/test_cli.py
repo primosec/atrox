@@ -153,4 +153,4 @@ def test_entrypoint_runs_plan_in_subprocess() -> None:
     )
 
     assert completed.returncode == EXIT_OK
-    assert "ATROX Tech Fingerprint 0.1.0" in completed.stdout
+    assert f"ATROX Tech Fingerprint {TOOL_VERSION}" in completed.stdout
