@@ -84,10 +84,13 @@ def _is_alive(pid: int) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    status_file = Path(f"/proc/{pid}/stat")
-    if status_file.exists():
-        return status_file.read_text().split(") ", 1)[1][0] != "Z"
-    return True
+    if not Path("/proc/self/stat").exists():
+        return True
+    try:
+        status = Path(f"/proc/{pid}/stat").read_text()
+    except OSError:
+        return False
+    return status.split(") ", 1)[1][0] != "Z"
 
 
 def _wait_until_dead(pid: int, timeout: float = 5.0) -> bool:
