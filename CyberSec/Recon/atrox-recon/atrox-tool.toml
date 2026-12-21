@@ -1,7 +1,7 @@
 [tool]
 id = "recon.atrox_recon"
 name = "ATROX Recon"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reconhecimento técnico autorizado de domínios e IPs: DNS, RDAP, IP e ASN, subdomínios, TLS e cabeçalhos HTTP, com relatórios JSON, TXT e HTML. Tráfego de rede: por padrão somente consultas passivas ao resolvedor DNS configurado, ao bootstrap RDAP da IANA, aos servidores RDAP dos registros e ao serviço IP-to-ASN da Team Cymru via DNS. Com opção explícita: crt.sh (--passive-sources) e contato direto com o alvo (--tls e --http). Não faz varredura de portas, força bruta, exploração nem autenticação."
 category = "recon"
 language = "python"

@@ -7,7 +7,7 @@ anuncia e com quais redes se conecta. Tudo vem de fontes públicas: **o alvo nun
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.asn_explorer` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.2.0 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |

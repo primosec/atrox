@@ -8,6 +8,8 @@ ferramenta têm o formato `tech-fingerprint/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-21
+
 ### Corrigido
 
 - O cabeçalho `User-Agent` tinha caracteres acentuados, que o `http.client` envia em latin-1; servidores com
@@ -34,5 +36,6 @@ ferramenta têm o formato `tech-fingerprint/vX.Y.Z`.
 - API Python (`FingerprintService`) que devolve dataclasses, usada pela CLI.
 - Testes automatizados sem acesso à rede.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/tech-fingerprint/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/tech-fingerprint/v0.2.0...HEAD
+[0.2.0]: https://github.com/primosec/atrox/compare/tech-fingerprint/v0.1.0...tech-fingerprint/v0.2.0
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/tech-fingerprint/v0.1.0

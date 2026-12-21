@@ -1,7 +1,7 @@
 [tool]
 id = "recon.asn_explorer"
 name = "ATROX ASN Explorer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Análise passiva de um sistema autônomo (ASN) a partir do número ou de um IP público: registro no RIR (organização, país, datas e contato de abuso), anúncio no BGP, prefixos IPv4 e IPv6 anunciados e vizinhos BGP. Tráfego de rede: somente consultas HTTPS a fontes públicas (diretório RDAP da IANA, RDAP do registro regional e RIPEstat), com TLS validado; o alvo nunca é contatado. Não faz varredura, traceroute nem sessão BGP."
 category = "recon"
 language = "python"

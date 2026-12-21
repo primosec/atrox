@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from asn_explorer import TOOL_VERSION
 from asn_explorer.application.service import ExplorerService
 from asn_explorer.cli.app import EXIT_FAILED, EXIT_INTERRUPTED, EXIT_INVALID, EXIT_OK, run
 from asn_explorer.domain.errors import NetworkError
@@ -177,4 +178,4 @@ def test_version_flag() -> None:
         check=False,
     )
 
-    assert completed.stdout.strip() == "ATROX ASN Explorer 0.1.0"
+    assert completed.stdout.strip() == f"ATROX ASN Explorer {TOOL_VERSION}"

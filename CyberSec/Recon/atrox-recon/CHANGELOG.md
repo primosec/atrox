@@ -8,6 +8,8 @@ ferramenta têm o formato `atrox-recon/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.1] - 2026-12-21
+
 ### Corrigido
 
 - A ajuda de `--version` aparecia em inglês ("show program's version number and exit").
@@ -35,5 +37,6 @@ ferramenta têm o formato `atrox-recon/vX.Y.Z`.
 - API Python (`ReconService`) que devolve dataclasses, usada pela CLI.
 - Testes automatizados sem acesso à rede.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.1...HEAD
+[0.1.1]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.0...atrox-recon/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/atrox-recon/v0.1.0

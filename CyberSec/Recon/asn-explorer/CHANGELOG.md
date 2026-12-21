@@ -8,6 +8,8 @@ ferramenta têm o formato `asn-explorer/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-21
+
 ### Corrigido
 
 - Prefixos apareciam todos como retirados quando o RIPEstat estava atrasado (dados terminando antes do fim do período
@@ -36,5 +38,6 @@ ferramenta têm o formato `asn-explorer/vX.Y.Z`.
 - Documentação: `README.md` e `GUIA-DE-USO.md`.
 - Testes automatizados sem acesso à rede.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/asn-explorer/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/asn-explorer/v0.2.0...HEAD
+[0.2.0]: https://github.com/primosec/atrox/compare/asn-explorer/v0.1.0...asn-explorer/v0.2.0
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/asn-explorer/v0.1.0

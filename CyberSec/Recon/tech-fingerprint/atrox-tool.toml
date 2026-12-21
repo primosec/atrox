@@ -1,7 +1,7 @@
 [tool]
 id = "recon.tech_fingerprint"
 name = "ATROX Tech Fingerprint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Identificação autorizada das tecnologias de uma aplicação web: servidor, CDN, linguagem, frameworks, CMS, bibliotecas JavaScript, analytics e proteções, com evidência e confiança para cada item. Tráfego de rede: uma requisição GET ativa à página informada, com até 5 redirecionamentos somente dentro do mesmo site, corpo limitado e certificado TLS validado por padrão. Não faz crawling, força bruta, varredura de portas nem exploração."
 category = "recon"
 language = "python"
