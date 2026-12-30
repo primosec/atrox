@@ -75,10 +75,11 @@ def run(
         token = CancellationToken(service.config.budget_seconds)
         with _cancel_on_signals(token, enabled=handle_signals):
             result = service.analyze(target, options, token)
-        paths, report_error = _write_reports(arguments, result, environment or os.environ, home or Path.home())
-        out.write(render_json(result) if json_output else render_text(result))
-        if not json_output:
-            out.write(render_report_paths(paths))
+            paths, report_error = _write_reports(arguments, result, environment or os.environ, home or Path.home())
+            out.write(render_json(result) if json_output else render_text(result))
+            if not json_output:
+                out.write(render_report_paths(paths))
+            out.flush()
         if report_error:
             err.write(f"Erro ao gravar relatórios: {report_error}\n")
         return exit_code(result, report_failed=bool(report_error))

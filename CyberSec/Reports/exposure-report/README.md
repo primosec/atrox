@@ -7,7 +7,7 @@ severidade, evidência e recomendação) e de onde veio cada informação. **Nen
 | Campo | Valor |
 | --- | --- |
 | Identificador | `reports.exposure_report` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `reports` (risco base baixo) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |

@@ -1,7 +1,7 @@
 [tool]
 id = "reports.exposure_report"
 name = "ATROX Exposure Report"
-version = "0.1.0"
+version = "0.1.1"
 description = "Relatório consolidado da superfície de exposição: lê uma pasta local com os JSON salvos pelas ferramentas do ATROX (Recon, Tech Fingerprint, ASN Explorer, Port Inventory, Network Mapper, URL Collector e Metadata Extractor) e monta o inventário de ativos e os achados com fonte, data e severidade, no terminal e, por opção, em um relatório Markdown novo. Tráfego de rede: NENHUM, só leitura local. Os achados são indícios para revisão, não vulnerabilidades confirmadas."
 category = "reports"
 language = "python"

@@ -35,6 +35,8 @@ def test_valid_targets_are_normalized(raw: str, url: str) -> None:
         ("https://-bad-.com/", "Nome de host inválido"),
         ("https://" + "a" * 64 + ".com/", "Nome de host inválido"),
         ("https:///path", "URL sem host"),
+        ("http://[", "URL inválida"),
+        ("http://a]b/", "URL inválida"),
         ("x" * 2_049, "acima de 2048"),
     ],
 )

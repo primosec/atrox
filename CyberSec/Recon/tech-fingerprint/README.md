@@ -8,7 +8,7 @@ ela está visível.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.tech_fingerprint` |
-| Versão | 0.2.0 (alfa) |
+| Versão | 0.2.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -80,7 +80,7 @@ tech-fingerprint/
 │   ├── data/signatures.toml     catálogo de assinaturas
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       124 testes, todos sem rede
+└── tests/                       130 testes, todos sem rede
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,
@@ -146,7 +146,7 @@ Saída real contra um site de teste local servido pelo `python3 -m http.server`,
 WordPress:
 
 ```text
-ATROX Tech Fingerprint 0.2.0
+ATROX Tech Fingerprint 0.2.1
 Alvo: http://127.0.0.1:8765/blog
 Requisições planejadas:
   [ativa, contato direto com o alvo] GET http://127.0.0.1:8765/blog: página informada, corpo lido até 512 KiB
@@ -221,7 +221,7 @@ cd CyberSec/Recon/tech-fingerprint
 ../../../.venv/bin/mypy
 ```
 
-São 124 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
+São 130 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
 `getaddrinfo`. O HTTP é testado com conexões simuladas (redirecionamentos dentro e fora do site, rebaixamento
 para HTTP, corpo truncado, corpo lento, charset, cabeçalhos hostis, erros de rede e de TLS). O catálogo real é carregado e validado em todos os testes de detecção, inclusive contra
 entradas feitas para provocar regex lenta. `test_manifest.py` valida o manifesto com o leitor real do ATROX e

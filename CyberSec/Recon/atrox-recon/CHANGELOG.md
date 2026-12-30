@@ -8,6 +8,15 @@ ferramenta têm o formato `atrox-recon/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.2] - 2026-12-30
+
+### Corrigido
+
+- Uma URL malformada, como `http://[`, no alvo ou em um redirecionamento do servidor causava erro interno. Agora o
+  alvo é recusado com código 2 e o redirecionamento não é seguido.
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.1.1] - 2026-12-21
 
 ### Corrigido
@@ -37,6 +46,7 @@ ferramenta têm o formato `atrox-recon/vX.Y.Z`.
 - API Python (`ReconService`) que devolve dataclasses, usada pela CLI.
 - Testes automatizados sem acesso à rede.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.1...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.2...HEAD
+[0.1.2]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.1...atrox-recon/v0.1.2
 [0.1.1]: https://github.com/primosec/atrox/compare/atrox-recon/v0.1.0...atrox-recon/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/atrox-recon/v0.1.0

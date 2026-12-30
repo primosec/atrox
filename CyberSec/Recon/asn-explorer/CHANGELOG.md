@@ -8,6 +8,14 @@ ferramenta têm o formato `asn-explorer/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.2.1] - 2026-12-30
+
+### Corrigido
+
+- Um redirecionamento malformado de uma fonte, como `https://[`, causava erro interno. Agora vira falha dessa fonte.
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.2.0] - 2026-12-21
 
 ### Corrigido
@@ -38,6 +46,7 @@ ferramenta têm o formato `asn-explorer/vX.Y.Z`.
 - Documentação: `README.md` e `GUIA-DE-USO.md`.
 - Testes automatizados sem acesso à rede.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/asn-explorer/v0.2.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/asn-explorer/v0.2.1...HEAD
+[0.2.1]: https://github.com/primosec/atrox/compare/asn-explorer/v0.2.0...asn-explorer/v0.2.1
 [0.2.0]: https://github.com/primosec/atrox/compare/asn-explorer/v0.1.0...asn-explorer/v0.2.0
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/asn-explorer/v0.1.0

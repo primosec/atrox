@@ -45,7 +45,7 @@ python3 main.py --input=/caminho/urls.txt --domain=example.com --wayback --plan
 Saída real (com `--input` de um arquivo de teste e sem `--wayback`):
 
 ```text
-ATROX URL Collector 0.1.0
+ATROX URL Collector 0.1.1
 Plano
 -----
   Fonte                   arquivo local: /caminho/amostra.txt

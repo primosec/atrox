@@ -1,7 +1,7 @@
 [tool]
 id = "recon.url_collector"
 name = "ATROX URL Collector"
-version = "0.1.0"
+version = "0.1.1"
 description = "Organiza URLs públicas de um domínio para reconhecimento autorizado: lê um arquivo local (lista de URLs, HTML salvo ou saída de outras ferramentas) e, por opção, o índice da Wayback Machine; normaliza, remove repetidas, aplica o escopo e agrupa por host, tipo de arquivo, parâmetros e caminhos de interesse. Tráfego de rede: NENHUM por padrão; com a opção wayback, PASSIVO, uma consulta HTTPS à Wayback Machine (terceiros). O alvo nunca é contatado. Valores de parâmetros sensíveis nunca são mostrados."
 category = "recon"
 language = "python"

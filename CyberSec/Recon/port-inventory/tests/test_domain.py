@@ -83,11 +83,25 @@ def test_public_addresses_need_declared_authorization(raw: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "raw", ["0.0.0.0", "169.254.169.254", "100.64.0.1", "224.0.0.1", "255.255.255.255", "fe80::1", "ff02::1", "::"]
+    "raw", ["0.0.0.0", "169.254.1.1", "100.64.0.1", "224.0.0.1", "255.255.255.255", "fe80::1", "ff02::1", "::"]
 )
 def test_special_addresses_are_never_tested(raw: str) -> None:
     with pytest.raises(OutOfScopeError, match="especial"):
         ensure_in_scope(ipaddress.ip_address(raw), authorized_public=True)
+
+
+@pytest.mark.parametrize(
+    "raw", ["169.254.169.254", "168.63.129.16", "100.100.100.200", "fd00:ec2::254", "fd00:ec2::23", "fd20:ce::254"]
+)
+def test_cloud_metadata_is_never_tested(raw: str) -> None:
+    with pytest.raises(OutOfScopeError, match="metadados de nuvem"):
+        ensure_in_scope(ipaddress.ip_address(raw), authorized_public=True)
+
+
+def test_networks_with_cloud_metadata_are_refused() -> None:
+    for raw in ("fd00:ec2::/120", "fd20:ce::200/120"):
+        with pytest.raises(OutOfScopeError, match="metadados de nuvem"):
+            ensure_network_in_scope(ipaddress.ip_network(raw))
 
 
 def test_only_fully_private_networks_are_accepted() -> None:

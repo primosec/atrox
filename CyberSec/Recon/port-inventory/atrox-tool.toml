@@ -1,7 +1,7 @@
 [tool]
 id = "recon.port_inventory"
 name = "ATROX Port Inventory"
-version = "0.1.0"
+version = "0.1.1"
 description = "Inventário de portas TCP abertas em laboratório e redes próprias, com o serviço provável, banner opcional e pontos de atenção. Tráfego de rede: ATIVO, conexões TCP completas direto no alvo, com taxa e tempo limitados, sem enviar dados e sem root. Por padrão só aceita redes privadas e o próprio computador; um endereço público por vez exige declarar autorização. Não faz varredura furtiva, força bruta nem exploração."
 category = "recon"
 language = "python"

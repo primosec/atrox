@@ -8,7 +8,13 @@ from tech_fingerprint import USER_AGENT
 from tech_fingerprint.application.options import FingerprintOptions
 from tech_fingerprint.domain.errors import NetworkError, RequestTimeoutError, TlsVerificationError
 from tech_fingerprint.domain.target import parse_target
-from tech_fingerprint.infrastructure.http_fetcher import HttpPageFetcher, detect_charset, read_up_to, tls_context
+from tech_fingerprint.infrastructure.http_fetcher import (
+    HttpPageFetcher,
+    detect_charset,
+    read_up_to,
+    redirect_target,
+    tls_context,
+)
 from tests.fakes import FakeResponse, FakeServer, SteppingMonotonic
 
 OPTIONS = FingerprintOptions(timeout=5, max_bytes=16 * 1_024, max_redirects=3)
@@ -215,3 +221,8 @@ def test_tls_context_validates_by_default() -> None:
     assert tls_context(verify=True).verify_mode is ssl.CERT_REQUIRED
     assert tls_context(verify=True).check_hostname
     assert tls_context(verify=False).verify_mode is ssl.CERT_NONE
+
+
+@pytest.mark.parametrize("location", ["http://[", "//[", "http://a]b/"])
+def test_malformed_redirect_target_is_not_followed(location: str) -> None:
+    assert redirect_target(parse_target("https://example.com/"), location) is None

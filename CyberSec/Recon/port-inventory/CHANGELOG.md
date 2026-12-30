@@ -8,6 +8,16 @@ ferramenta têm o formato `port-inventory/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.1] - 2026-12-30
+
+### Corrigido
+
+- `fd00:ec2::/32` e `fd20:ce::254` (metadados de nuvem em IPv6, dentro da faixa privada) eram aceitos como laboratório, e
+  `168.63.129.16` era aceito com `--authorized-public`. Metadados de nuvem agora são recusados sempre, inclusive em
+  uma rede que os contenha.
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.1.0] - 2026-12-18
 
 ### Adicionado
@@ -29,5 +39,6 @@ ferramenta têm o formato `port-inventory/vX.Y.Z`.
 - Documentação: `README.md` e `GUIA-DE-USO.md`.
 - Testes automatizados sem rede externa, com conexões reais somente no loopback.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/port-inventory/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/port-inventory/v0.1.1...HEAD
+[0.1.1]: https://github.com/primosec/atrox/compare/port-inventory/v0.1.0...port-inventory/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/port-inventory/v0.1.0

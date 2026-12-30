@@ -46,7 +46,7 @@ python3 main.py 192.168.1.0/24 --port-set=web --plan
 Saída real:
 
 ```text
-ATROX Port Inventory 0.1.0
+ATROX Port Inventory 0.1.1
 Plano
 -----
   Alvo                    192.168.1.0/24

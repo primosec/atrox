@@ -1,7 +1,7 @@
 [tool]
 id = "recon.metadata_extractor"
 name = "ATROX Metadata Extractor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Mostra o que arquivos revelam nos metadados antes de serem publicados, ou o que um documento público revela numa investigação OSINT autorizada: pessoas, empresa, software, datas, GPS, equipamento e número de série, caminhos internos, usuários e máquinas, comentários, revisões e conteúdo oculto, com pontos de atenção de privacidade. Lê JPEG, PNG, TIFF, WebP, PDF, docx, xlsx, pptx e OpenDocument. Somente leitura local: nenhum tráfego de rede, nenhum arquivo alterado e links simbólicos nunca seguidos. Não remove metadados."
 category = "recon"
 language = "python"

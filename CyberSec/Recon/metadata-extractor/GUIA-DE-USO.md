@@ -37,7 +37,7 @@ python3 main.py --dir=exemplo --plan
 Saída real de 21/12/2026 (o caminho do alvo foi encurtado):
 
 ```text
-ATROX Metadata Extractor 0.1.0
+ATROX Metadata Extractor 0.1.1
 Plano
 -----
   Alvo                    exemplo (pasta)

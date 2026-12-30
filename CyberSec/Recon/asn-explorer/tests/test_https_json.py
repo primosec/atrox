@@ -85,6 +85,8 @@ def test_relative_redirect_stays_on_origin() -> None:
         ("https://notarin.net/autnum/1", "fora da lista confiável"),
         ("https://arin.net.evil.example/x", "fora da lista confiável"),
         ("http://rdap.arin.net/registry/autnum/1", "Somente URLs HTTPS"),
+        ("https://[", "inválid"),
+        ("//[", "inválid"),
         ("https://user:senha@rdap.arin.net/", "credenciais"),
         ("", "sem destino"),
     ],

@@ -49,7 +49,7 @@ python3 main.py 192.168.50.0/24 --plan
 Saída real:
 
 ```text
-ATROX Network Mapper 0.1.0
+ATROX Network Mapper 0.1.1
 Plano
 -----
   Alvo                    192.168.50.0/24

@@ -17,6 +17,14 @@ LAB_NETWORKS: tuple[IpNetwork, ...] = (
     ipaddress.ip_network("fc00::/7"),
 )
 
+CLOUD_METADATA_NETWORKS: tuple[IpNetwork, ...] = (
+    ipaddress.ip_network("169.254.169.254/32"),
+    ipaddress.ip_network("168.63.129.16/32"),
+    ipaddress.ip_network("100.100.100.200/32"),
+    ipaddress.ip_network("fd00:ec2::/32"),
+    ipaddress.ip_network("fd20:ce::254/128"),
+)
+
 
 class Scope(Enum):
     LAB = "lab"
@@ -40,7 +48,13 @@ def is_lab(address: IpAddress) -> bool:
     return any(address.version == network.version and address in network for network in LAB_NETWORKS)
 
 
+def is_cloud_metadata(address: IpAddress) -> bool:
+    return any(address.version == network.version and address in network for network in CLOUD_METADATA_NETWORKS)
+
+
 def ensure_in_scope(address: IpAddress, *, authorized_public: bool) -> Scope:
+    if is_cloud_metadata(address):
+        raise OutOfScopeError(f"{address} é um serviço de metadados de nuvem: nunca é testado")
     if is_lab(address):
         return Scope.LAB
     if address.is_multicast or not address.is_global:
@@ -54,6 +68,8 @@ def ensure_in_scope(address: IpAddress, *, authorized_public: bool) -> Scope:
 
 
 def ensure_network_in_scope(network: IpNetwork) -> Scope:
+    if _overlaps_cloud_metadata(network):
+        raise OutOfScopeError(f"{network} contém um serviço de metadados de nuvem: nunca é testada")
     if any(_inside(network, lab) for lab in LAB_NETWORKS):
         return Scope.LAB
     raise OutOfScopeError(
@@ -67,3 +83,7 @@ def _inside(network: IpNetwork, lab: IpNetwork) -> bool:
     if isinstance(network, ipaddress.IPv6Network) and isinstance(lab, ipaddress.IPv6Network):
         return network.subnet_of(lab)
     return False
+
+
+def _overlaps_cloud_metadata(network: IpNetwork) -> bool:
+    return any(_inside(network, metadata) or _inside(metadata, network) for metadata in CLOUD_METADATA_NETWORKS)

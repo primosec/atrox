@@ -8,6 +8,15 @@ ferramenta têm o formato `network-mapper/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.1] - 2026-12-30
+
+### Corrigido
+
+- `fd00:ec2::/32` e `fd20:ce::254` (metadados de nuvem em IPv6, dentro da faixa privada) eram aceitos. Agora são
+  recusados sempre, inclusive em uma rede que os contenha e na escolha de `--local`.
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.1.0] - 2026-12-21
 
 ### Adicionado
@@ -33,5 +42,6 @@ ferramenta têm o formato `network-mapper/vX.Y.Z`.
 - Testes automatizados sem rede externa, com conexões reais somente no loopback e leitura de `/proc` testada com
   textos de exemplo.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/network-mapper/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/network-mapper/v0.1.1...HEAD
+[0.1.1]: https://github.com/primosec/atrox/compare/network-mapper/v0.1.0...network-mapper/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/network-mapper/v0.1.0

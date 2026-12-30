@@ -57,7 +57,7 @@ python3 main.py exemplo.com.br --plan
 Saída real:
 
 ```text
-ATROX Tech Fingerprint 0.2.0
+ATROX Tech Fingerprint 0.2.1
 Alvo: https://exemplo.com.br/
 Requisições planejadas:
   [ativa, contato direto com o alvo] GET https://exemplo.com.br/: página informada, corpo lido até 512 KiB; certificado TLS validado

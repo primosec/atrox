@@ -8,6 +8,14 @@ ferramenta têm o formato `url-collector/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.1] - 2026-12-30
+
+### Corrigido
+
+- Um redirecionamento malformado da Wayback Machine, como `https://[`, causava erro interno. Agora vira falha da fonte.
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.1.0] - 2026-12-21
 
 ### Adicionado
@@ -33,5 +41,6 @@ ferramenta têm o formato `url-collector/vX.Y.Z`.
 - Documentação: `README.md` e `GUIA-DE-USO.md`.
 - Testes automatizados sem rede, com o cliente HTTPS testado por conexões simuladas.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/url-collector/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/url-collector/v0.1.1...HEAD
+[0.1.1]: https://github.com/primosec/atrox/compare/url-collector/v0.1.0...url-collector/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/url-collector/v0.1.0

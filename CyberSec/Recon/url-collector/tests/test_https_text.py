@@ -73,6 +73,8 @@ def test_relative_redirect_stays_on_origin() -> None:
         ("https://notarchive.org/", "fora da lista confiável"),
         ("https://archive.org.evil.test/", "fora da lista confiável"),
         ("http://web.archive.org/cdx", "Somente URLs HTTPS"),
+        ("https://[", "inválid"),
+        ("//[", "inválid"),
         ("https://user:senha@web.archive.org/", "credenciais"),
         ("", "sem destino"),
     ],

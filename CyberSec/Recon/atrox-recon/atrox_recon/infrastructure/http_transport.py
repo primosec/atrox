@@ -64,7 +64,10 @@ def open_connection(scheme: str, host: str, port: int, timeout: float) -> Connec
 
 
 def parse_web_address(url: str, *, allowed_schemes: frozenset[str]) -> WebAddress:
-    parts: SplitResult = urlsplit(url)
+    try:
+        parts: SplitResult = urlsplit(url)
+    except ValueError:
+        raise ProtocolError(f"URL inválida: {printable(url, MAX_REASON_LENGTH)}") from None
     scheme = parts.scheme.lower()
     if scheme not in allowed_schemes or not parts.hostname:
         raise ProtocolError(f"URL não permitida: {printable(url, MAX_REASON_LENGTH)}")

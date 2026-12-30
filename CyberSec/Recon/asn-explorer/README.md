@@ -7,7 +7,7 @@ anuncia e com quais redes se conecta. Tudo vem de fontes públicas: **o alvo nun
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.asn_explorer` |
-| Versão | 0.2.0 (alfa) |
+| Versão | 0.2.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -60,7 +60,7 @@ asn-explorer/
 │   ├── cli/                     argumentos e fluxo da linha de comando
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       174 testes, todos sem rede
+└── tests/                       177 testes, todos sem rede
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,

@@ -7,6 +7,7 @@ import threading
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from types import FrameType
 from typing import TextIO
 
 from asn_explorer.application.options import ExplorerOptions
@@ -25,6 +26,7 @@ EXIT_FAILED = 1
 EXIT_INVALID = 2
 EXIT_INTERRUPTED = 3
 ServiceFactory = Callable[[], ExplorerService]
+TerminationHandler = Callable[[int, FrameType | None], object] | signal.Handlers
 
 
 def run(
@@ -70,8 +72,10 @@ def run(
         err.write("Interrompido antes de concluir as consultas\n")
         return EXIT_INTERRUPTED
     limits = {"max_prefixes": options.max_prefixes, "max_neighbours": options.max_neighbours}
-    out.write(render_json(result, **limits) if json_output else render_text(result, **limits))
-    _deliver_result_file(result, options, environment if environment is not None else os.environ, err)
+    with _finish_despite_termination(enabled=handle_signals):
+        out.write(render_json(result, **limits) if json_output else render_text(result, **limits))
+        out.flush()
+        _deliver_result_file(result, options, environment if environment is not None else os.environ, err)
     return EXIT_OK if result.succeeded else EXIT_FAILED
 
 
@@ -91,10 +95,22 @@ def _deliver_result_file(
 
 @contextmanager
 def _interrupt_on_termination(*, enabled: bool) -> Iterator[None]:
+    with _termination_handler(signal.default_int_handler, enabled=enabled):
+        yield
+
+
+@contextmanager
+def _finish_despite_termination(*, enabled: bool) -> Iterator[None]:
+    with _termination_handler(signal.SIG_IGN, enabled=enabled):
+        yield
+
+
+@contextmanager
+def _termination_handler(handler: TerminationHandler, *, enabled: bool) -> Iterator[None]:
     if not enabled or threading.current_thread() is not threading.main_thread():
         yield
         return
-    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    previous = signal.signal(signal.SIGTERM, handler)
     try:
         yield
     finally:

@@ -7,7 +7,7 @@ aplica o escopo e agrupa o que importa para um teste. **O alvo nunca é contatad
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.url_collector` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |

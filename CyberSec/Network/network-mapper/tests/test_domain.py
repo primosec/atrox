@@ -10,6 +10,7 @@ from network_mapper.domain.environment import ConnectedRoute, DefaultRoute, Host
 from network_mapper.domain.errors import InvalidTargetError, LocalNetworkError, OutOfScopeError, VendorCatalogError
 from network_mapper.domain.hardware import DeviceKind, Hardware, MacKind, Vendor, VendorCatalog, normalize_mac
 from network_mapper.domain.local_networks import select_local_networks
+from network_mapper.domain.scope import is_allowed, is_private_network
 from network_mapper.domain.target import MapTarget, TargetKind, hosts_of, parse_target
 from network_mapper.infrastructure.vendor_loader import load_vendors
 from tests.fakes import CONTEXT, GATEWAY, LAN, THIS_COMPUTER
@@ -84,6 +85,20 @@ def test_invalid_targets_are_refused(raw: str) -> None:
 def test_public_and_special_addresses_are_out_of_scope(raw: str) -> None:
     with pytest.raises(OutOfScopeError):
         parse_target(raw)
+
+
+@pytest.mark.parametrize(
+    "raw", ["fd00:ec2::254", "168.63.129.16", "fd20:ce::254", "fd00:ec2::/120", "fd20:ce::200/120"]
+)
+def test_cloud_metadata_is_never_mapped(raw: str) -> None:
+    with pytest.raises(OutOfScopeError, match="metadados de nuvem"):
+        parse_target(raw)
+
+
+def test_local_selection_ignores_cloud_metadata() -> None:
+    assert not is_allowed(ipaddress.ip_address("fd00:ec2::254"))
+    assert not is_private_network(ipaddress.ip_network("fd00:ec2::/64"))
+    assert is_private_network(ipaddress.ip_network("fd00:abcd::/64"))
 
 
 def test_host_counts() -> None:

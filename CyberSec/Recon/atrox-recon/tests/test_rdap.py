@@ -188,8 +188,9 @@ def test_fetch_json_follows_https_redirect() -> None:
     assert [connection.requests[0][1] for connection in script.connections] == ["/inicio", "/final"]
 
 
-def test_fetch_json_refuses_redirect_to_plain_http() -> None:
-    fetcher, _ = fetcher_for(FakeResponse(status=301, headers=[("Location", "http://rdap.test/")]))
+@pytest.mark.parametrize("location", ["http://rdap.test/", "https://[", "//["])
+def test_fetch_json_refuses_unsafe_or_malformed_redirect(location: str) -> None:
+    fetcher, _ = fetcher_for(FakeResponse(status=301, headers=[("Location", location)]))
 
     with pytest.raises(ProtocolError):
         fetcher.fetch_json("https://rdap.test/", timeout=5, max_bytes=1_000)

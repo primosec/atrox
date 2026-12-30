@@ -8,6 +8,7 @@ import threading
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from types import FrameType
 from typing import TextIO
 
 from url_collector.application.options import CollectionOptions
@@ -25,6 +26,7 @@ EXIT_FAILED = 1
 EXIT_INVALID = 2
 EXIT_INTERRUPTED = 3
 ServiceFactory = Callable[[], CollectorService]
+TerminationHandler = Callable[[int, FrameType | None], object] | signal.Handlers
 
 
 def run(
@@ -62,8 +64,10 @@ def run(
     except KeyboardInterrupt:
         err.write("Interrompido antes de haver resultado\n")
         return EXIT_INTERRUPTED
-    out.write(render_json(result) if json_output else render_text(result))
-    _deliver_result_file(result, environment if environment is not None else os.environ, err)
+    with _finish_despite_termination(enabled=handle_signals):
+        out.write(render_json(result) if json_output else render_text(result))
+        out.flush()
+        _deliver_result_file(result, environment if environment is not None else os.environ, err)
     return _exit_code(result)
 
 
@@ -97,10 +101,22 @@ def _deliver_result_file(result: CollectionResult, environment: Mapping[str, str
 
 @contextmanager
 def _interrupt_on_termination(*, enabled: bool) -> Iterator[None]:
+    with _termination_handler(signal.default_int_handler, enabled=enabled):
+        yield
+
+
+@contextmanager
+def _finish_despite_termination(*, enabled: bool) -> Iterator[None]:
+    with _termination_handler(signal.SIG_IGN, enabled=enabled):
+        yield
+
+
+@contextmanager
+def _termination_handler(handler: TerminationHandler, *, enabled: bool) -> Iterator[None]:
     if not enabled or threading.current_thread() is not threading.main_thread():
         yield
         return
-    previous = signal.signal(signal.SIGTERM, signal.default_int_handler)
+    previous = signal.signal(signal.SIGTERM, handler)
     try:
         yield
     finally:

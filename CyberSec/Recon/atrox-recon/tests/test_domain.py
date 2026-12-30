@@ -60,6 +60,8 @@ def test_unicode_display_is_preserved_for_idn() -> None:
         "ftp://example.com",
         "https://user:senha@example.com/",
         "https://example.com:8443/",
+        "http://[",
+        "https://a]b/",
         "example\x00.com",
         "a" * 64 + ".com",
         ".".join(["a" * 60] * 5) + ".com",

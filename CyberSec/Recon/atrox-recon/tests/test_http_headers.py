@@ -129,6 +129,21 @@ def test_collect_headers_follows_redirect_to_https() -> None:
     assert probe.calls == ["https://example.com/", "http://example.com/", "https://example.com/"]
 
 
+def test_collect_headers_does_not_follow_malformed_redirect() -> None:
+    probe = FakeHttpProbe(
+        {
+            "https://example.com/": http_response("https://example.com/", 302, (("location", "http://["),)),
+            "http://example.com/": http_response("http://example.com/", 200),
+        }
+    )
+
+    with make_context() as context:
+        outcome = collect_headers(context, probe, parse_target("example.com"))
+
+    assert outcome.data is not None
+    assert "destino inválido" in outcome.note
+
+
 def test_collect_headers_does_not_follow_redirect_out_of_scope() -> None:
     probe = FakeHttpProbe(
         {

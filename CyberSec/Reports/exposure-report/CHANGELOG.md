@@ -8,6 +8,13 @@ ferramenta têm o formato `exposure-report/vX.Y.Z`.
 
 ## [Não lançado]
 
+## [0.1.1] - 2026-12-30
+
+### Corrigido
+
+- Um SIGTERM (tempo esgotado ou cancelamento pelo ATROX) no instante em que o resultado era escrito podia perder a saída.
+  Agora a escrita termina antes de a ferramenta sair.
+
 ## [0.1.0] - 2026-12-21
 
 ### Adicionado
@@ -36,5 +43,6 @@ ferramenta têm o formato `exposure-report/vX.Y.Z`.
 - Documentação: `README.md` e `GUIA-DE-USO.md`.
 - Testes automatizados sem rede, com fixtures montadas a partir dos formatos reais das sete ferramentas.
 
-[Não lançado]: https://github.com/primosec/atrox/compare/exposure-report/v0.1.0...HEAD
+[Não lançado]: https://github.com/primosec/atrox/compare/exposure-report/v0.1.1...HEAD
+[0.1.1]: https://github.com/primosec/atrox/compare/exposure-report/v0.1.0...exposure-report/v0.1.1
 [0.1.0]: https://github.com/primosec/atrox/releases/tag/exposure-report/v0.1.0

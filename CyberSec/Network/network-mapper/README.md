@@ -9,7 +9,7 @@ público.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `network.network_mapper` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `network` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -86,7 +86,8 @@ rede. Hosts atrás de um roteador não aparecem no ARP.
 | `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`, `fc00::/7` | Aceito |
 | Rede de até /22 em IPv4 (1022 hosts) ou até 256 endereços em IPv6 (/120) | Aceita, se inteira dentro do escopo |
 | Endereço ou rede pública | Sempre recusado, sem opção para liberar |
-| Link local (inclui metadados de nuvem em `169.254.169.254`), CGNAT (`100.64.0.0/10`), multicast, `0.0.0.0` e outros especiais | Sempre recusado |
+| Metadados de nuvem, inclusive os que ficam em faixa privada ou pública (`169.254.169.254`, `fd00:ec2::/32`, `fd20:ce::254`, `100.100.100.200`, `168.63.129.16`) | Sempre recusado, inclusive em rede que os contenha |
+| Link local, CGNAT (`100.64.0.0/10`), multicast, `0.0.0.0` e outros especiais | Sempre recusado |
 | IPv4 embutido em IPv6 (`::ffff:192.168.1.0/120`) | Convertido para IPv4 (`192.168.1.0/24`) antes da regra |
 | Nome de host | Recusado: informe o endereço ou a rede |
 
@@ -119,7 +120,7 @@ network-mapper/
 │   ├── data/vendors.toml        tabela curada de 41 prefixos de MAC
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       156 testes, sem rede externa
+└── tests/                       163 testes, sem rede externa
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,

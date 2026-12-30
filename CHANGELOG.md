@@ -32,6 +32,16 @@ lançamento está em [docs/releases.md](docs/releases.md).
   `network`, com CHANGELOG próprio e tag `network-mapper/v0.1.0`.
 - Oitava ferramenta oficial: ATROX Exposure Report 0.1.0 em `CyberSec/Reports/exposure-report`, primeira da
   categoria `reports`, com CHANGELOG próprio e tag `exposure-report/v0.1.0`. Com ela a lista OSINT está completa.
+- Nona ferramenta oficial: ATROX Web Inspector 0.1.0 em `CyberSec/Pentest/web-inspector`, primeira da categoria `pentest`,
+  com CHANGELOG próprio e tag `web-inspector/v0.1.0`.
+- Décima ferramenta oficial: ATROX TLS Auditor 0.1.0 em `CyberSec/Pentest/tls-auditor`,
+  com CHANGELOG próprio e tag `tls-auditor/v0.1.0`.
+- Décima primeira ferramenta oficial: ATROX JWT Inspector 0.1.0 em `CyberSec/Pentest/jwt-inspector`,
+  com CHANGELOG próprio e tag `jwt-inspector/v0.1.0`.
+- Décima segunda ferramenta oficial: ATROX HTTP Request Lab 0.1.0 em `CyberSec/Pentest/http-request-lab`,
+  com CHANGELOG próprio e tag `http-request-lab/v0.1.0`.
+- Décima terceira ferramenta oficial: ATROX API Mapper 0.1.0 em `CyberSec/Pentest/api-mapper`,
+  com CHANGELOG próprio e tag `api-mapper/v0.1.0`.
 - Ícone do executável no Windows em `packaging/icons/atrox.ico`.
 
 ### Alterado

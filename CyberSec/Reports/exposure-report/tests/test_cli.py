@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from exposure_report import TOOL_VERSION
 from exposure_report.application.options import ReportOptions
 from exposure_report.application.service import ExposureReportService
 from exposure_report.cli.app import EXIT_FAILED, EXIT_INTERRUPTED, EXIT_INVALID, EXIT_OK, run
@@ -58,7 +59,7 @@ def test_version() -> None:
     )
 
     assert process.returncode == EXIT_OK
-    assert process.stdout.strip() == "ATROX Exposure Report 0.1.0"
+    assert process.stdout.strip() == f"ATROX Exposure Report {TOOL_VERSION}"
 
 
 def test_plan_lists_files_without_reading(tmp_path: Path) -> None:

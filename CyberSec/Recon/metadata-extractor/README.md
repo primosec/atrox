@@ -8,7 +8,7 @@ de publicar** e para entender o que um documento público revela numa investiga�
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.metadata_extractor` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -75,7 +75,7 @@ metadata-extractor/
 │   ├── cli/                     argumentos e fluxo da linha de comando
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       115 testes, arquivos de exemplo gerados em memória
+└── tests/                       117 testes, arquivos de exemplo gerados em memória
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,
@@ -138,7 +138,7 @@ Execução real de `python3 main.py --file=exemplo/foto.jpg` em 21/12/2026, com 
 próprios testes (o caminho do alvo foi encurtado):
 
 ```text
-ATROX Metadata Extractor 0.1.0
+ATROX Metadata Extractor 0.1.1
 Resumo
 ------
   Alvo                    exemplo/foto.jpg (arquivo)
@@ -337,7 +337,7 @@ result = service.run(plan)
 
 ## Limitações conhecidas
 
-- **Não remove metadados.** A 0.1.0 só mostra; limpar fica para uma versão futura.
+- **Não remove metadados.** Por enquanto só mostra; limpar fica para uma versão futura.
 - Áudio e vídeo (MP3, MP4, MOV, WAV, Ogg, FLAC, Matroska), HEIC/AVIF e GIF aparecem só com tipo, tamanho e SHA-256.
 - No JPEG, o bloco Photoshop/IPTC e o XMP estendido são apontados, mas não decodificados. MakerNotes dos
   fabricantes (onde algumas câmeras guardam o número de série) não são lidas.

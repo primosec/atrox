@@ -7,7 +7,7 @@ e HTML.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.atrox_recon` |
-| Versão | 0.1.1 (alfa) |
+| Versão | 0.1.2 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -190,7 +190,7 @@ cd CyberSec/Recon/atrox-recon
 ../../../.venv/bin/mypy
 ```
 
-São 196 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
+São 202 testes, todos sem rede: uma fixture automática bloqueia `connect`, `sendto`, `create_connection` e
 `getaddrinfo`. DNS, HTTP e TLS são testados com sockets e conexões simulados, respostas DNS montadas byte a byte,
 documentos RDAP de exemplo e um certificado X.509 de teste em `tests/fixtures`. `test_manifest.py` valida o
 manifesto com o leitor real do ATROX quando o pacote `atrox` está disponível e confere se a versão do código, a

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.fakes import PROTECTED_ROOT, FakeArchive, build_service, write_input
+from url_collector import TOOL_VERSION
 from url_collector.application.options import CollectionOptions
 from url_collector.application.service import CollectorService
 from url_collector.cli.app import EXIT_FAILED, EXIT_INTERRUPTED, EXIT_INVALID, EXIT_OK, run
@@ -114,7 +115,7 @@ def test_json_report(tmp_path: Path) -> None:
     document = json.loads(out)
     assert code == EXIT_OK
     assert document["schema_version"] == 1
-    assert document["tool"] == {"id": "recon.url_collector", "version": "0.1.0"}
+    assert document["tool"] == {"id": "recon.url_collector", "version": TOOL_VERSION}
     assert document["status"] == "ok"
     assert document["counts"]["unique"] == 5
     assert document["counts"]["out_of_scope"] == 1

@@ -227,7 +227,10 @@ def _extract_host(text: str) -> str:
 
 
 def _host_from_url(text: str) -> str:
-    parts = urlsplit(text)
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        raise InvalidTargetError(f"URL inválida: {printable(text, 120)}") from None
     if parts.scheme.lower() not in ALLOWED_URL_SCHEMES:
         raise InvalidTargetError("Somente URLs http ou https são aceitas")
     if parts.username is not None or parts.password is not None:

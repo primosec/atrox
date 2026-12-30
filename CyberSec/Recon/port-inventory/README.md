@@ -8,7 +8,7 @@ padrão.
 | Campo | Valor |
 | --- | --- |
 | Identificador | `recon.port_inventory` |
-| Versão | 0.1.0 (alfa) |
+| Versão | 0.1.1 (alfa) |
 | Categoria | `recon` (risco base médio) |
 | Linguagem | Python 3.11 ou superior, somente biblioteca padrão |
 | Ponto de entrada | `main.py` |
@@ -40,7 +40,8 @@ Conexões TCP completas ficam registradas nos logs dos serviços. Isso é propos
 | `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`, `fc00::/7` | Aceito |
 | Um endereço público | Recusado, a não ser com `--authorized-public`; no máximo 20 conexões por segundo |
 | Rede pública (qualquer tamanho) | Sempre recusada |
-| Link local (inclui metadados de nuvem em `169.254.169.254`), CGNAT (`100.64.0.0/10`), multicast, `0.0.0.0` e outros especiais | Sempre recusado |
+| Metadados de nuvem, inclusive os que ficam em faixa privada ou pública (`169.254.169.254`, `fd00:ec2::/32`, `fd20:ce::254`, `100.100.100.200`, `168.63.129.16`) | Sempre recusado, inclusive em rede que os contenha |
+| Link local, CGNAT (`100.64.0.0/10`), multicast, `0.0.0.0` e outros especiais | Sempre recusado |
 | Nome de host | Resolvido uma vez; o endereço obtido passa por estas mesmas regras antes de qualquer conexão |
 
 `--authorized-public` é uma declaração de quem executa, não uma verificação: a ferramenta não tem como conferir se a
@@ -61,7 +62,7 @@ port-inventory/
 │   ├── data/services.toml       catálogo com 91 portas, serviço, conjunto e ponto de atenção
 │   ├── composition.py           montagem das dependências
 │   └── api.py                   API pública para uso em Python
-└── tests/                       127 testes, sem rede externa
+└── tests/                       135 testes, sem rede externa
 ```
 
 As camadas seguem a regra de dependência da Clean Architecture: `domain` não importa nada do projeto,

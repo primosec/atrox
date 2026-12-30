@@ -77,7 +77,10 @@ def open_tls_connection(host: str, port: int, timeout: float) -> ConnectionLike:
 
 
 def parse_https_url(url: str) -> HttpsAddress:
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        raise ProtocolError(f"URL inválida: {printable(url, MAX_URL_LENGTH)}") from None
     if parts.scheme.lower() != HTTPS or not parts.hostname:
         raise ProtocolError(f"Somente URLs HTTPS são consultadas: {printable(url, MAX_URL_LENGTH)}")
     if parts.username is not None or parts.password is not None:
@@ -131,7 +134,10 @@ class HttpsTextFetcher:
     def _redirect_target(self, current: str, location: str, origin: str) -> str:
         if not location:
             raise ProtocolError(f"Redirecionamento sem destino em {parse_https_url(current).host}")
-        target = urljoin(current, location)
+        try:
+            target = urljoin(current, location)
+        except ValueError:
+            raise ProtocolError(f"Redirecionamento inválido: {printable(location, MAX_URL_LENGTH)}") from None
         host = parse_https_url(target).host
         if host != origin and not self.is_trusted(host):
             raise ProtocolError(f"Redirecionamento para servidor fora da lista confiável não seguido: {host}")

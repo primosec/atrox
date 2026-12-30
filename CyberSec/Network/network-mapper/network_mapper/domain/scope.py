@@ -18,6 +18,13 @@ PRIVATE_NETWORKS: tuple[IpNetwork, ...] = (
     ipaddress.ip_network("fc00::/7"),
 )
 ALLOWED_NETWORKS: tuple[IpNetwork, ...] = LOOPBACK_NETWORKS + PRIVATE_NETWORKS
+CLOUD_METADATA_NETWORKS: tuple[IpNetwork, ...] = (
+    ipaddress.ip_network("169.254.169.254/32"),
+    ipaddress.ip_network("168.63.129.16/32"),
+    ipaddress.ip_network("100.100.100.200/32"),
+    ipaddress.ip_network("fd00:ec2::/32"),
+    ipaddress.ip_network("fd20:ce::254/128"),
+)
 SCOPE_LABEL = "rede privada ou o próprio computador"
 IPV4_MAPPED_PREFIX = 96
 
@@ -37,16 +44,22 @@ def canonical_network(network: IpNetwork) -> IpNetwork:
 
 
 def is_allowed(address: IpAddress) -> bool:
-    return any(_contains(network, address) for network in ALLOWED_NETWORKS)
+    return not is_cloud_metadata(address) and any(_contains(network, address) for network in ALLOWED_NETWORKS)
+
+
+def is_cloud_metadata(address: IpAddress) -> bool:
+    return any(_contains(network, address) for network in CLOUD_METADATA_NETWORKS)
 
 
 def is_private_network(network: IpNetwork) -> bool:
-    return any(_inside(network, private) for private in PRIVATE_NETWORKS)
+    return not _overlaps_cloud_metadata(network) and any(_inside(network, private) for private in PRIVATE_NETWORKS)
 
 
 def ensure_address_in_scope(address: IpAddress) -> None:
     if is_allowed(address):
         return
+    if is_cloud_metadata(address):
+        raise OutOfScopeError(f"{address} é um serviço de metadados de nuvem: nunca é testado")
     if address.is_multicast or not address.is_global:
         raise OutOfScopeError(f"{address} é um endereço especial (não é rede privada nem público): nunca é testado")
     raise OutOfScopeError(
@@ -55,6 +68,8 @@ def ensure_address_in_scope(address: IpAddress) -> None:
 
 
 def ensure_network_in_scope(network: IpNetwork) -> None:
+    if _overlaps_cloud_metadata(network):
+        raise OutOfScopeError(f"{network} contém um serviço de metadados de nuvem: nunca é mapeada")
     if any(_inside(network, allowed) for allowed in ALLOWED_NETWORKS):
         return
     raise OutOfScopeError(f"{network} não está inteira em rede privada: redes públicas e especiais nunca são aceitas")
@@ -70,3 +85,7 @@ def _inside(network: IpNetwork, allowed: IpNetwork) -> bool:
     if isinstance(network, ipaddress.IPv6Network) and isinstance(allowed, ipaddress.IPv6Network):
         return network.subnet_of(allowed)
     return False
+
+
+def _overlaps_cloud_metadata(network: IpNetwork) -> bool:
+    return any(_inside(network, metadata) or _inside(metadata, network) for metadata in CLOUD_METADATA_NETWORKS)

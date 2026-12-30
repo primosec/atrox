@@ -47,7 +47,7 @@ class HttpsJsonFetcher:
             if status in REDIRECT_STATUSES:
                 if not location:
                     raise ProtocolError(f"Redirecionamento sem destino em {address.host}")
-                current = urljoin(current, location)
+                current = _redirect_url(current, location)
                 continue
             if status == NOT_FOUND:
                 raise ResourceNotFoundError(f"Recurso não encontrado em {address.host}")
@@ -79,3 +79,10 @@ class HttpsJsonFetcher:
                 return response.status, headers.get("location", ""), body
             finally:
                 connection.close()
+
+
+def _redirect_url(current: str, location: str) -> str:
+    try:
+        return urljoin(current, location)
+    except ValueError:
+        raise ProtocolError("Redirecionamento com destino inválido não seguido") from None

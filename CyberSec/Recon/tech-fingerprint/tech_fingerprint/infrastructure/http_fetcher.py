@@ -153,7 +153,7 @@ class HttpPageFetcher:
 def redirect_target(current: WebTarget, location: str) -> WebTarget | None:
     try:
         return parse_url(urljoin(current.url, location))
-    except InvalidTargetError:
+    except (InvalidTargetError, ValueError):
         return None
 
 

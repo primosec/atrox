@@ -1,7 +1,7 @@
 [tool]
 id = "network.network_mapper"
 name = "ATROX Network Mapper"
-version = "0.1.0"
+version = "0.1.1"
 description = "Mapeamento de redes privadas autorizadas: quem está ativo e o que é cada um (MAC, fabricante, gateway padrão, este computador e nome opcional). Tráfego de rede: ATIVO, conexões TCP completas a 7 portas de cada host, com taxa e tempo limitados, sem enviar dados e sem root, seguidas da leitura do cache ARP local. Só aceita redes privadas e o próprio computador, sem opção para endereço público. Não faz varredura furtiva, força bruta nem exploração."
 category = "network"
 language = "python"

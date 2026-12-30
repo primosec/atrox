@@ -78,12 +78,24 @@ def follow_redirects(context: RunContext, probe: HttpProbe, target: Target, url:
         location = response.header("location")
         if response.status not in REDIRECT_STATUSES or not location:
             return RedirectChain(url, tuple(responses))
-        following = urljoin(current, location)
+        following = _joined(current, location)
+        if following is None:
+            note = f"Redirecionamento com destino inválido não seguido: {printable(location, LOCATION_EXCERPT)}."
+            return RedirectChain(url, tuple(responses), note=note)
         if not in_scope(following, target):
             note = f"Redirecionamento para fora do escopo não seguido: {printable(following, LOCATION_EXCERPT)}."
             return RedirectChain(url, tuple(responses), note=note)
         current = following
     return RedirectChain(url, tuple(responses), note=f"Limite de {context.config.max_redirects} redirecionamentos.")
+
+
+def _joined(base: str, location: str) -> str | None:
+    try:
+        joined = urljoin(base, location)
+        urlsplit(joined)
+    except ValueError:
+        return None
+    return joined
 
 
 def in_scope(url: str, target: Target) -> bool:

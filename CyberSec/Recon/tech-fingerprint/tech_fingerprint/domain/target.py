@@ -58,7 +58,10 @@ def parse_target(raw: str) -> WebTarget:
 
 
 def parse_url(url: str) -> WebTarget:
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        raise InvalidTargetError(f"URL inválida: {printable(url, 120)}") from None
     scheme = parts.scheme.lower()
     if scheme not in DEFAULT_PORTS:
         raise InvalidTargetError(f"Somente URLs http:// e https:// são aceitas: {printable(url, 120)}")
